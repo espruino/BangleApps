@@ -361,8 +361,11 @@ if (global.sleeplog.conf.enabled) {
           // update stats cache if available
           if (this.statsCache) this.statsCache = require("sleeplog").getStats();
         }
-        // remove module from cache if cached
-        if (Modules.getCached().includes("sleeplog")) Modules.removeCached("sleeplog");
+        // remove module from cache if cached (firmware after 2v29 has no Modules.removeCached)
+        if (Modules.getCached().includes("sleeplog")) {
+          if (Modules.removeCached) Modules.removeCached("sleeplog");
+          else delete E.internal.modules.sleeplog;
+        }
       }
     },
 
@@ -385,8 +388,11 @@ if (global.sleeplog.conf.enabled) {
       if (this.statsCache === undefined || this.statsCache.calculatedAt + 432E5 < Date.now()) {
         // read stats of the last night into cache and remove module from cache
         this.statsCache = require("sleeplog").getStats();
-        // remove module from cache if cached
-        if (Modules.getCached().includes("sleeplog")) Modules.removeCached("sleeplog");
+        // remove module from cache if cached (firmware after 2v29 has no Modules.removeCached)
+        if (Modules.getCached().includes("sleeplog")) {
+          if (Modules.removeCached) Modules.removeCached("sleeplog");
+          else delete E.internal.modules.sleeplog;
+        }
       }
       // return stats cache
       return this.statsCache;
