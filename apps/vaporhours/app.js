@@ -29,26 +29,13 @@
     g.setColor(MAGENTA).drawString(t, 88, 48);
   };
 
-  // Yellow -> red -> magenta gradient, ordered-dithered since the screen only has 8 colours:
-  // green fades out over the top half, then blue fades in over the bottom.
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  // Yellow -> red -> magenta gradient, ordered-dithered since the screen only has 8 colours,
+  // with stripes widening towards the bottom. Pre-rendered (53x53, 3-bit): drawing it pixel
+  // by pixel took about 2.5 s.
+  const SUN = require("heatshrink").decompress(atob("ms1gYLIBJIAH7dt2wCB2ARLgYRDChsBCIoCCwA4NAQlsCQ8NExACBCQ0GCJICB7ATFCJQCCEyJlGExvbsB0NAQnAOhy2HExyhDhu07dNARoTBjYmORgUBmnTpoCOgEDEyA7BggmQmkAL5wCDwAmR6cBEyO0iYmRASlJmmTASApUEyOTEyeSpMkAR9NknSASImRAVESpck2QCOoAmSwEAACUSEyGQgEs2XLAR0ogFJlmS5ICN4A7BEx8sJ4ImQ5ATBhYmP0ATBgQ7O5ScTAC9btu27YCJ2jIFKBgnFgomRUIW25dsAQx0IhYmJTYRlP6CbrACgA=="));
   const drawSun = cy => {
-    for (let dy = -SUN_R; dy <= SUN_R; dy++) {
-      const y = cy + dy;
-      if (y < SKY_TOP || y >= HORIZON) continue;
-      if (dy > 0 && dy % 8 < dy >> 3) continue; // gaps widen towards the bottom
-      const f = (dy + SUN_R) / (2 * SUN_R), hw = Math.sqrt(SUN_R * SUN_R - dy * dy);
-      const gv = E.clip((0.6 - f) / 0.4, 0, 1), bv = E.clip((f - 0.6) / 0.35, 0, 1);
-      const x0 = Math.round(88 - hw), x1 = Math.round(88 + hw), row = (y & 3) * 4;
-      if (gv == 0 || gv == 1) if (bv == 0 || bv == 1) { // solid row, no dithering needed
-        g.setColor(1, gv, bv).drawLine(x0, y, x1, y);
-        continue;
-      }
-      for (let x = x0; x <= x1; x++) {
-        const t = (BAYER[row + (x & 3)] + 0.5) / 16;
-        g.setColor(1, gv > t ? 1 : 0, bv > t ? 1 : 0).setPixel(x, y);
-      }
-    }
+    g.setClipRect(0, SKY_TOP, 175, HORIZON - 1).drawImage(SUN, 88 - SUN_R, Math.round(cy) - SUN_R);
+    g.setClipRect(0, 0, 175, 175);
   };
 
   const drawNight = () => {
