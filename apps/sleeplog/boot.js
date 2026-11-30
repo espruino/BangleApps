@@ -362,7 +362,7 @@ if (global.sleeplog.conf.enabled) {
           if (this.statsCache) this.statsCache = require("sleeplog").getStats();
         }
         // remove module from cache if cached
-        if (Modules.getCached().includes("sleeplog")) Modules.removeCached("sleeplog");
+        if (Modules.getCached().includes("sleeplog")) delete E.internal.modules.sleeplog;
       }
     },
 
@@ -386,7 +386,7 @@ if (global.sleeplog.conf.enabled) {
         // read stats of the last night into cache and remove module from cache
         this.statsCache = require("sleeplog").getStats();
         // remove module from cache if cached
-        if (Modules.getCached().includes("sleeplog")) Modules.removeCached("sleeplog");
+        if (Modules.getCached().includes("sleeplog")) delete E.internal.modules.sleeplog;
       }
       // return stats cache
       return this.statsCache;
