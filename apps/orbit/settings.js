@@ -67,8 +67,8 @@
     try{
       if(typeof Modules!=="undefined"&&Modules.getCached){
         var mc=Modules.getCached();
-        if(mc.includes("orbitloc"))Modules.removeCached("orbitloc");
-        if(mc.includes("orbittz"))Modules.removeCached("orbittz");
+        if(mc.includes("orbitloc"))delete E.internal.modules.orbitloc;
+        if(mc.includes("orbittz"))delete E.internal.modules.orbittz;
       }
     }catch(e){}
   }
