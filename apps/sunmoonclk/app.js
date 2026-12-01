@@ -10,7 +10,7 @@ function draw() {
   var clock = require("locale").time(d, 1 /*omit seconds*/);
   var seconds = d.getSeconds().toString().padStart(2,0);
   var meridian = require("locale").meridian(d);
- 
+
   // Reset the state of the graphics library
   g.reset();
   // draw the current time (4x size 7 segment)
@@ -29,12 +29,10 @@ function draw() {
   // pad the date - this clears the background if the date were to change length
   var dateStr = "    "+require("locale").date(d)+"    ";
   g.drawString(dateStr, g.getWidth()/2, Y+15, true /*clear background*/);
-  
+
    // Get current time
   let now = new Date();
   let h = now.getHours();
-  let m = now.getMinutes();
-  let timeStr = ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2);
 
   // Draw sun or moon icon
   if (h >= 6 && h < 18) {
