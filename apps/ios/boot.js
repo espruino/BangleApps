@@ -126,6 +126,7 @@ E.on('notify',msg=>{
     "com.disney.disneyplus": "Disney+",
     "com.hbo.hbonow": "HBO Max",
     "com.adp.adpmobile":"ADP",
+    "com.RK.BlueWatch": "BlueWatch",
     "com.amazon.Amazon": "Amazon Shopping",
     "com.amazon.AmazonVideo": "Prime Video",
     "com.storytel.iphone": "Storytel",
@@ -282,7 +283,7 @@ E.on('notify',msg=>{
     myLocationJson.lon=locationJson.lon;
     myLocationJson.lat=locationJson.lat;
     myLocationJson.location=locationJson.city;
-    require("Storage").write("mylocation.json",myLocationJson);
+    require("Storage").writeJSON("mylocation.json",myLocationJson);
     
 
     return;
@@ -291,7 +292,7 @@ E.on('notify',msg=>{
   let name = "";
 
   // If setting is on/undefined and there is no exception to the detector
-  if (!settings.dontDetectNames && !appNames[msg.appId]) {
+  if (!settings.dontDetectNames && msg.appId && !appNames[msg.appId]) {
     
     let l = msg.appId.split(".");
     // get the last part of the ID
@@ -305,8 +306,8 @@ E.on('notify',msg=>{
     // capitalize (only if non-empty)
     if (name.length > 0) name = name[0].toUpperCase() + name.slice(1);
   }else{
-    // use exception or app id itself
-    name = appNames[msg.appId]||msg.appId;
+    // use exception, app id itself, or fallback to a blank string
+    name = appNames[msg.appId]||msg.appId||"";
   }
   require("messages").pushMessage({
     t : msg.event,
@@ -392,6 +393,30 @@ E.emit("ANCS", {
 */
 
 {
+  let tryCTSGetTime = function(attempts){
+    return Promise((resolve, reject)=>{
+      let error;
+      let retryInterval = setInterval(function(){
+        if (attempts==0){
+          clearInterval(retryInterval);
+          return reject(error);
+        }
+        try{
+          NRF.ctsGetTime().then(e=>{
+              clearInterval(retryInterval);
+              resolve(e);
+            }).catch(e=>{
+              error = e;
+            });
+        } catch(e){
+          error = e;
+        }
+
+        attempts -= 1;
+      }, 300);
+    });
+  };
+
   let settings = require("Storage").readJSON("ios.settings.json",1)||{};
   let ctsUpdate = e=>{
     if (process.env.VERSION=="2v19")
@@ -408,7 +433,8 @@ E.emit("ANCS", {
   };
   if (settings.timeSync && NRF.ctsGetTime) {
     if (NRF.ctsIsActive())
-      NRF.ctsGetTime().then(ctsUpdate, function(){ /* */ })
+      // ctsGetTime can fail if Bluetooth is busy from before a reboot
+      tryCTSGetTime(3).then(ctsUpdate).catch(function(){ /* */ });
     E.on('CTS',ctsUpdate);
   }
   if (settings.no_utf8 || !require("Storage").read("font")) {

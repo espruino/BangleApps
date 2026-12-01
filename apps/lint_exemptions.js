@@ -183,13 +183,6 @@ module.exports = {
       "no-undef"
     ]
   },
-  "apps/lcars/lcars.app.js": {
-    "hash": "297b92373c9e8db3ba31cb3aa42909d18a1951eef9bd7e8e0847957aa411765d",
-    "rules": [
-      "no-unused-vars",
-      "no-undef"
-    ]
-  },
   "apps/widagps/widget.js": {
     "hash": "a58cdc481962575ef0aa0bfaedcc1f9de3ce966218c5b16168d8ed8b4b9672b8",
     "rules": [
@@ -570,12 +563,6 @@ module.exports = {
       "no-undef"
     ]
   },
-  "apps/rescalc/app.js": {
-    "hash": "925f00a439817fadf92f4e7a7fcd509eb9d9c7e1e4309e315ea92a6881e18b4b",
-    "rules": [
-      "no-undef"
-    ]
-  },
   "apps/regattatimer/app.js": {
     "hash": "8d579cc62d82599f776e5e230651f03481f18c3934f35f4fedfb6382a46db861",
     "rules": [
@@ -678,12 +665,6 @@ module.exports = {
       "no-undef"
     ]
   },
-  "apps/noteify/app.js": {
-    "hash": "f0a403bcae6d1d4b9c019dc4ab335f9936c782115010a5e5f9e0cf7db2e9cb50",
-    "rules": [
-      "no-undef"
-    ]
-  },
   "apps/neonx/neonx.settings.js": {
     "hash": "39df1566e1e4fb139076c34f1db098304b973f1c1df0d60ba655942b21b948af",
     "rules": [
@@ -780,12 +761,6 @@ module.exports = {
       "no-undef"
     ]
   },
-  "apps/keytimer/common.js": {
-    "hash": "5cd0e0e924eefa951240330eaf483338003fcb0cc106d140210a8605172e4bb8",
-    "rules": [
-      "no-undef"
-    ]
-  },
   "apps/kanawatch/app.js": {
     "hash": "01c3fede367b7cbdbaf6b532ebfd4e6ffff61b2e20ce44b25dd04117853a44f2",
     "rules": [
@@ -812,12 +787,6 @@ module.exports = {
   },
   "apps/hrmmar/fftelim.js": {
     "hash": "96fa4fd14ff0f6dc5eeda903c6a7b27e71a8e845ed3f0c2b1cafb8e1e53bb405",
-    "rules": [
-      "no-undef"
-    ]
-  },
-  "apps/hebrew_calendar/app.js": {
-    "hash": "3077d581b9fcf73816e265e61105a0692356b89e8ed41a82be51960ae26fc8de",
     "rules": [
       "no-undef"
     ]

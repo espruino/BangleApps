@@ -1,0 +1,19 @@
+{
+  "id": "vaporhours",
+  "name": "Vapor Hours",
+  "shortName": "Vapor Hours",
+  "version": "0.01",
+  "author": "henxing",
+  "description": "A synthwave clock. A dithered, striped sun rises and sets with the real sun at your location over a neon grid, with stars and a moon at night. Shows date, battery and steps.",
+  "icon": "app.png",
+  "screenshots": [{"url": "screenshot.png"}, {"url": "screenshot2.png"}, {"url": "screenshot3.png"}],
+  "type": "clock",
+  "tags": "clock,sun",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "allow_emulator": true,
+  "storage": [
+    {"name": "vaporhours.app.js", "url": "app.js"},
+    {"name": "vaporhours.img", "url": "app-icon.js", "evaluate": true}
+  ]
+}

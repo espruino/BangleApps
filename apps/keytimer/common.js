@@ -27,10 +27,9 @@ exports.startTimer = function (time) {
     let timer = sched.newDefaultTimer();
 
     timer.timer = time;
-    common.state.timeLeft = time;
+    exports.state.timeLeft = time;
     timer.del = true;
     timer.appid = 'keytimer';
-    timer.js = "load('keytimer-ring.js')";
 
     sched.setAlarm('keytimer', timer);
     sched.reload();
@@ -45,5 +44,6 @@ exports.pauseTimer = function () {
 exports.deleteTimer = function () {
     sched.setAlarm('keytimer');
     exports.state.timeLeft = 0;
+    exports.state.inputString = '0';
     sched.reload();
 }

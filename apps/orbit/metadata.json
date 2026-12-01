@@ -1,0 +1,97 @@
+{
+  "id": "orbit",
+  "name": "tenkyu",
+  "shortName": "tenkyu",
+  "version": "0.110",
+  "author": "onisY",
+  "description": "Sun-Earth-Moon clock with eclipse alerts, rest-5-gated non-wear detection, grey non-wear / red battery-level charging bars and low-power HRM.",
+  "icon": "app.png",
+  "type": "clock",
+  "tags": "clock,science,astronomy,calendar,moon",
+  "supports": [
+    "BANGLEJS2"
+  ],
+  "readme": "README.md",
+  "allow_emulator": true,
+  "storage": [
+    {
+      "name": "orbit.app.js",
+      "url": "app.js"
+    },
+    {
+      "name": "orbit.north",
+      "url": "earth-north-128.js"
+    },
+    {
+      "name": "orbit.earth",
+      "url": "earth.js"
+    },
+    {
+      "name": "orbit.cal.js",
+      "url": "calendar.js"
+    },
+    {
+      "name": "orbit.settings.js",
+      "url": "settings.js"
+    },
+    {
+      "name": "orbitloc",
+      "url": "locations.js"
+    },
+    {
+      "name": "orbitcities.dat",
+      "url": "cities.dat"
+    },
+    {
+      "name": "orbittz",
+      "url": "timezone.js"
+    },
+    {
+      "name": "orbitjp.dat",
+      "url": "japan-municipalities.dat"
+    },
+    {
+      "name": "orbit.img",
+      "url": "app-icon.js",
+      "evaluate": true
+    },
+    {
+      "name": "orbit.eclipse",
+      "url": "eclipse.js"
+    },
+    {
+      "name": "orbit.ecldata",
+      "url": "eclipse-terms.js"
+    },
+    {
+      "name": "orbit.ecldraw",
+      "url": "eclipse-render.js"
+    },
+    {
+      "name": "orbit.eclsun",
+      "url": "eclipse-sun-terms.js"
+    },
+    {
+      "name": "orbit.rest",
+      "url": "rest.js"
+    },
+    {
+      "name": "orbit.boot.js",
+      "url": "boot.js"
+    }
+  ],
+  "data": [
+    {
+      "name": "orbit.json"
+    },
+    {
+      "name": "orbit.cal.json"
+    },
+    {
+      "name": "orbit.events.json"
+    },
+    {
+      "name": "orbit.rest.json"
+    }
+  ]
+}
