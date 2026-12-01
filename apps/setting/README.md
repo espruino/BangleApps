@@ -32,7 +32,7 @@ This is where you adjust settings for an individual app. (eg. Health app: Adjust
 
 ## Sound/Vibration
 
-* **Beep** Bangle.js 1 and 2 do not have a speaker inside, but they can use the vibration motor to beep in different pitches. Bangle.js 1 has a piezo speaker which beeps, and you can change the behaviour here to use a Piezo speaker if one is connected to Bangle.js 2
+* **Beep** Bangle.js 2 does not have a speaker but it can use the vibration motor to beep softly in different pitches. If Bangle.js 1 has a piezo speaker, you can also control it here.
 * **Vibration** Enable/disable the vibration motor
 * **Haptic Strength** For devices that have firmware versions 2v29.14 or higher, this will show a menu where you can customize the strength of the vibration in response to user input, or turn off.
 * **Quiet Mode** Prevent notifications/alarms from vibrating/beeping/turning the screen on - see below
