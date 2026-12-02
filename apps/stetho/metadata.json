@@ -2,7 +2,7 @@
   "id": "stetho",
   "name": "Stethoscope",
   "version": "0.01",
-  "author": "Espruino",
+  "author": "blechdom",
   "description": "Hear your heart rate",
   "icon": "stetho.png",
   "tags": "health",

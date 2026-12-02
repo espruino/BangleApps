@@ -2,7 +2,7 @@
   "id": "vectorclock",
   "name": "Vector Clock",
   "version": "0.10",
-  "author": "Espruino",
+  "author": "nebbishhacker",
   "description": "A digital clock that uses the built-in vector font.",
   "icon": "app.png",
   "type": "clock",

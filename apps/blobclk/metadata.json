@@ -3,7 +3,7 @@
   "name": "Large Digit Blob Clock",
   "shortName": "Blob Clock",
   "version": "0.07",
-  "author": "ra100",
+  "author": "knolleary",
   "description": "A clock with big digits",
   "icon": "clock-blob.png",
   "type": "clock",
