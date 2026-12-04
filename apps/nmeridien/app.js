@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Norulab. SPDX-License-Identifier: MIT
 (function () {
   var store = require("Storage");
   var settings = store.readJSON("nmeridien.json", 1) || {};

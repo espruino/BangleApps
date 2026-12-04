@@ -6,4 +6,4 @@ Meridien shows your local time and a second time zone on Bangle.js 2. A turquois
 
 Open **Settings → Apps → Meridien → Second zone** to set the second zone’s offset from UTC. It starts at UTC and changes in 15-minute steps, from UTC−12 to UTC+14. Adjust the offset when the destination enters or leaves daylight saving time. The clock follows the watch’s 12- or 24-hour time setting.
 
-[MIT license](LICENSE)
+Copyright (c) 2026 Norulab. [MIT license](https://github.com/espruino/BangleApps/blob/master/LICENSE)
