@@ -397,6 +397,12 @@ declare class Bangle {
    * * `diff` is difference between this and the last reading in `g`
    * * `mag` is the magnitude of the acceleration in `g`
    * You can also retrieve the most recent reading with `Bangle.getAccel()`.
+   * ```
+   * Bangle.on('accel', function(acc) {
+   *   // acc = {x,y,z,diff,mag}
+   *   if (acc.diff > 0.5) print("Big movement!");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(xyz: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `xyz`
@@ -406,6 +412,11 @@ declare class Bangle {
 
   /**
    * Called whenever a step is detected by Bangle.js's pedometer.
+   * ```
+   * Bangle.on('step', function(steps) {
+   *   print("Steps since reset:", steps);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(up: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `up` The number of steps since Bangle.js was last reset
@@ -416,6 +427,12 @@ declare class Bangle {
   /**
    * See `Bangle.getHealthStatus()` for more information. This is used for health
    * tracking to allow Bangle.js to record historical exercise data.
+   * ```
+   * Bangle.on('health', function(info) {
+   *   // called every 10 minutes
+   *   print("Steps:", info.steps, "BPM:", info.bpm, "Movement:", info.movement);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(info: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `info` An object containing the last 10 minutes health data
@@ -425,6 +442,11 @@ declare class Bangle {
 
   /**
    * Has the watch been moved so that it is face-up, or not face up?
+   * ```
+   * Bangle.on('faceUp', function(up) {
+   *   print(up ? "Face up" : "Not face up");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(up: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `up` `true` if face-up
@@ -436,6 +458,11 @@ declare class Bangle {
    * This event happens when the watch has been twisted around it's axis - for
    * instance as if it was rotated so someone could look at the time.
    * To tweak when this happens, see the `twist*` options in `Bangle.setOptions()`
+   * ```
+   * Bangle.on('twist', function() {
+   *   print("Watch was twisted");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Bangle_twist
@@ -444,6 +471,11 @@ declare class Bangle {
 
   /**
    * Is the battery charging or not?
+   * ```
+   * Bangle.on('charging', function(charging) {
+   *   if (charging) Bangle.buzz();
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(charging: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `charging` `true` if charging
@@ -463,6 +495,13 @@ declare class Bangle {
    * still expect an inverted value.
    * To get this event you must turn the compass on with `Bangle.setCompassPower(1)`.
    * You can also retrieve the most recent reading with `Bangle.getCompass()`.
+   * ```
+   * Bangle.setCompassPower(1);
+   * Bangle.on('mag', function(mag) {
+   *   // mag = {x,y,z,dx,dy,dz,heading}
+   *   if (!isNaN(mag.heading)) print("Heading", mag.heading.toFixed(0));
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(xyz: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `xyz`
@@ -473,6 +512,13 @@ declare class Bangle {
   /**
    * Raw NMEA GPS / u-blox data messages received as a string
    * To get this event you must turn the GPS on with `Bangle.setGPSPower(1)`.
+   * ```
+   * Bangle.setGPSPower(1);
+   * Bangle.on('GPS-raw', print); // print raw NMEA data
+   * setTimeout(function() {
+   *   Bangle.removeAllListeners('GPS-raw');
+   * }, 1000);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(nmea: any, dataLoss: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `nmea` A string containing the raw NMEA data from the GPS
@@ -546,6 +592,13 @@ declare class Bangle {
    * Called when an environment sample heart rate sensor data is available (this is the amount of light received by the HRM sensor from the environment when its LED is off). On the newest VC31B based watches this is only 4 bit (0..15).
    * To get it you need to turn the HRM on with `Bangle.setHRMPower(1)` and also set `Bangle.setOptions({hrmPushEnv:true})`.
    * It is also possible to poke registers with `Bangle.hrmWr` to increase the poll rate if needed. See https://banglejs.com/apps/?id=flashcount for an example of this.
+   * ```
+   * Bangle.setHRMPower(1);
+   * Bangle.setOptions({hrmPushEnv:true}); // needed to get HRM-env events
+   * Bangle.on('HRM-env', function(env) {
+   *   print("Ambient light", env);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(env: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `env` An integer containing current environment reading (light level)
@@ -557,6 +610,11 @@ declare class Bangle {
    * When `Bangle.setBarometerPower(true)` is called, this event is fired containing
    * barometer readings.
    * Same format as `Bangle.getPressure()`
+   * ```
+   * Bangle.setBarometerPower(true);
+   * Bangle.on('pressure', print);
+   * // prints { "temperature": 23.14, "pressure": 1005.79, "altitude": 62.21 }
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(e: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `e` An object containing `{temperature,pressure,altitude}`
@@ -567,6 +625,22 @@ declare class Bangle {
   /**
    * Has the screen been turned on or off? Can be used to stop tasks that are no
    * longer useful if nothing is displayed. Also see `Bangle.isLCDOn()`
+   * ```
+   * var drawInterval;
+   * function draw() { g.clear().drawString(Date(), 10, 10); }
+   * Bangle.on('lcdPower', function(on) {
+   *   if (on) { // screen on - draw now, and every second
+   *     draw();
+   *     if (!drawInterval) drawInterval = setInterval(draw, 1000);
+   *   } else { // screen off - stop drawing to save power
+   *     if (drawInterval) clearInterval(drawInterval);
+   *     drawInterval = undefined;
+   *   }
+   * });
+   * ```
+   * **Note:** This is mostly only useful for Bangle.js 1. On Bangle.js 2 and later
+   * the screen is always on because it draws very little power, so this event shouldn't
+   * be called. Consider using the `"backlight"` event.
    * @param {string} event - The event to listen to.
    * @param {(on: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `on` `true` if screen is on
@@ -577,6 +651,11 @@ declare class Bangle {
   /**
    * Has the backlight been turned on or off? Can be used to stop tasks that are no
    * longer useful if want to see in sun screen only. Also see `Bangle.isBacklightOn()`
+   * ```
+   * Bangle.on('backlight', function(on) {
+   *   print("Backlight is", on ? "on" : "off");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(on: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `on` `true` if backlight is on
@@ -586,6 +665,11 @@ declare class Bangle {
 
   /**
    * Has the screen been locked? Also see `Bangle.isLocked()`
+   * ```
+   * Bangle.on('lock', function(locked, reason) {
+   *   print(locked ? "Locked" : "Unlocked", "because of", reason);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(on: ShortBoolean, reason: string) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `on` `true` if screen is locked, `false` if it is unlocked and touchscreen/buttons will work
@@ -616,6 +700,11 @@ declare class Bangle {
 
   /**
    * Emitted when a 'gesture' (fast movement) is detected
+   * ```
+   * Bangle.on('gesture', function(xyz) {
+   *   print("Gesture with", xyz.length/3, "samples");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(xyz: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `xyz` An Int8Array of XYZXYZXYZ data
@@ -628,6 +717,12 @@ declare class Bangle {
    * in storage in the `".tfmodel"` file.
    * If a `".tfnames"` file is specified as a comma-separated list of names, it will
    * be used to decode `gesture` from a number into a string.
+   * ```
+   * // needs a TensorFlow model in the '.tfmodel' file
+   * Bangle.on('aiGesture', function(gesture, weights) {
+   *   E.showMessage(gesture);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(gesture: any, weights: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `gesture` The name of the gesture (if `'.tfnames'` exists, or the index. 'undefined' if not matching
@@ -641,6 +736,14 @@ declare class Bangle {
    * left->right, right->left, down->up or up->down)
    * Bangle.js 1 is only capable of detecting left/right swipes as it only contains a
    * 2 zone touchscreen.
+   * ```
+   * Bangle.on('swipe', function(directionLR, directionUD) {
+   *   if (directionLR == -1) print("Swiped left");
+   *   if (directionLR == 1) print("Swiped right");
+   *   if (directionUD == -1) print("Swiped up");
+   *   if (directionUD == 1) print("Swiped down");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(directionLR: number, directionUD: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `directionLR` `-1` for left, `1` for right, `0` for up/down
@@ -651,6 +754,11 @@ declare class Bangle {
 
   /**
    * Emitted when the touchscreen is pressed
+   * ```
+   * Bangle.on('touch', function(button, xy) {
+   *   print("Touched at", xy.x, xy.y);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(button: number, xy: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `button` `1` for left, `2` for right
@@ -666,6 +774,12 @@ declare class Bangle {
    * finger goes towards the edge of the screen, `x` and `y` could end up larger than
    * 175 (the screen's maximum pixel coordinates) or smaller than 0. Coordinates from
    * the `touch` event are clipped.
+   * ```
+   * // draw on the screen with your finger
+   * Bangle.on('drag', function(e) {
+   *   if (e.b) g.fillRect(e.x-2, e.y-2, e.x+2, e.y+2);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(event: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `event` Object of form `{x,y,dx,dy,b}` containing touch coordinates, difference in touch coordinates, and an integer `b` containing number of touch points (currently 1 or 0)
@@ -705,6 +819,11 @@ declare class Bangle {
   /**
    * Emitted at midnight (at the point the `day` health info is reset to 0).
    * Can be used for housekeeping tasks that don't want to be run during the day.
+   * ```
+   * Bangle.on('midnight', function() {
+   *   require("Storage").erase("today.json"); // reset daily data
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Bangle_midnight
@@ -765,6 +884,9 @@ declare class Bangle {
    * * 1 = 40mA
    * In 2v21 and earlier, this function would erroneously turn the LCD backlight on. 2v22 and later
    * fix this, and if you want the backlight on your should use `Bangle.setLCDPowerBacklight()`
+   * ```
+   * Bangle.setLCDBrightness(0.5); // half brightness, saving power
+   * ```
    *
    * @param {number} brightness - The brightness of Bangle.js's display - from 0(off) to 1(on full)
    * @url https://www.espruino.com/Reference#l_Bangle_setLCDBrightness
@@ -793,6 +915,13 @@ declare class Bangle {
    *   drawable area is the system's default (176x176 on Bangle.js 2 or 240x240 on Bangle.js 3).
    * * `Bangle.setLCDMode("176x176")` - make the drawable area 176x176 for
    * compatibility with Bangle.js 2 (this has no effect on Bangle.js 2)
+   * ```
+   * // Bangle.js 1 only
+   * Bangle.setLCDMode("doublebuffered");
+   * g.clear().drawString("Hello", 10, 10);
+   * g.flip(); // must be called to show what was drawn
+   * Bangle.setLCDMode(); // back to the normal unbuffered mode
+   * ```
    *
    * @param {any} mode - The LCD mode (See below)
    * @url https://www.espruino.com/Reference#l_Bangle_setLCDMode
@@ -802,6 +931,9 @@ declare class Bangle {
   /**
    * The current LCD mode.
    * See `Bangle.setLCDMode` for examples.
+   * ```
+   * Bangle.getLCDMode() // e.g. returns "direct"
+   * ```
    * @returns {any} The LCD mode as a String
    * @url https://www.espruino.com/Reference#l_Bangle_getLCDMode
    */
@@ -870,6 +1002,10 @@ declare class Bangle {
    * **Note:** This function also sets the Backlight and Lock timeout (the time at
    * which the touchscreen/buttons start being ignored). To set both separately, use
    * `Bangle.setOptions`
+   * ```
+   * Bangle.setLCDTimeout(30); // turn the screen off after 30 seconds
+   * Bangle.setLCDTimeout(0); // or never turn it off automatically
+   * ```
    *
    * @param {number} isOn - The timeout of the display in seconds, or `0`/`undefined` to turn power saving off. Default is 10 seconds.
    * @url https://www.espruino.com/Reference#l_Bangle_setLCDTimeout
@@ -883,6 +1019,9 @@ declare class Bangle {
    * Calling this will set `Bangle.setOptions({powerSave: false})` - disabling the
    * dynamic adjustment of poll interval to save battery power when Bangle.js is
    * stationary.
+   * ```
+   * Bangle.setPollInterval(800); // poll sensors at 1.25Hz to save power
+   * ```
    *
    * @param {number} interval - Polling interval in milliseconds (Default is 80ms - 12.5Hz to match accelerometer)
    * @url https://www.espruino.com/Reference#l_Bangle_setPollInterval
@@ -962,6 +1101,13 @@ declare class Bangle {
    * * `lcdDoubleRefresh` (Bangle.js 2 2v22+) If enabled, pulses EXTCOMIN twice per poll interval (avoids off-axis flicker)
    * * `stepCounterDisabled` (Bangle.js 2v29+) If set, this stops steps from being counted
    * Where accelerations are used they are in internal units, where `8192 = 1g`
+   * ```
+   * Bangle.setOptions({
+   *   wakeOnTwist: false, // don't turn the screen on when the watch is twisted
+   *   lockTimeout: 20000, // lock the screen after 20 seconds
+   *   btnLoadTimeout: 3000 // button must be held for 3 seconds to reload
+   * });
+   * ```
    *
    * @param {any} options
    * @url https://www.espruino.com/Reference#l_Bangle_setOptions
@@ -970,6 +1116,10 @@ declare class Bangle {
 
   /**
    * Return the current state of options as set by `Bangle.setOptions`
+   * ```
+   * var o = Bangle.getOptions();
+   * print("Screen locks after", o.lockTimeout/1000, "seconds");
+   * ```
    * @returns {any} The current state of all options
    * @url https://www.espruino.com/Reference#l_Bangle_getOptions
    */
@@ -978,6 +1128,9 @@ declare class Bangle {
   /**
    * Also see the `Bangle.lcdPower` event
    * You can use `Bangle.setLCDPower` to turn on the LCD (on Bangle.js 2 the LCD is normally on, and draws very little power so can be left on).
+   * ```
+   * if (Bangle.isLCDOn()) draw(); // only draw if the screen is on
+   * ```
    * @returns {boolean} Is the display on or not?
    * @url https://www.espruino.com/Reference#l_Bangle_isLCDOn
    */
@@ -986,6 +1139,9 @@ declare class Bangle {
   /**
    * Also see the `Bangle.backlight` event
    * You can use `Bangle.setLCDPowerBacklight` to turn on the LCD backlight.
+   * ```
+   * Bangle.isBacklightOn() // e.g. returns true
+   * ```
    * @returns {boolean} Is the backlight on or not?
    * @url https://www.espruino.com/Reference#l_Bangle_isBacklightOn
    */
@@ -994,6 +1150,9 @@ declare class Bangle {
   /**
    * This function can be used to lock or unlock Bangle.js (e.g. whether buttons and
    * touchscreen work or not)
+   * ```
+   * Bangle.setLocked(false); // unlock - buttons and touchscreen will work
+   * ```
    *
    * @param {boolean} isLocked - `true` if the Bangle is locked (no user input allowed)
    * @url https://www.espruino.com/Reference#l_Bangle_setLocked
@@ -1002,12 +1161,18 @@ declare class Bangle {
 
   /**
    * Also see the `Bangle.lock` event
+   * ```
+   * if (!Bangle.isLocked()) print("Unlocked - touchscreen is active");
+   * ```
    * @returns {boolean} Is the screen locked or not?
    * @url https://www.espruino.com/Reference#l_Bangle_isLocked
    */
   static isLocked(): boolean;
 
   /**
+   * ```
+   * print(Bangle.isCharging() ? "Charging" : "Not charging");
+   * ```
    * @returns {boolean} Is the battery charging or not?
    * @url https://www.espruino.com/Reference#l_Bangle_isCharging
    */
@@ -1041,6 +1206,10 @@ declare class Bangle {
   /**
    * Is the Heart rate monitor powered?
    * Set power with `Bangle.setHRMPower(...);`
+   * ```
+   * Bangle.setHRMPower(1, "myapp");
+   * Bangle.isHRMOn() // returns true
+   * ```
    * @returns {boolean} Is HRM on?
    * @url https://www.espruino.com/Reference#l_Bangle_isHRMOn
    */
@@ -1065,6 +1234,10 @@ declare class Bangle {
   /**
    * Is the GPS powered?
    * Set power with `Bangle.setGPSPower(...);`
+   * ```
+   * Bangle.setGPSPower(1, "myapp");
+   * Bangle.isGPSOn() // returns true
+   * ```
    * @returns {boolean} Is the GPS on?
    * @url https://www.espruino.com/Reference#l_Bangle_isGPSOn
    */
@@ -1073,6 +1246,10 @@ declare class Bangle {
   /**
    * Get the last available GPS fix info (or `undefined` if GPS is off).
    * The fix info received is the same as you'd get from the `Bangle.GPS` event.
+   * ```
+   * var fix = Bangle.getGPSFix();
+   * if (fix && fix.fix) print("Location:", fix.lat, fix.lon);
+   * ```
    * @returns {any} A GPS fix object with `{lat,lon,...}`
    * @url https://www.espruino.com/Reference#l_Bangle_getGPSFix
    */
@@ -1118,6 +1295,10 @@ declare class Bangle {
   /**
    * Is the compass powered?
    * Set power with `Bangle.setCompassPower(...);`
+   * ```
+   * Bangle.setCompassPower(1, "myapp");
+   * Bangle.isCompassOn() // returns true
+   * ```
    * @returns {boolean} Is the Compass on?
    * @url https://www.espruino.com/Reference#l_Bangle_isCompassOn
    */
@@ -1126,6 +1307,9 @@ declare class Bangle {
   /**
    * Resets the compass minimum/maximum values. Can be used if the compass isn't
    * providing a reliable heading any more.
+   * ```
+   * Bangle.resetCompass(); // then rotate the watch through 360 degrees to recalibrate
+   * ```
    *
    * @url https://www.espruino.com/Reference#l_Bangle_resetCompass
    */
@@ -1135,6 +1319,12 @@ declare class Bangle {
    * Set the power to the barometer IC. Once enabled, `Bangle.pressure` events are
    * fired each time a new barometer reading is available.
    * When on, the barometer draws roughly 50uA
+   * ```
+   * Bangle.setBarometerPower(true, "myapp");
+   * Bangle.on('pressure', function(e) {
+   *   print("Altitude", e.altitude.toFixed(1), "m");
+   * });
+   * ```
    *
    * @param {boolean} isOn - True if the barometer IC should be on, false if not
    * @param {any} appID - A string with the app's name in, used to ensure one app can't turn off something another app is using
@@ -1146,6 +1336,10 @@ declare class Bangle {
   /**
    * Is the Barometer powered?
    * Set power with `Bangle.setBarometerPower(...);`
+   * ```
+   * Bangle.setBarometerPower(true, "myapp");
+   * Bangle.isBarometerOn() // returns true
+   * ```
    * @returns {boolean} Is the Barometer on?
    * @url https://www.espruino.com/Reference#l_Bangle_isBarometerOn
    */
@@ -1153,6 +1347,9 @@ declare class Bangle {
 
   /**
    * Returns the current amount of steps recorded by the step counter
+   * ```
+   * print("Steps:", Bangle.getStepCount());
+   * ```
    * @returns {number} The number of steps recorded by the step counter
    * @url https://www.espruino.com/Reference#l_Bangle_getStepCount
    */
@@ -1160,6 +1357,9 @@ declare class Bangle {
 
   /**
    * Sets the current value of the step counter
+   * ```
+   * Bangle.setStepCount(0); // reset the step counter
+   * ```
    *
    * @param {number} count - The value with which to reload the step counter
    * @url https://www.espruino.com/Reference#l_Bangle_setStepCount
@@ -1178,6 +1378,11 @@ declare class Bangle {
    * a fix in the bootloader which will apply a fix for those headings, but old apps may
    * still expect an inverted value.
    * To get this event you must turn the compass on with `Bangle.setCompassPower(1)`.
+   * ```
+   * Bangle.setCompassPower(1);
+   * var c = Bangle.getCompass(); // {x,y,z,dx,dy,dz,heading}
+   * print("Heading", c.heading);
+   * ```
    * @returns {any} An object containing magnetometer readings (as below)
    * @url https://www.espruino.com/Reference#l_Bangle_getCompass
    */
@@ -1193,6 +1398,10 @@ declare class Bangle {
    *   comparing vectors, not magnitudes)
    * * `td` is the elapsed
    * * `mag` is the magnitude of the acceleration in `g`
+   * ```
+   * var a = Bangle.getAccel(); // {x,y,z,diff,mag}
+   * var angle = Math.atan2(a.y, a.x) * 180 / Math.PI;
+   * ```
    * @returns {any} An object containing accelerometer readings (as below)
    * @url https://www.espruino.com/Reference#l_Bangle_getAccel
    */
@@ -1211,6 +1420,10 @@ declare class Bangle {
    * * `bpmConfidence` best BPM confidence (0-100%) during this period
    * * `bpmMin`/`bpmMax` (2v26+) the minimum/maximum BPM reading from HRM sensor during this period (where confidence is over 90)
    * * `activity` (2v26+) the currently assumed activity, one of "UNKNOWN","NOT_WORN","WALKING","EXERCISE"
+   * ```
+   * var h = Bangle.getHealthStatus("day");
+   * print("Steps today:", h.steps);
+   * ```
    *
    * @param {any} range - What time period to return data for, see below:
    * @returns {any} Returns an object containing various health info
@@ -1241,6 +1454,10 @@ declare class Bangle {
    * so ensure the Bangle is unlocked with `Bangle.setLocked(false)` before trying to read or write.
    * For example `print(Bangle.touchRd(0xa7).toString(16))` returns the `ChipID` register, which is `0xB4` (CST816S) on older Bangles or `0xB6` (CST816D) on newer ones.
    * **Note:** On Espruino 2v06 and before this function only returns a number (`cnt` is ignored).
+   * ```
+   * Bangle.setLocked(false); // the touchscreen must be on
+   * print(Bangle.touchRd(0xa7).toString(16)); // ChipID register, e.g. "b4"
+   * ```
    *
    * @param {number} reg - Register number to read
    * @param {number} cnt - If specified, returns an array of the given length (max 128). If not (or 0) it returns a number
@@ -1334,6 +1551,11 @@ declare class Bangle {
 
   /**
    * Changes a pin state on the IO expander
+   * ```
+   * // Bangle.js 1: turn the heart rate monitor on, and read the raw value
+   * Bangle.ioWr(0x80, 0);
+   * var a = analogRead(D29);
+   * ```
    *
    * @param {number} mask
    * @param {number} isOn
@@ -1370,6 +1592,12 @@ declare class Bangle {
    * meters from `{lat:0,lon:0}`.
    * This is the formula used for most online mapping and is a good way to compare
    * GPS coordinates to work out the distance between them.
+   * ```
+   * var a = Bangle.project({lat:51.5007, lon:-0.1246});
+   * var b = Bangle.project({lat:51.5014, lon:-0.1419});
+   * // distance between two points, in projected units
+   * var d = Math.sqrt(Math.pow(a.x-b.x, 2) + Math.pow(a.y-b.y, 2));
+   * ```
    *
    * @param {any} latlong - `{lat:..., lon:...}`
    * @returns {any} {x:..., y:...}
@@ -1379,6 +1607,12 @@ declare class Bangle {
 
   /**
    * Use the piezo speaker to Beep for a certain time period and frequency
+   * ```
+   * Bangle.beep(); // 200ms at 4kHz
+   * Bangle.beep(500, 1000).then(function() { // 500ms at 1kHz
+   *   print("Done");
+   * });
+   * ```
    *
    * @param {number} [time] - [optional] Time in ms (default 200)
    * @param {number} [freq] - [optional] Frequency in hz (default 4000)
@@ -1389,6 +1623,12 @@ declare class Bangle {
 
   /**
    * Use the vibration motor to buzz for a certain time period
+   * ```
+   * Bangle.buzz(); // 200ms at full strength
+   * Bangle.buzz(100, 0.5).then(function() { // two short, half strength buzzes
+   *   return Bangle.buzz(100, 0.5);
+   * });
+   * ```
    *
    * @param {number} [time] - [optional] Time in ms (default 200)
    * @param {number} [strength] - [optional] Power of vibration from 0 to 1 (Default 1)
@@ -1407,6 +1647,9 @@ declare class Bangle {
    * * `btn` - a button has been pressed (we don't provide a haptic buzz for this)
    * * `drag` - the touchscreen is dragged enough to trigger an event in `Bangle.setUI` updown/leftright modes.
    * * `back` - the back button on the touchscreen has been pressed
+   * ```
+   * Bangle.haptic("touch"); // short buzz, as when the screen is touched
+   * ```
    *
    * @param {any} eventName - Name of the event - see below
    * @returns {any} A promise, completed when haptic vibration is finished
@@ -1416,6 +1659,9 @@ declare class Bangle {
 
   /**
    * Turn Bangle.js off. It can only be woken by pressing BTN1.
+   * ```
+   * Bangle.off(); // turn off - press the button to turn back on
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_off
    */
   static off(): void;
@@ -1423,6 +1669,9 @@ declare class Bangle {
   /**
    * Turn Bangle.js (mostly) off, but keep the CPU in sleep mode until BTN1 is
    * pressed to preserve the RTC (current time).
+   * ```
+   * Bangle.softOff(); // mostly off, but keep the time
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_softOff
    */
   static softOff(): void;
@@ -1430,6 +1679,10 @@ declare class Bangle {
   /**
    * * On platforms with an LCD of >=8bpp this is 222 x 104 x 2 bits
    * * Otherwise it's 119 x 56 x 1 bits
+   * ```
+   * g.clear();
+   * g.drawImage(Bangle.getLogo(), 0, 0);
+   * ```
    * @returns {any} An image to be used with `g.drawImage` (as a String)
    * @url https://www.espruino.com/Reference#l_Bangle_getLogo
    */
@@ -1440,6 +1693,11 @@ declare class Bangle {
    * application if you want any on-screen widgets to be loaded.
    * They will be loaded into a global `WIDGETS` array, and can be rendered with
    * `Bangle.drawWidgets`.
+   * ```
+   * g.clear();
+   * Bangle.loadWidgets();
+   * Bangle.drawWidgets();
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_loadWidgets
    */
   static loadWidgets(): void;
@@ -1448,6 +1706,11 @@ declare class Bangle {
    * Draw any onscreen widgets that were loaded with `Bangle.loadWidgets()`.
    * Widgets should redraw themselves when something changes - you'll only need to
    * call drawWidgets if you decide to clear the entire screen with `g.clear()`.
+   * ```
+   * Bangle.loadWidgets();
+   * g.clear(); // clearing the screen also clears the widgets...
+   * Bangle.drawWidgets(); // ...so draw them again
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_drawWidgets
    */
   static drawWidgets(): void;
@@ -1465,12 +1728,18 @@ declare class Bangle {
   /**
    * Load the Bangle.js app launcher, which will allow the user to select an
    * application to launch.
+   * ```
+   * setWatch(Bangle.showLauncher, BTN, {edge:"falling"});
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_showLauncher
    */
   static showLauncher(): void;
 
   /**
    * Load the Bangle.js clock - this has the same effect as calling `Bangle.load()`.
+   * ```
+   * Bangle.showClock(); // go back to the clock
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_showClock
    */
   static showClock(): void;
@@ -1494,6 +1763,9 @@ declare class Bangle {
    * and display a `TEST PASS` screen for 60 minutes, after which it will turn off.
    * You can enter this menu by restarting your Bangle while holding down the button,
    * then choosing `Test` from the recovery menu.
+   * ```
+   * Bangle.showTestScreen();
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_showTestScreen
    */
   static showTestScreen(): void;
@@ -1510,6 +1782,10 @@ declare class Bangle {
    * as if your remove handler doesn't completely clean up after your app,
    * memory leaks or other issues could occur - see `Bangle.setUI` for more
    * information.
+   * ```
+   * Bangle.load("myapp.app.js"); // load an app (fast, if possible)
+   * Bangle.load(); // or load the clock
+   * ```
    *
    * @param {any} [file] - [optional] A string containing the file name for the app to be loaded
    * @url https://www.espruino.com/Reference#l_Bangle_load
@@ -1613,6 +1889,9 @@ declare class Bangle {
    * remove any pairing data from flash memory.
    * This is only available on Bangle.js 2.0. On Bangle.js 1.0 you need to use
    * `Install Default Apps` under the `More...` tab of http://banglejs.com/apps
+   * ```
+   * Bangle.factoryReset(); // erase all apps and data and reboot
+   * ```
    *
    * @param {boolean} noReboot - Do not reboot the watch when done (default false, so will reboot)
    * @url https://www.espruino.com/Reference#l_Bangle_factoryReset
@@ -1622,6 +1901,9 @@ declare class Bangle {
   /**
    * This displays the loading screen on Bangle.js. It is called automatically
    * when an app is loaded with `load()` or `Bangle.load()`, but can be called manually
+   * ```
+   * Bangle.showLoadingScreen();
+   * ```
    * @url https://www.espruino.com/Reference#l_Bangle_showLoadingScreen
    */
   static showLoadingScreen(): void;
@@ -1716,6 +1998,13 @@ declare class NRF {
   /**
    * Called when a host device connects to Espruino. The first argument contains the
    * address.
+   * ```
+   * NRF.on('connect', function(addr) {
+   *   print("Connected to", addr); // eg. "69:2d:94:d0:9d:97 public"
+   *   if (addr != "69:2d:94:d0:9d:97 public")
+   *     NRF.disconnect(); // only allow one device to connect
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(addr: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `addr` The address of the device that has connected
@@ -1728,6 +2017,11 @@ declare class NRF {
    * The most common reason is:
    * * 19 - `REMOTE_USER_TERMINATED_CONNECTION`
    * * 22 - `LOCAL_HOST_TERMINATED_CONNECTION`
+   * ```
+   * NRF.on('disconnect', function(reason) {
+   *   print("Disconnected, reason", reason);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(reason: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `reason` The reason code reported back by the BLE stack - see Nordic's [`ble_hci.h` file](https://github.com/espruino/Espruino/blob/master/targetlibs/nrf5x_12/components/softdevice/s132/headers/ble_hci.h#L71) for more information
@@ -1738,6 +2032,11 @@ declare class NRF {
   /**
    * Called when the Nordic Bluetooth stack (softdevice) generates an error. In pretty
    * much all cases an Exception will also have been thrown.
+   * ```
+   * NRF.on('error', function(msg) {
+   *   print("Bluetooth error:", msg);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(msg: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `msg` The error string
@@ -1767,6 +2066,11 @@ declare class NRF {
   /**
    * Contains updates on the security of the current Bluetooth link.
    * See Nordic's `ble_gap_evt_auth_status_t` structure for more information.
+   * ```
+   * NRF.on('security', function(status) {
+   *   print("Bonded:", status.bonded);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(status: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `status` An object containing `{auth_status,bonded,lv4,kdist_own,kdist_peer}`
@@ -1776,6 +2080,11 @@ declare class NRF {
 
   /**
    * Called when Bluetooth advertising starts or stops on Espruino
+   * ```
+   * NRF.on('advertising', function(isAdvertising) {
+   *   LED1.write(isAdvertising); // light LED1 while advertising
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(isAdvertising: ShortBoolean) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `isAdvertising` Whether we are advertising or not
@@ -1790,6 +2099,11 @@ declare class NRF {
    * * `"start"` - The bonding procedure has started
    * * `"success"` - The bonding procedure has succeeded (`NRF.startBonding`'s promise resolves)
    * * `"fail"` - The bonding procedure has failed (`NRF.startBonding`'s promise rejects)
+   * ```
+   * NRF.on('bond', function(status) {
+   *   print("Bonding:", status); // "request", "start", "success" or "fail"
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(status: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `status` One of `'request'/'start'/'success'/'fail'`
@@ -1801,6 +2115,13 @@ declare class NRF {
    * Called with a single byte value when Espruino is set up as a HID device and the
    * computer it is connected to sends a HID report back to Espruino. This is usually
    * used for handling indications such as the Caps Lock LED.
+   * ```
+   * // when acting as a keyboard, show the Caps Lock/Num Lock state on the LEDs
+   * NRF.on('HID', function(v) {
+   *   LED1.write(v&1);
+   *   LED2.write(v&2);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_NRF_HID
@@ -1830,6 +2151,11 @@ declare class NRF {
    * * 2 : 2mbps phy
    * * 4 : coded phy
    * `status` is an integer containing the status code. 0 = success
+   * ```
+   * NRF.on('phy', function(arr) {
+   *   print("TX phy", arr[0], "RX phy", arr[1], "status", arr[2]);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(arr: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `arr` An array containing `[tx_phy, rx_phy, status]` (see below)
@@ -1854,6 +2180,11 @@ declare class NRF {
   /**
    * (2v28+) This event is fired when the MTU changes for the active Bluetooth connection. This is the amount of
    * data that can be transferred in one packet.
+   * ```
+   * NRF.on('mtu', function(mtu) {
+   *   print("MTU is now", mtu); // bigger MTU = more data per packet
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(arr: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `arr` The negotiated MTU
@@ -1863,6 +2194,12 @@ declare class NRF {
 
   /**
    * Called when an NFC field is detected
+   * ```
+   * NRF.nfcURL("https://espruino.com");
+   * NRF.on('NFCon', function() {
+   *   digitalPulse(LED2, 1, 500); // flash when a phone is held near
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_NRF_NFCon
@@ -1871,6 +2208,12 @@ declare class NRF {
 
   /**
    * Called when an NFC field is no longer detected
+   * ```
+   * NRF.nfcURL("https://espruino.com");
+   * NRF.on('NFCoff', function() {
+   *   digitalPulse(LED1, 1, 200); // flash when the phone is taken away
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_NRF_NFCoff
@@ -1881,6 +2224,13 @@ declare class NRF {
    * When NFC is started with `NRF.nfcStart`, this is fired when NFC data is
    * received. It doesn't get called if NFC is started with `NRF.nfcURL` or
    * `NRF.nfcRaw`
+   * ```
+   * NRF.nfcStart();
+   * NRF.on('NFCrx', function(rx) {
+   *   // rx[0] is the command, eg. 0x30 for READ
+   *   print("NFC command", rx[0]);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(arr: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `arr` An ArrayBuffer containing the received data
@@ -1890,6 +2240,9 @@ declare class NRF {
 
   /**
    * If a device is connected to Espruino, disconnect from it.
+   * ```
+   * NRF.disconnect(); // disconnect whatever is connected to us
+   * ```
    * @url https://www.espruino.com/Reference#l_NRF_disconnect
    */
   static disconnect(): void;
@@ -1900,6 +2253,14 @@ declare class NRF {
    * connections to).
    * This makes Puck.js undiscoverable, so it can't be connected to.
    * Use `NRF.wake()` to wake up and make Puck.js connectable again.
+   * ```
+   * setWatch(function() {
+   *   locked = !locked;
+   *   if (locked) NRF.sleep(); // stop advertising - no device can connect
+   *   else NRF.wake(); // start advertising again
+   * }, BTN, {repeat:true, edge:"rising", debounce:50});
+   * var locked = false;
+   * ```
    * @url https://www.espruino.com/Reference#l_NRF_sleep
    */
   static sleep(): void;
@@ -1908,6 +2269,12 @@ declare class NRF {
    * Enable Bluetooth advertising (this is enabled by default), which allows other
    * devices to discover and connect to Puck.js.
    * Use `NRF.sleep()` to disable advertising.
+   * ```
+   * NRF.sleep(); // stop advertising
+   * setTimeout(function() {
+   *   NRF.wake(); // make the device connectable again after 10 seconds
+   * }, 10000);
+   * ```
    * @url https://www.espruino.com/Reference#l_NRF_wake
    */
   static wake(): void;
@@ -1919,6 +2286,9 @@ declare class NRF {
    * softdevice has some settings that cannot be reset. For example there are only a
    * certain number of unique UUIDs. Once these are all used the only option is to
    * restart the softdevice to clear them all out.
+   * ```
+   * NRF.restart(); // restart the Bluetooth stack
+   * ```
    *
    * @param {any} [callback] - [optional] A function to be called while the softdevice is uninitialised. Use with caution - accessing console/bluetooth will almost certainly result in a crash.
    * @url https://www.espruino.com/Reference#l_NRF_restart
@@ -1930,6 +2300,9 @@ declare class NRF {
    * while a connection is active, so if there is a connection it will be postponed until everything is disconnected
    * (which can be done by calling `NRF.disconnect()` and waiting).
    * Booting your device while holding all buttons down together should also have the same effect.
+   * ```
+   * NRF.eraseBonds(); // forget all paired devices
+   * ```
    *
    * @param {boolean} [hard] - [optional] If set, this resets bonds not by asking the softdevice, but by deleting the pages containing pairing info. You should restart the device after.
    * @url https://www.espruino.com/Reference#l_NRF_eraseBonds
@@ -1940,6 +2313,10 @@ declare class NRF {
    * Get this device's default or current Bluetooth MAC address.
    * For Puck.js, the last 5 characters of this (e.g. `ee:ff`) are used in the
    * device's advertised Bluetooth name.
+   * ```
+   * NRF.getAddress() // e.g. returns "c7:e3:a8:be:46:58 random"
+   * NRF.getAddress().substr(-5).replace(":","") // e.g. returns "4658" - used in the advertised name
+   * ```
    *
    * @param {boolean} current - If true, return the current address rather than the default
    * @returns {any} MAC address - a string of the form 'aa:bb:cc:dd:ee:ff'
@@ -1949,6 +2326,9 @@ declare class NRF {
 
   /**
    * Returns the name the device uses by default for Advertising
+   * ```
+   * NRF.getAdvertisingName() // e.g. returns "Puck.js 4658"
+   * ```
    * @returns {any} A string containing the name used for Advertising
    * @url https://www.espruino.com/Reference#l_NRF_getAdvertisingName
    */
@@ -2008,6 +2388,9 @@ declare class NRF {
    * of).
    * This is the battery level of the device itself - it has nothing to with any
    * device that might be connected.
+   * ```
+   * print("Battery voltage is", NRF.getBattery().toFixed(2), "v");
+   * ```
    * @returns {number} Battery level in volts
    * @url https://www.espruino.com/Reference#l_NRF_getBattery
    */
@@ -2549,6 +2932,9 @@ declare class NRF {
    * * nRF52 (Puck.js/Pixl.js/MDBT42): -20, -16, -12, -8, -4, 0, and 4 dBm.
    * * nRF52840 (Bangle.js 2/Jolt.js) -20, -16, -12, -8, -4, 0, 4, 5, 6, 7, 8 dBm are available too. Others will give an error code.
    * * ESP32: -24, -21 -18, -15, -12, -9, -6, -3, 0, 3, 6, 9, 12, 15, 18, 21 dBm
+   * ```
+   * NRF.setTxPower(4); // maximum power on nRF52 - nRF52840 devices can use 8
+   * ```
    *
    * @param {number} power - Transmit power. See below:
    * @url https://www.espruino.com/Reference#l_NRF_setTxPower
@@ -2656,6 +3042,14 @@ declare class NRF {
   /**
    * Send a USB HID report. HID must first be enabled with `NRF.setServices({}, {hid: hid_report})`
    * See https://www.espruino.com/BLE+Keyboard for some libraries that use `NRF.sendHIDReport` internally.
+   * ```
+   * var kb = require("ble_hid_keyboard");
+   * NRF.setServices(undefined, { hid : kb.report });
+   * // once connected to a computer, send a capital 'A' (shift=2, 'a'=4)...
+   * NRF.sendHIDReport([2,0,4], function() {
+   *   NRF.sendHIDReport([0,0,0]); // ...and release the key
+   * });
+   * ```
    *
    * @param {any} data - Input report data as an array
    * @param {any} callback - A callback function to be called when the data is sent
@@ -2666,6 +3060,10 @@ declare class NRF {
   /**
    * Check if Apple Notification Center Service (ANCS) is currently active on the BLE
    * connection
+   * ```
+   * // Bangle.js: enabled with NRF.setServices(undefined, {ancs:true})
+   * if (NRF.ancsIsActive()) print("Receiving iOS notifications");
+   * ```
    *
    * @returns {boolean} True if Apple Notification Center Service (ANCS) has been initialised and is active
    * @url https://www.espruino.com/Reference#l_NRF_ancsIsActive
@@ -2675,6 +3073,13 @@ declare class NRF {
   /**
    * Send an ANCS action for a specific Notification UID. Corresponds to
    * posaction/negaction in the 'ANCS' event that was received
+   * ```
+   * E.on('ANCS', function(event) {
+   *   // automatically accept incoming calls (category 1)
+   *   if (event.event=="add" && event.category==1 && event.positive)
+   *     NRF.ancsAction(event.uid, true);
+   * });
+   * ```
    *
    * @param {number} uid - The UID of the notification to respond to
    * @param {boolean} positive - `true` for positive action, `false` for negative
@@ -2736,6 +3141,10 @@ declare class NRF {
 
   /**
    * Check if Apple Media Service (AMS) is currently active on the BLE connection
+   * ```
+   * // Bangle.js: enabled with NRF.setServices(undefined, {ams:true})
+   * if (NRF.amsIsActive()) NRF.amsCommand("playpause");
+   * ```
    *
    * @returns {boolean} True if Apple Media Service (AMS) has been initialised and is active
    * @url https://www.espruino.com/Reference#l_NRF_amsIsActive
@@ -2755,6 +3164,11 @@ declare class NRF {
    *   playback rate.
    * - ElapsedTime: a string that represents the floating point value of the elapsed
    *   time of the current track, in seconds
+   * ```
+   * NRF.amsGetPlayerInfo("name").then(function(name) {
+   *   print("Player:", name);
+   * });
+   * ```
    *
    * @param {any} id - Either 'name', 'playbackinfo' or 'volume'
    * @returns {any} A `Promise` that is resolved (or rejected) when the connection is complete
@@ -2764,6 +3178,11 @@ declare class NRF {
 
   /**
    * Get Apple Media Service (AMS) info for the currently-playing track
+   * ```
+   * NRF.amsGetTrackInfo("title").then(function(title) {
+   *   print("Now playing:", title);
+   * });
+   * ```
    *
    * @param {any} id - Either 'artist', 'album', 'title' or 'duration'
    * @returns {any} A `Promise` that is resolved (or rejected) when the connection is complete
@@ -2775,6 +3194,10 @@ declare class NRF {
    * Send an AMS command to an Apple Media Service device to control music playback
    * Command is one of `play`, `pause`, `playpause`, `next`, `prev`, `volup`, `voldown`, `repeat`,
    * `shuffle`, `skipforward`, `skipback`, `like`, `dislike`, `bookmark`
+   * ```
+   * NRF.amsCommand("next"); // skip to the next track
+   * NRF.amsCommand("volup"); // turn the volume up
+   * ```
    *
    * @param {any} id - For example, `'play'`, `'pause'`, `'volup'` or `'voldown'`
    * @url https://www.espruino.com/Reference#l_NRF_amsCommand
@@ -2783,6 +3206,10 @@ declare class NRF {
 
   /**
    * Check if Apple Current Time Service (CTS) is currently active on the BLE connection
+   * ```
+   * // Bangle.js: enabled with NRF.setServices(undefined, {cts:true})
+   * if (NRF.ctsIsActive()) NRF.ctsGetTime();
+   * ```
    *
    * @returns {boolean} True if Apple Current Time Service (CTS) has been initialised and is active
    * @url https://www.espruino.com/Reference#l_NRF_ctsIsActive
@@ -2963,6 +3390,9 @@ declare class NRF {
    * added to the whitelist.
    * **Note:** This is remembered between `reset()`s but isn't remembered after
    * power-on (you'll have to add it to `onInit()`.
+   * ```
+   * NRF.setWhitelist(true); // only allow devices that have bonded to connect
+   * ```
    *
    * @param {boolean} whitelisting - Are we using a whitelist? (default false)
    * @url https://www.espruino.com/Reference#l_NRF_setWhitelist
@@ -2988,6 +3418,11 @@ declare class NRF {
    * **Note:** If connecting to another device (as Central), you can use an extra
    * argument to `NRF.connect` or `BluetoothRemoteGATTServer.connect` to specify a
    * connection interval.
+   * ```
+   * NRF.setConnectionInterval(200); // slow down to save power (200ms)
+   * NRF.setConnectionInterval(7.5); // as fast as possible
+   * NRF.setConnectionInterval("auto"); // back to the default
+   * ```
    *
    * @param {any} interval - The connection interval to use (see below)
    * @url https://www.espruino.com/Reference#l_NRF_setConnectionInterval
@@ -3146,6 +3581,13 @@ declare class NRF {
   static getSecurityStatus(): NRFSecurityStatus;
 
   /**
+   * ```
+   * NRF.on('connect', function() {
+   *   NRF.startBonding().then(function() {
+   *     print("Bonded!");
+   *   });
+   * });
+   * ```
    *
    * @param {boolean} forceRepair - True if we should force repairing even if there is already valid pairing info
    * @returns {any} A promise
@@ -3229,6 +3671,12 @@ declare class BluetoothDevice {
    * data that can be transferred in one packet.
    * **This is not part of the Web Bluetooth Specification.** It has been added
    * specifically for Espruino.
+   * ```
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   device.on('mtu', function(mtu) { print("MTU is now", mtu); });
+   *   return device.gatt.connect();
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(arr: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `arr` The negotiated MTU
@@ -3276,6 +3724,15 @@ declare class BluetoothDevice {
    * `NRF.setSecurity`
    * **This is not part of the Web Bluetooth Specification.** It has been added
    * specifically for Espruino.
+   * ```
+   * NRF.setSecurity({mitm:1, display:1}); // we have a display to show a passkey on
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   device.on("passkey", function(key) { print("Enter PIN:", key); });
+   *   return device.gatt.connect();
+   * }).then(function(gatt) {
+   *   return gatt.startBonding();
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(passkey: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `passkey` A 6 character numeric String to be displayed
@@ -3292,6 +3749,17 @@ declare class BluetoothDevice {
    * `NRF.setSecurity`
    * **This is not part of the Web Bluetooth Specification.** It has been added
    * specifically for Espruino.
+   * ```
+   * NRF.setSecurity({mitm:1, keyboard:1}); // we have a keyboard to enter a passkey with
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   device.on("passkeyRequest", function() {
+   *     device.sendPasskey("123456"); // the passkey shown on the other device
+   *   });
+   *   return device.gatt.connect();
+   * }).then(function(gatt) {
+   *   return gatt.startBonding();
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_BluetoothDevice_passkeyRequest
@@ -3299,15 +3767,41 @@ declare class BluetoothDevice {
   static on(event: "passkeyRequest", callback: () => void): void;
 
   /**
+   * ```
+   * var gatt;
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   return device.gatt.connect();
+   * }).then(function(g) {
+   *   gatt = g;
+   *   return gatt.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(service) {
+   *   return service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(characteristic) {
+   *   return characteristic.writeValue("LED1.set()\n");
+   * }).then(function() {
+   *   gatt.disconnect();
+   *   print("Done!");
+   * });
+   * ```
    * @returns {any} A `BluetoothRemoteGATTServer` for this device
    * @url https://www.espruino.com/Reference#l_BluetoothDevice_gatt
    */
   gatt: any;
 
   /**
-   * This is set whenever the RSSI of the connection is changed. `BluetoothGATTServer.on("rssi", ...)` is also emitted.
+   * This is set whenever the RSSI of the connection is changed. `BluetoothRemoteGATTServer.on("rssi", ...)` is also emitted.
    * **This is not part of the Web Bluetooth Specification.** It has been added
    * specifically for Espruino.
+   * ```
+   * var device;
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(d) {
+   *   device = d;
+   *   return device.gatt.connect();
+   * }).then(function(gatt) {
+   *   gatt.setRSSIHandler(function() {}); // start receiving RSSI updates
+   *   setInterval(function() { print("RSSI", device.rssi); }, 1000);
+   * });
+   * ```
    * @returns {boolean} The last received RSSI (signal strength) for this device
    * @url https://www.espruino.com/Reference#l_BluetoothDevice_rssi
    */
@@ -3318,6 +3812,11 @@ declare class BluetoothDevice {
    * received.
    * **This is not part of the Web Bluetooth Specification.** It has been added
    * specifically for Espruino.
+   * ```
+   * device.on("passkeyRequest", function() {
+   *   device.sendPasskey("123456");
+   * });
+   * ```
    *
    * @param {any} passkey - A 6 character numeric String to be returned to the device
    * @url https://www.espruino.com/Reference#l_BluetoothDevice_sendPasskey
@@ -3332,7 +3831,16 @@ declare class BluetoothDevice {
  * @url https://www.espruino.com/Reference#BluetoothRemoteGATTServer
  */
 declare class BluetoothRemoteGATTServer {
-
+  /**
+   * This event is fired whenever the RSSI of the connection is changed. `BluetoothDevice.rssi` is also updated
+   * **This is not part of the Web Bluetooth Specification.** It has been added
+   * specifically for Espruino.
+   * @param {string} event - The event to listen to.
+   * @param {(rssi: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
+   * * `rssi` The current RSSI value for this connection
+   * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTServer_rssi
+   */
+  static on(event: "rssi", callback: (rssi: number) => void): void;
 
   /**
    * (2v28+) Update connection parameters on this central connection. Options can be:
@@ -3396,6 +3904,16 @@ declare class BluetoothRemoteGATTServer {
   connect(options?: any): Promise<void>;
 
   /**
+   * ```
+   * // call the function every second while connected
+   * var interval = setInterval(function() {
+   *   if (!gatt.connected) {
+   *     clearInterval(interval);
+   *     return;
+   *   }
+   *   print("Still connected");
+   * }, 1000);
+   * ```
    * @returns {boolean} Whether the device is connected or not
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTServer_connected
    */
@@ -3415,6 +3933,22 @@ declare class BluetoothRemoteGATTServer {
    * undefined not a `Promise` for implementation reasons. In Espruino we return a
    * `Promise` to make it easier to detect when Espruino is free to connect to
    * something else.
+   * ```
+   * var gatt;
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   return device.gatt.connect();
+   * }).then(function(g) {
+   *   gatt = g;
+   *   return gatt.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(service) {
+   *   return service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(characteristic) {
+   *   return characteristic.writeValue("LED1.set()\n");
+   * }).then(function() {
+   *   gatt.disconnect();
+   *   print("Done!");
+   * });
+   * ```
    * @returns {any} A `Promise` that is resolved (or rejected) when the disconnection is complete (non-standard)
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTServer_disconnect
    */
@@ -3470,6 +4004,22 @@ declare class BluetoothRemoteGATTServer {
 
   /**
    * See `NRF.connect` for usage examples.
+   * ```
+   * var gatt;
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   return device.gatt.connect();
+   * }).then(function(g) {
+   *   gatt = g;
+   *   return gatt.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(service) {
+   *   return service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(characteristic) {
+   *   return characteristic.writeValue("LED1.set()\n");
+   * }).then(function() {
+   *   gatt.disconnect();
+   *   print("Done!");
+   * });
+   * ```
    *
    * @param {any} service - The service UUID
    * @returns {any} A `Promise` that is resolved (or rejected) when the primary service is found (the argument contains a `BluetoothRemoteGATTService`)
@@ -3478,6 +4028,17 @@ declare class BluetoothRemoteGATTServer {
   getPrimaryService(service: any): Promise<void>;
 
   /**
+   * ```
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   return device.gatt.connect();
+   * }).then(function(gatt) {
+   *   return gatt.getPrimaryServices();
+   * }).then(function(services) {
+   *   services.forEach(function(service) {
+   *     print("Service", service.uuid);
+   *   });
+   * });
+   * ```
    * @returns {any} A `Promise` that is resolved (or rejected) when the primary services are found (the argument contains an array of `BluetoothRemoteGATTService`)
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTServer_getPrimaryServices
    */
@@ -3511,6 +4072,9 @@ declare class BluetoothRemoteGATTService {
 
 
   /**
+   * ```
+   * service.device.gatt.disconnect(); // disconnect from the device this service came from
+   * ```
    * @returns {any} The `BluetoothDevice` this Service came from
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTService_device
    */
@@ -3518,6 +4082,22 @@ declare class BluetoothRemoteGATTService {
 
   /**
    * See `NRF.connect` for usage examples.
+   * ```
+   * var gatt;
+   * NRF.requestDevice({ filters: [{ namePrefix: "Puck.js" }] }).then(function(device) {
+   *   return device.gatt.connect();
+   * }).then(function(g) {
+   *   gatt = g;
+   *   return gatt.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(service) {
+   *   return service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+   * }).then(function(characteristic) {
+   *   return characteristic.writeValue("LED1.set()\n");
+   * }).then(function() {
+   *   gatt.disconnect();
+   *   print("Done!");
+   * });
+   * ```
    *
    * @param {any} characteristic - The characteristic UUID
    * @returns {any} A `Promise` that is resolved (or rejected) when the characteristic is found (the argument contains a `BluetoothRemoteGATTCharacteristic`)
@@ -3526,6 +4106,14 @@ declare class BluetoothRemoteGATTService {
   getCharacteristic(characteristic: any): Promise<void>;
 
   /**
+   * ```
+   * // list all characteristics of a service
+   * service.getCharacteristics().then(function(characteristics) {
+   *   characteristics.forEach(function(c) {
+   *     print("Characteristic", c.uuid, E.toJS(c.properties));
+   *   });
+   * });
+   * ```
    * @returns {any} A `Promise` that is resolved (or rejected) when the characteristic is found (the argument contains an array of `BluetoothRemoteGATTCharacteristic`)
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTService_getCharacteristics
    */
@@ -3563,6 +4151,9 @@ declare class BluetoothRemoteGATTCharacteristic {
   static on(event: "characteristicvaluechanged", callback: () => void): void;
 
   /**
+   * ```
+   * print("Characteristic", characteristic.uuid, "is in service", characteristic.service.uuid);
+   * ```
    * @returns {any} The `BluetoothRemoteGATTService` this Service came from
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTCharacteristic_service
    */
@@ -3666,6 +4257,16 @@ declare class BluetoothRemoteGATTCharacteristic {
   /**
    * Stop notifications (that were requested with
    * `BluetoothRemoteGATTCharacteristic.startNotifications`)
+   * ```
+   * // receive data sent on the Nordic UART 'RX' characteristic
+   * characteristic.on('characteristicvaluechanged', function(event) {
+   *   print("Received", E.toString(event.target.value.buffer));
+   * });
+   * characteristic.startNotifications().then(function() {
+   *   // stop after 10 seconds
+   *   setTimeout(function() { characteristic.stopNotifications(); }, 10000);
+   * });
+   * ```
    * @returns {any} A `Promise` that is resolved (or rejected) with data when notifications have been removed
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTCharacteristic_stopNotifications
    */
@@ -3681,6 +4282,14 @@ declare class BluetoothRemoteGATTCharacteristic {
  */
 declare class AES {
   /**
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * var key = E.toArrayBuffer("0123456789abcdef"); // 128 bit key
+   * var iv = E.toArrayBuffer("fedcba9876543210");
+   * // the message length must be a multiple of 16 bytes
+   * var enc = require("crypto").AES.encrypt("Hello World 1234", key, {iv:iv, mode:"CBC"});
+   * toHex(enc) // returns "f42548777fbddcec281f19e6cd25e36d"
+   * ```
    *
    * @param {any} passphrase - Message to encrypt
    * @param {any} key - Key to encrypt message - must be an `ArrayBuffer` of 128, 192, or 256 BITS
@@ -3691,6 +4300,12 @@ declare class AES {
   static encrypt(passphrase: any, key: any, options?: any): ArrayBuffer;
 
   /**
+   * ```
+   * var key = E.toArrayBuffer("0123456789abcdef"); // 128 bit key
+   * var iv = E.toArrayBuffer("fedcba9876543210");
+   * var enc = require("crypto").AES.encrypt("Hello World 1234", key, {iv:iv, mode:"CBC"});
+   * E.toString(require("crypto").AES.decrypt(enc, key, {iv:iv, mode:"CBC"})) // returns "Hello World 1234"
+   * ```
    *
    * @param {any} passphrase - Message to decrypt
    * @param {any} key - Key to encrypt message - must be an `ArrayBuffer` of 128, 192, or 256 BITS
@@ -3761,6 +4376,11 @@ interface FileConstructor {
 interface File {
   /**
    * Close an open file.
+   * ```
+   * var f = E.openFile("log.txt", "w");
+   * f.write("Hello");
+   * f.close(); // the File object can't be used after this
+   * ```
    * @url https://www.espruino.com/Reference#l_File_close
    */
   close(): void;
@@ -3772,6 +4392,11 @@ interface File {
    * disable this behaviour and really speed up writes - but then you must be sure to
    * close all files you are writing before power is lost or you will cause damage to
    * your SD card's filesystem.
+   * ```
+   * var f = E.openFile("log.txt", "w");
+   * f.write("Hello World") // returns 11
+   * f.close();
+   * ```
    *
    * @param {any} buffer - A string containing the bytes to write
    * @returns {number} the number of bytes written
@@ -3781,6 +4406,14 @@ interface File {
 
   /**
    * Read data in a file in byte size chunks
+   * ```
+   * require("fs").writeFileSync("log.txt", "Hello World");
+   * var f = E.openFile("log.txt", "r");
+   * f.read(5) // returns "Hello"
+   * f.read(100) // returns " World"
+   * f.read(5) // returns undefined - the end of the file was reached
+   * f.close();
+   * ```
    *
    * @param {number} length - is an integer specifying the number of bytes to read.
    * @returns {any} A string containing the characters that were read
@@ -3790,6 +4423,13 @@ interface File {
 
   /**
    * Skip the specified number of bytes forward in the file
+   * ```
+   * require("fs").writeFileSync("log.txt", "Hello World");
+   * var f = E.openFile("log.txt", "r");
+   * f.skip(6);
+   * f.read(5) // returns "World"
+   * f.close();
+   * ```
    *
    * @param {number} nBytes - is a positive integer specifying the number of bytes to skip forwards.
    * @url https://www.espruino.com/Reference#l_File_skip
@@ -3798,6 +4438,14 @@ interface File {
 
   /**
    * Seek to a certain position in the file
+   * ```
+   * require("fs").writeFileSync("log.txt", "Hello World");
+   * var f = E.openFile("log.txt", "r");
+   * f.read(11);
+   * f.seek(6); // move to byte 6 in the file
+   * f.read(5) // returns "World"
+   * f.close();
+   * ```
    *
    * @param {number} nBytes - is an integer specifying the byte position in the file to move to.
    * @url https://www.espruino.com/Reference#l_File_seek
@@ -3806,6 +4454,13 @@ interface File {
 
   /**
    * Pipe this file to a stream (an object with a 'write' method)
+   * ```
+   * require("fs").writeFileSync("log.txt", "Hello World");
+   * var f = E.openFile("log.txt", "r");
+   * f.pipe({ write : function(d) { print("Got", JSON.stringify(d)); } },
+   *        { chunkSize : 6, complete : function() { print("Done"); f.close(); } });
+   * // prints 'Got "Hello "', 'Got "World"' then 'Done'
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -3855,6 +4510,12 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   /**
    * Create a `Graphics` object that renders to an `ArrayBuffer`. This will have a field
    * called `'buffer'` that can get used to get at the buffer itself
+   * ```
+   * var gfx = Graphics.createArrayBuffer(8, 8, 1);
+   * gfx.drawLine(0, 0, 7, 7);
+   * gfx.getPixel(3, 3) // returns 1
+   * new Uint8Array(gfx.buffer)[0] // returns 128 - by default pixels are packed MSB first
+   * ```
    *
    * @param {number} width - Pixels wide
    * @param {number} height - Pixels high
@@ -3875,6 +4536,18 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   /**
    * Create a `Graphics` object that renders by calling a JavaScript callback function
    * to draw pixels
+   * ```
+   * var gfx = Graphics.createCallback(8, 8, 1, function(x, y, col) {
+   *   print("setPixel", x, y, col);
+   * });
+   * gfx.setPixel(2, 3); // prints "setPixel 2 3 1"
+   * // or, to handle rectangles quickly too:
+   * var gfx = Graphics.createCallback(8, 8, 1, {
+   *   setPixel : function(x, y, col) { print("setPixel", x, y, col); },
+   *   fillRect : function(x1, y1, x2, y2, col) { print("fillRect", x1, y1, x2, y2, col); }
+   * });
+   * gfx.fillRect(1, 1, 3, 2); // prints "fillRect 1 1 3 2 1"
+   * ```
    *
    * @param {number} width - Pixels wide
    * @param {number} height - Pixels high
@@ -3985,7 +4658,8 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * On instances of graphics that drive a display with an offscreen buffer, calling
    * this function will copy the contents of the offscreen buffer to the screen.
    * Call this when you have drawn something to Graphics and you want it shown on the
-   * screen.
+   * screen. Often devices like Bangle.js 2 will flip automatically if the Graphics instance
+   * has changed next time they are idle, but calling flip will force an update immediately.
    * If a display does not have an offscreen buffer, it may not have a `g.flip()`
    * method.
    * On Bangle.js 1, there are different graphics modes chosen with
@@ -3995,6 +4669,11 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * screen that have changed in order to increase speed. If you have accessed the
    * `Graphics.buffer` directly then you may need to use `Graphics.flip(true)` to
    * force a full update of the screen.
+   * ```
+   * g.clear();
+   * g.drawString("Hello", 10, 10);
+   * g.flip(); // copy the offscreen buffer to the screen
+   * ```
    *
    * @param {boolean} [all] - [optional] (only on some devices) If `true` then copy all pixels, not just those that have changed.
    * @url https://www.espruino.com/Reference#l_Graphics_flip
@@ -4025,6 +4704,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * The width of this `Graphics` instance
+   * ```
+   * Graphics.createArrayBuffer(16, 8, 1).getWidth() // returns 16
+   * ```
    * @returns {number} The width of this `Graphics` instance
    * @url https://www.espruino.com/Reference#l_Graphics_getWidth
    */
@@ -4032,6 +4714,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * The height of this `Graphics` instance
+   * ```
+   * Graphics.createArrayBuffer(16, 8, 1).getHeight() // returns 8
+   * ```
    * @returns {number} The height of this `Graphics` instance
    * @url https://www.espruino.com/Reference#l_Graphics_getHeight
    */
@@ -4043,6 +4728,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * so `getBPP` returns 3 and `asBMP`/`asImage`/etc return 3 bit images. However in
    * order to allow dithering, the colors returned by `Graphics.getColor` and
    * `Graphics.theme` are actually 16 bits.
+   * ```
+   * Graphics.createArrayBuffer(16, 8, 4).getBPP() // returns 4
+   * ```
    * @returns {number} The bits per pixel of this `Graphics` instance
    * @url https://www.espruino.com/Reference#l_Graphics_getBPP
    */
@@ -4059,6 +4747,12 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * * `undefined` (the default) - reset everything, and set fg/bg to standard theme values
    * * `"widget"` - as normal, but set fg/bg to the theme values for widgets
    * * Any other value will be treated as `undefined`
+   * ```
+   * var gfx = Graphics.createArrayBuffer(16, 16, 1);
+   * gfx.setFont("6x8:2").setFontAlign(0, 0);
+   * gfx.reset();
+   * gfx.getFont() // returns "4x6"
+   * ```
    *
    * @param {any} [usage] - [optional] [2v30+] What we're resetting graphics for. See below. ]
    * @returns {any} The instance of Graphics this was called on, to allow call chaining
@@ -4068,6 +4762,11 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Clear the LCD with the Background Color
+   * ```
+   * g.fillRect(0, 0, 7, 4);
+   * g.clear();
+   * g.getPixel(2, 2) // returns 0
+   * ```
    *
    * @param {boolean} [reset] - [optional] If `true`, resets the state of Graphics to the default (eg. Color, Font, etc) as if calling `Graphics.reset`
    * @returns {any} The instance of Graphics this was called on, to allow call chaining
@@ -4079,6 +4778,20 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Fill a rectangular area in the Foreground Color
    * On devices with enough memory, you can specify `{x,y,x2,y2,r}` as the first
    * argument, which allows you to draw a rounded rectangle.
+   * ```
+   * g.fillRect(1, 1, 4, 3);
+   * g.fillRect({x:6, y:1, x2:13, y2:7, r:3}); // rounded corners
+   * // draws (on a 15x9 display):
+   * // ...............
+   * // .####..######..
+   * // .####.########.
+   * // .####.########.
+   * // ......########.
+   * // ......########.
+   * // ......########.
+   * // .......######..
+   * // ...............
+   * ```
    *
    * @param {any} x1 - The left X coordinate OR an object containing `{x,y,x2,y2}` or `{x,y,w,h}`
    * @param {number} y1 - The top Y coordinate
@@ -4094,6 +4807,16 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Fill a rectangular area in the Background Color
    * On devices with enough memory, you can specify `{x,y,x2,y2,r}` as the first
    * argument, which allows you to draw a rounded rectangle.
+   * ```
+   * g.fillRect(0, 0, 7, 4);
+   * g.clearRect(2, 1, 5, 3);
+   * // draws (on an 8x5 display):
+   * // ########
+   * // ##....##
+   * // ##....##
+   * // ##....##
+   * // ########
+   * ```
    *
    * @param {any} x1 - The left X coordinate OR an object containing `{x,y,x2,y2}` or `{x,y,w,h}`
    * @param {number} y1 - The top Y coordinate
@@ -4109,6 +4832,15 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Draw an unfilled rectangle 1px wide in the Foreground Color
    * On devices with enough memory, you can specify `{x,y,x2,y2,r}` as the first
    * argument, which allows you to draw a rounded rectangle.
+   * ```
+   * g.drawRect(1, 1, 6, 3); // coordinates are inclusive
+   * // draws (on an 8x5 display):
+   * // ........
+   * // .######.
+   * // .#....#.
+   * // .######.
+   * // ........
+   * ```
    *
    * @param {any} x1 - The left X coordinate OR an object containing `{x,y,x2,y2}` or `{x,y,w,h}`
    * @param {number} y1 - The top Y coordinate
@@ -4122,6 +4854,19 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw a filled circle in the Foreground Color
+   * ```
+   * g.fillCircle(4, 4, 3);
+   * // draws (on a 9x9 display):
+   * // .........
+   * // ..#####..
+   * // .#######.
+   * // .#######.
+   * // .#######.
+   * // .#######.
+   * // .#######.
+   * // ..#####..
+   * // .........
+   * ```
    *
    * @param {number} x - The X axis
    * @param {number} y - The Y axis
@@ -4145,6 +4890,19 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw an unfilled circle 1px wide in the Foreground Color
+   * ```
+   * g.drawCircle(4, 4, 3);
+   * // draws (on a 9x9 display):
+   * // .........
+   * // ...###...
+   * // ..#...#..
+   * // .#.....#.
+   * // .#.....#.
+   * // .#.....#.
+   * // ..#...#..
+   * // ...###...
+   * // .........
+   * ```
    *
    * @param {number} x - The X axis
    * @param {number} y - The Y axis
@@ -4156,6 +4914,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw a circle, centred at (x,y) with radius r in the current foreground color
+   * ```
+   * g.drawCircleAA(88, 88, 50); // antialiased circle
+   * ```
    *
    * @param {number} x - Centre x-coordinate
    * @param {number} y - Centre y-coordinate
@@ -4167,6 +4928,17 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw a filled ellipse in the Foreground Color
+   * ```
+   * g.fillEllipse(1, 1, 10, 5);
+   * // draws (on a 12x7 display):
+   * // ............
+   * // ..#######...
+   * // .#########..
+   * // .#########..
+   * // .#########..
+   * // ..#######...
+   * // ............
+   * ```
    *
    * @param {number} x1 - The left X coordinate
    * @param {number} y1 - The top Y coordinate
@@ -4179,6 +4951,17 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw an ellipse in the Foreground Color
+   * ```
+   * g.drawEllipse(1, 1, 10, 5);
+   * // draws (on a 12x7 display):
+   * // ............
+   * // ...#####....
+   * // ..#.....#...
+   * // .#.......#..
+   * // ..#.....#...
+   * // ...#####....
+   * // ............
+   * ```
    *
    * @param {number} x1 - The left X coordinate
    * @param {number} y1 - The top Y coordinate
@@ -4191,6 +4974,11 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Get a pixel's color
+   * ```
+   * g.setPixel(2, 3);
+   * g.getPixel(2, 3) // returns 1
+   * g.getPixel(0, 0) // returns 0
+   * ```
    *
    * @param {number} x - The left
    * @param {number} y - The top
@@ -4201,6 +4989,14 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Set a pixel's color
+   * ```
+   * g.setPixel(1, 1);
+   * g.setPixel(3, 1, 1); // with a colour
+   * // draws (on a 5x3 display):
+   * // .....
+   * // .#.#.
+   * // .....
+   * ```
    *
    * @param {number} x - The left
    * @param {number} y - The top
@@ -4260,6 +5056,13 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * If you specified `color_order` when creating the `Graphics` instance, `r`,`g` and `b` will be swapped as you specified.
    * **Note:** On devices with low flash memory, `r` **must** be an integer representing the color in the current bit depth. It cannot
    * be a floating point value, and `g` and `b` are ignored.
+   * ```
+   * var gfx = Graphics.createArrayBuffer(8, 8, 16); // 16 bit RGB565 colour
+   * gfx.setColor(1, 0, 0).getColor() // returns 0xF800 - red, from r,g,b values between 0 and 1
+   * gfx.setColor("#00ff00").getColor() // returns 0x07E0 - green, from a '#rrggbb' string
+   * gfx.setColor("#00f").getColor() // returns 0x001F - blue, from a '#rgb' string
+   * gfx.setColor(0xFFE0).getColor() // returns 0xFFE0 - yellow, as the raw value for this bit depth
+   * ```
    *
    * @param {any} r - Red (between 0 and 1) **OR** an integer representing the color in the current bit depth and color order **OR** a hexadecimal color string of the form `'#012345'`
    * @param {any} [g] - [optional] Green (between 0 and 1)
@@ -4275,6 +5078,11 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * See `Graphics.setColor` for more information on the mapping of `r`, `g`, and `b` to pixel values.
    * **Note:** On devices with low flash memory, `r` **must** be an integer representing the color in the current bit depth. It cannot
    * be a floating point value, and `g` and `b` are ignored.
+   * ```
+   * var gfx = Graphics.createArrayBuffer(8, 8, 16); // 16 bit RGB565 colour
+   * gfx.setBgColor("#f00").clear(); // clear to red
+   * gfx.getPixel(0, 0) // returns 0xF800
+   * ```
    *
    * @param {any} r - Red (between 0 and 1) **OR** an integer representing the color in the current bit depth and color order **OR** a hexadecimal color string of the form `'#012345'`
    * @param {any} g - Green (between 0 and 1)
@@ -4287,6 +5095,10 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Get the color to use for subsequent drawing operations
+   * ```
+   * var gfx = Graphics.createArrayBuffer(8, 8, 16); // 16 bit RGB565 colour
+   * gfx.setColor("#f00").getColor() // returns 0xF800
+   * ```
    * @returns {number} The integer value of the colour
    * @url https://www.espruino.com/Reference#l_Graphics_getColor
    */
@@ -4294,6 +5106,10 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Get the background color to use for subsequent drawing operations
+   * ```
+   * var gfx = Graphics.createArrayBuffer(8, 8, 16); // 16 bit RGB565 colour
+   * gfx.setBgColor("#f00").getBgColor() // returns 0xF800
+   * ```
    * @returns {number} The integer value of the colour
    * @url https://www.espruino.com/Reference#l_Graphics_getBgColor
    */
@@ -4310,6 +5126,16 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * **Note:** The x/y values here are rotated, so that if `Graphics.setRotation` is
    * used they correspond to the coordinates given to the draw functions, *not to the
    * physical device pixels*.
+   * ```
+   * g.setClipRect(2, 1, 5, 3);
+   * g.fillRect(0, 0, 7, 4); // only the area inside the clip rect is drawn
+   * // draws (on an 8x5 display):
+   * // ........
+   * // ..####..
+   * // ..####..
+   * // ..####..
+   * // ........
+   * ```
    *
    * @param {number} x1 - Top left X coordinate
    * @param {number} y1 - Top left Y coordinate
@@ -4329,6 +5155,8 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * ```
    * The offset will be reset to 0 if `g.reset()` is called, or if `g.setOffset()` is called again
    * (subsequent calls to g.setOffset() are not additive).
+   * The offset also applies when reading pixels back with `g.getPixel`, but `g.asImage`
+   * and `g.asBMP` always export the whole buffer.
    *
    * @param {number} x - X offset
    * @param {number} y - Y offset
@@ -4340,6 +5168,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   /**
    * Make subsequent calls to `drawString` use the built-in 4x6 pixel bitmap Font
    * It is recommended that you use `Graphics.setFont("4x6")` for more flexibility.
+   * ```
+   * g.setFontBitmap().getFont() // returns "4x6"
+   * ```
    * @returns {any} The instance of Graphics this was called on, to allow call chaining
    * @url https://www.espruino.com/Reference#l_Graphics_setFontBitmap
    */
@@ -4349,6 +5180,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Make subsequent calls to `drawString` use a Vector Font of the given height.
    * It is recommended that you use `Graphics.setFont("Vector", size)` for more
    * flexibility.
+   * ```
+   * g.setFontVector(20).getFont() // returns "Vector:20"
+   * ```
    *
    * @param {number} size - The height of the font, as an integer
    * @returns {any} The instance of Graphics this was called on, to allow call chaining
@@ -4386,6 +5220,28 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Set the alignment for subsequent calls to `drawString`
+   * ```
+   * g.setFontAlign(0, 0); // centre text on the given coordinates
+   * g.drawString("A", 4, 3);
+   * // draws (on a 9x7 display):
+   * // ...#.....
+   * // ..#.#....
+   * // ..#.#....
+   * // ..###....
+   * // ..#.#....
+   * // .........
+   * // .........
+   * g.clear().setFontAlign(1, 1); // align text right and bottom
+   * g.drawString("A", 8, 6);
+   * // draws (on a 9x7 display):
+   * // .....#...
+   * // ....#.#..
+   * // ....#.#..
+   * // ....###..
+   * // ....#.#..
+   * // .........
+   * // .........
+   * ```
    *
    * @param {number} x - X alignment. -1=left (default), 0=center, 1=right
    * @param {number} y - Y alignment. -1=top (default), 0=center, 1=bottom
@@ -4406,6 +5262,12 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * * `g.setFont("4x6",2)` - 4x6 bitmap font, doubled in size
    * `g.getFont()` will return the current font as a String.
    * For a list of available font names, you can use `g.getFonts()`.
+   * ```
+   * g.setFont("6x8").getFontHeight() // returns 8
+   * g.setFont("6x8:2").getFontHeight() // returns 16 - double size
+   * g.setFont("6x8:2x3").getFontHeight() // returns 24 - double width, triple height
+   * g.setFont("Vector", 20).getFont() // returns "Vector:20"
+   * ```
    *
    * @param {any} name - The name of the font to use (if undefined, the standard 4x6 font will be used)
    * @param {number} size - The size of the font (or undefined)
@@ -4421,6 +5283,13 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * specified, a colon and then the size is reported, like "4x6:2"
    * **Note:** For custom fonts, `Custom` is currently reported instead of the font
    * name.
+   * ```
+   * g.setFont("4x6:2").getFont() // returns "4x6:2"
+   * // save and restore the current font
+   * var oldFont = g.getFont();
+   * g.setFont("Vector", 30).drawString("Big", 0, 0);
+   * g.setFont(oldFont);
+   * ```
    * @returns {any} Get the name of the current font
    * @url https://www.espruino.com/Reference#l_Graphics_getFont
    */
@@ -4430,6 +5299,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Return an array of all fonts currently in the Graphics library.
    * **Note:** Vector fonts are specified as `Vector#` where `#` is the font height.
    * As there are effectively infinite fonts, just `Vector` is included in the list.
+   * ```
+   * g.getFonts() // e.g. returns ["4x6","6x8","Vector"]
+   * ```
    * @returns {any} And array of font names
    * @url https://www.espruino.com/Reference#l_Graphics_getFonts
    */
@@ -4437,6 +5309,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Return the height in pixels of the current font
+   * ```
+   * g.setFont("6x8:2").getFontHeight() // returns 16
+   * ```
    * @returns {number} The height in pixels of the current font
    * @url https://www.espruino.com/Reference#l_Graphics_getFontHeight
    */
@@ -4444,6 +5319,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Return the size in pixels of a string of text in the current font
+   * ```
+   * g.setFont("6x8").stringWidth("Hello") // returns 30
+   * ```
    *
    * @param {any} str - The string
    * @returns {number} The length of the string in pixels
@@ -4474,7 +5352,7 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * lines as an array.
    * To render within the screen's width you can do:
    * ```
-   * g.drawString(g.wrapString(text, g.getWidth()).join("\n")),
+   * g.drawString(g.wrapString(text, g.getWidth()).join("\n"));
    * ```
    *
    * @param {any} str - The string
@@ -4574,6 +5452,14 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw a line between x1,y1 and x2,y2 in the current foreground color
+   * ```
+   * g.drawLine(0, 0, 7, 3);
+   * // draws (on an 8x4 display):
+   * // ##......
+   * // ..##....
+   * // ....##..
+   * // ......##
+   * ```
    *
    * @param {number} x1 - The left
    * @param {number} y1 - The top
@@ -4586,6 +5472,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Draw a line between x1,y1 and x2,y2 in the current foreground color
+   * ```
+   * g.drawLineAA(10, 10, 160, 60); // antialiased line
+   * ```
    *
    * @param {number} x1 - The left
    * @param {number} y1 - The top
@@ -4600,6 +5489,18 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Draw a line from the last position of `lineTo` or `moveTo` to this position
    * **Note:** Line width was only added for 2v30 and later, when there is enough memory available.
    * On other builds it'll be ignored and a 1px wide line drawn.
+   * ```
+   * g.moveTo(0, 0);
+   * g.lineTo(7, 0);
+   * g.lineTo(7, 4);
+   * g.lineTo(0, 4);
+   * // draws (on an 8x5 display):
+   * // ########
+   * // .......#
+   * // .......#
+   * // .......#
+   * // ########
+   * ```
    *
    * @param {number} x - X value
    * @param {number} y - Y value
@@ -4611,6 +5512,14 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Move the cursor to a position - see lineTo
+   * ```
+   * g.moveTo(0, 0).lineTo(7, 0); // draw a line
+   * g.moveTo(0, 2).lineTo(7, 2); // move without drawing, then draw another line
+   * // draws (on an 8x3 display):
+   * // ########
+   * // ........
+   * // ########
+   * ```
    *
    * @param {number} x - X value
    * @param {number} y - Y value
@@ -4623,6 +5532,24 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Draw a polyline (lines between each of the points in `poly`) in the current
    * foreground color
    * **Note:** there is a limit of 64 points (128 XY elements) for polygons
+   * ```
+   * g.drawPoly([0,0, 7,0, 3,5], true); // closed
+   * // draws (on an 8x6 display):
+   * // ########
+   * // .#....#.
+   * // .#...#..
+   * // ..#..#..
+   * // ..#.#...
+   * // ...#....
+   * g.clear().drawPoly([0,0, 7,0, 3,5]); // open
+   * // draws (on an 8x6 display):
+   * // ########
+   * // ......#.
+   * // .....#..
+   * // .....#..
+   * // ....#...
+   * // ...#....
+   * ```
    *
    * @param {any} poly - An array of vertices, of the form ```[x1,y1,x2,y2,x3,y3,etc]```
    * @param {boolean} closed - Draw another line between the last element of the array and the first
@@ -4635,6 +5562,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Draw an **antialiased** polyline (lines between each of the points in `poly`) in
    * the current foreground color
    * **Note:** there is a limit of 64 points (128 XY elements) for polygons
+   * ```
+   * g.drawPolyAA([10,10, 100,10, 50,80], true); // antialiased, closed triangle
+   * ```
    *
    * @param {any} poly - An array of vertices, of the form ```[x1,y1,x2,y2,x3,y3,etc]```
    * @param {boolean} closed - Draw another line between the last element of the array and the first
@@ -4691,6 +5621,17 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Set the current rotation of the graphics device.
+   * ```
+   * g.setRotation(1); // rotate 90 degrees clockwise
+   * g.drawString("A", 0, 0);
+   * // draws (on a 6x6 display):
+   * // .####.
+   * // ..#..#
+   * // .####.
+   * // ......
+   * // ......
+   * // ......
+   * ```
    *
    * @param {number} rotation - The clockwise rotation. 0 for no rotation, 1 for 90 degrees, 2 for 180, 3 for 270
    * @param {boolean} reflect - Whether to reflect the image
@@ -4706,6 +5647,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * `frames` is also included is the image contains more information than you'd
    * expect for a single bitmap. In this case the bitmap might be an animation with
    * multiple frames
+   * ```
+   * g.imageMetrics(Graphics.createImage("XX\nXX\nXX")) // returns {width:2,height:3,bpp:1,transparent:false}
+   * ```
    *
    * @param {any} str - The string
    * @returns {any} An object containing `{width,height,bpp,transparent}` for the image
@@ -4842,6 +5786,13 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * clear the modified area to 0.
    * For instance if `g.setPixel(10,20)` was called, this would return `{x1:10,
    * y1:20, x2:10, y2:20}`
+   * ```
+   * g.getModified(true); // clear the modified area
+   * g.setPixel(10, 20);
+   * g.drawLine(1, 2, 5, 9);
+   * g.getModified(true) // returns {x1:1,y1:2,x2:10,y2:20}
+   * g.getModified() // returns undefined - nothing has been modified since
+   * ```
    *
    * @param {boolean} reset - Whether to reset the modified area or not
    * @returns {any} An object {x1,y1,x2,y2} containing the modified area, or undefined if not modified
@@ -4854,6 +5805,16 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * is filled with the background color.
    * Note: This uses repeated pixel reads and writes, so will not work on platforms
    * that don't support pixel reads.
+   * ```
+   * g.drawLine(0, 0, 7, 0);
+   * g.drawLine(0, 0, 0, 3);
+   * g.scroll(2, 1); // move everything 2px right and 1px down
+   * // draws (on an 8x4 display):
+   * // ........
+   * // ..######
+   * // ..#.....
+   * // ..#.....
+   * ```
    *
    * @param {number} x - X direction. >0 = to right
    * @param {number} y - Y direction. >0 = down
@@ -4884,6 +5845,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   /**
    * Create a Windows BMP file from this `Graphics` instance, and return it as a
    * String.
+   * ```
+   * g.asBMP().substr(0, 2) // returns "BM" - the start of a BMP file
+   * ```
    * @returns {any} A String representing the Graphics as a Windows BMP file (or 'undefined' if not possible)
    * @url https://www.espruino.com/Reference#l_Graphics_asBMP
    */
@@ -4894,6 +5858,9 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * browser.
    * The Espruino Web IDE can detect this data on the console and render the image
    * inline automatically.
+   * ```
+   * g.asURL().startsWith("data:image/bmp;base64,") // returns true
+   * ```
    * @returns {any} A String representing the Graphics as a URL (or 'undefined' if not possible)
    * @url https://www.espruino.com/Reference#l_Graphics_asURL
    */
@@ -4909,6 +5876,10 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * **Note:** This may not work on some bit depths of `Graphics` instances. It will
    * also not work for the main `Graphics` instance of Bangle.js 1 as the graphics on
    * Bangle.js 1 are stored in write-only memory.
+   * ```
+   * g.drawString("Hello", 0, 0);
+   * g.dump(); // prints 'data:image/bmp;base64,...' - the Web IDE shows this as an image
+   * ```
    * @url https://www.espruino.com/Reference#l_Graphics_dump
    */
   dump(): void;
@@ -4921,16 +5892,24 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   saveScreenshot(filename: any): void;
 
   /**
-   * Calculate the square area under a Bezier curve.
-   *  x0,y0: start point x1,y1: control point y2,y2: end point
-   *  Max 10 points without start point.
+   * Calculate the points along a quadratic Bezier curve, which can then be drawn
+   * with `Graphics.drawPoly`.
+   * `arr` is `[x0,y0, x1,y1, x2,y2]` where x0,y0 is the start point, x1,y1 is the
+   * control point and x2,y2 is the end point. The array returned contains the start
+   * point, the calculated points along the curve, and the end point.
+   * If `options.count` isn't specified, between 3 and 10 line segments are used,
+   * depending on the size of the curve.
+   * ```
+   * g.quadraticBezier([0,0, 10,20, 20,0], {count:5}) // returns [0,0,4,6,8,10,12,10,16,6,20,0]
+   * g.drawPoly(g.quadraticBezier([0,0, 10,20, 20,0]));
+   * ```
    *
    * @param {any} arr - An array of three vertices, six entries in form of ```[x0,y0,x1,y1,x2,y2]```
-   * @param {any} options - number of points to calculate
+   * @param {any} [options] - [optional] An object of the form `{ count : int }` where `count` is the number of line segments to split the curve into
    * @returns {any} Array with calculated points
    * @url https://www.espruino.com/Reference#l_Graphics_quadraticBezier
    */
-  quadraticBezier(arr: [number, number, number, number, number, number], options?: number): number[];
+  quadraticBezier(arr: [number, number, number, number, number, number], options?: { count?: number }): number[];
 
   /**
    * Transformation can be:
@@ -4962,6 +5941,20 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Flood fills the given `Graphics` instance out from a particular point.
    * **Note:** This only works on `Graphics` instances that support readback with `getPixel`. It
    * is also not capable of filling over dithered patterns (eg non-solid colours on Bangle.js 2)
+   * ```
+   * g.drawCircle(4, 4, 3);
+   * g.floodFill(4, 4); // fill the inside of the circle
+   * // draws (on a 9x9 display):
+   * // .........
+   * // ...###...
+   * // ..#####..
+   * // .#######.
+   * // .#######.
+   * // .#######.
+   * // ..#####..
+   * // ...###...
+   * // .........
+   * ```
    *
    * @param {number} x - X coordinate to start from
    * @param {number} y - Y coordinate to start from
@@ -5112,6 +6105,14 @@ declare class Jolt {
    * | 0  | 1  | Low   | High  |
    * | 1  | 0  | High  | Low   |
    * | 1  | 1  | Low   | Low   |
+   * ```
+   * Jolt.setDriverMode(0, true); // turn on the driver for H0..H3
+   * H0.set(); // drive H0 high (H1..H3 left at previous values)
+   * setTimeout(function() {
+   *   H0.reset();
+   *   Jolt.setDriverMode(0, false); // turn the driver off again
+   * }, 1000);
+   * ```
    *
    * @param {number} driver - The number of the motor driver (0 or 1)
    * @param {any} mode - The mode of the motor driver (see below)
@@ -5128,6 +6129,9 @@ declare class Jolt {
    * green is a pass.
    * If the self test fails, it'll set the Jolt.js Bluetooth advertising name to
    * `Jolt.js !ERR` where ERR is a 3 letter error code.
+   * ```
+   * Jolt.selfTest() // returns true if everything is ok (nothing must be connected)
+   * ```
    * @returns {boolean} True if the self-test passed
    * @url https://www.espruino.com/Reference#l_Jolt_selfTest
    */
@@ -5167,6 +6171,12 @@ declare class Microbit {
   /**
    * Called when the Micro:bit is moved in a deliberate fashion, and includes data on
    * the detected gesture.
+   * ```
+   * Microbit.accelOn();
+   * Microbit.on('gesture', function(xyz) {
+   *   print("Gesture with", xyz.length/3, "samples");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(gesture: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `gesture` An Int8Array containing the accelerations (X,Y,Z) from the last gesture detected by the accelerometer
@@ -5175,12 +6185,20 @@ declare class Microbit {
   static on(event: "gesture", callback: (gesture: any) => void): void;
 
   /**
+   * ```
+   * var m = Microbit.mag(); // {x,y,z}
+   * print("Heading", Math.atan2(m.y, m.x)*180/Math.PI);
+   * ```
    * @returns {any} An Object `{x,y,z}` of magnetometer readings as integers
    * @url https://www.espruino.com/Reference#l_Microbit_mag
    */
   static mag(): any;
 
   /**
+   * ```
+   * var a = Microbit.accel(); // {x,y,z} in g
+   * print("Total acceleration", Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z), "g"); // ~1g when still
+   * ```
    * @returns {any} An Object `{x,y,z}` of acceleration readings in G
    * @url https://www.espruino.com/Reference#l_Microbit_accel
    */
@@ -5202,18 +6220,33 @@ declare class Microbit {
    * events.
    * **Note:** The accelerometer is currently always enabled - this code just
    * responds to interrupts and reads
+   * ```
+   * Microbit.accelOn();
+   * Microbit.on('accel', function(a) {
+   *   print(a); // {x,y,z}
+   * });
+   * ```
    * @url https://www.espruino.com/Reference#l_Microbit_accelOn
    */
   static accelOn(): void;
 
   /**
    * Turn off events from the accelerometer (started with `Microbit.accelOn`)
+   * ```
+   * Microbit.accelOff(); // stop 'accel' and 'gesture' events
+   * ```
    * @url https://www.espruino.com/Reference#l_Microbit_accelOff
    */
   static accelOff(): void;
 
   /**
    * Play a waveform on the Micro:bit's speaker
+   * ```
+   * // micro:bit v2: play a 400Hz tone for 1/2 second
+   * var wave = new Uint8Array(2000);
+   * for (var i=0; i<wave.length; i++) wave[i] = 128 + 127*Math.sin(i*2*Math.PI*400/4000);
+   * Microbit.play(wave, 4000, function() { print("Done"); });
+   * ```
    *
    * @param {any} waveform - An array of data to play (unsigned 8 bit)
    * @param {any} samplesPerSecond - The number of samples per second for playback default is 4000
@@ -5224,6 +6257,12 @@ declare class Microbit {
 
   /**
    * Records sound from the micro:bit's onboard microphone and returns the result
+   * ```
+   * // micro:bit v2: record 1 second of sound, then play it back
+   * Microbit.record(4000, function(data) {
+   *   Microbit.play(data, 4000);
+   * }, 4000);
+   * ```
    *
    * @param {any} samplesPerSecond - The number of samples per second for recording - 4000 is recommended
    * @param {any} callback - A function to call with the result of recording (unsigned 8 bit ArrayBuffer)
@@ -5377,6 +6416,9 @@ declare class ESP8266 {
 
   /**
    * Perform a hardware reset/reboot of the esp8266.
+   * ```
+   * require("ESP8266").reboot();
+   * ```
    * @url https://www.espruino.com/Reference#l_ESP8266_reboot
    */
   static reboot(): void;
@@ -5390,6 +6432,9 @@ declare class ESP8266 {
    * * `epc1`, `epc2`, `epc3`: instruction pointers
    * * `excvaddr`: address being accessed
    * * `depc`: (?)
+   * ```
+   * print("Last reset:", require("ESP8266").getResetInfo().reason); // eg. "power on"
+   * ```
    * @returns {any} An object with the reset cause information
    * @url https://www.espruino.com/Reference#l_ESP8266_getResetInfo
    */
@@ -5408,6 +6453,11 @@ declare class ESP8266 {
   /**
    * Set the debug logging mode. It can be disabled (which frees ~1.2KB of heap),
    * enabled in-memory only, or in-memory and output to a UART.
+   * ```
+   * var esp = require("ESP8266");
+   * esp.setLog(1); // log to memory only
+   * esp.printLog(); // print the log
+   * ```
    *
    * @param {number} mode - Debug log mode: 0=off, 1=in-memory only, 2=in-mem and uart0, 3=in-mem and uart1.
    * @url https://www.espruino.com/Reference#l_ESP8266_setLog
@@ -5416,12 +6466,18 @@ declare class ESP8266 {
 
   /**
    * Prints the contents of the debug log to the console.
+   * ```
+   * require("ESP8266").printLog();
+   * ```
    * @url https://www.espruino.com/Reference#l_ESP8266_printLog
    */
   static printLog(): void;
 
   /**
    * Returns one line from the log or up to 128 characters.
+   * ```
+   * var line = require("ESP8266").readLog();
+   * ```
    * @url https://www.espruino.com/Reference#l_ESP8266_readLog
    */
   static readLog(): void;
@@ -5455,6 +6511,10 @@ declare class ESP8266 {
    * * `flashMap` - Configured flash size&map: '512KB:256/256' .. `'4MB:512/512'`
    * * `flashKB` - Configured flash size in KB as integer
    * * `flashChip` - Type of flash chip as string with manufacturer & chip, ex: `'0xEF 0x4016'`
+   * ```
+   * var s = require("ESP8266").getState();
+   * print("Free heap", s.freeHeap, "bytes, CPU", s.cpuFrequency, "MHz");
+   * ```
    * @returns {any} The state of the ESP8266
    * @url https://www.espruino.com/Reference#l_ESP8266_getState
    */
@@ -5468,6 +6528,9 @@ declare class ESP8266 {
   static getFreeFlash(): any;
 
   /**
+   * ```
+   * require("ESP8266").crc32([1,2,3])
+   * ```
    *
    * @param {any} arrayOfData - Array of data to CRC
    * @returns {any} 32-bit CRC
@@ -5500,6 +6563,9 @@ declare class ESP8266 {
    * on. *All contents of RAM will be lost*. Connect GPIO 16 to RST to enable wakeup.
    * **Special:** 0 microseconds cause sleep forever until external wakeup RST pull
    * down occurs.
+   * ```
+   * require("ESP8266").deepSleep(10000000, 2); // sleep for 10 seconds (GPIO16 must be connected to RST)
+   * ```
    *
    * @param {any} micros - Number of microseconds to sleep.
    * @param {any} option - possible values are 0, 1, 2 or 4
@@ -5519,6 +6585,12 @@ declare class httpSrv {
 
   /**
    * Start listening for new HTTP connections on the given port
+   * ```
+   * var server = require("http").createServer(function (req, res) {
+   *   res.end("Hello World");
+   * });
+   * server.listen(8080); // start listening on port 8080
+   * ```
    *
    * @param {number} port - The port to listen on
    * @returns {any} The HTTP server instance that 'listen' was called on
@@ -5528,6 +6600,14 @@ declare class httpSrv {
 
   /**
    * Stop listening for new HTTP connections
+   * ```
+   * var server = require("http").createServer(function (req, res) {
+   *   res.end("Hello World");
+   * });
+   * server.listen(8080);
+   * // later...
+   * server.close(); // stop accepting new connections
+   * ```
    * @url https://www.espruino.com/Reference#l_httpSrv_close
    */
   close(): void;
@@ -5542,6 +6622,16 @@ declare class httpSRq {
    * The 'data' event is called when data is received. If a handler is defined with
    * `X.on('data', function(data) { ... })` then it will be called, otherwise data
    * will be stored in an internal buffer, where it can be retrieved with `X.read()`
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   var body = "";
+   *   req.on("data", function(data) { body += data; });
+   *   req.on("end", function() {
+   *     print("Received", body); // eg. the contents of a POST request
+   *     res.end("Got "+body.length+" bytes");
+   *   });
+   * }).listen(80);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(data: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `data` A string containing one or more characters of received data
@@ -5551,6 +6641,12 @@ declare class httpSRq {
 
   /**
    * Called when the connection closes.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   req.on("close", function() { print("Request finished"); });
+   *   res.end("OK");
+   * }).listen(80);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpSRq_close
@@ -5559,6 +6655,12 @@ declare class httpSRq {
 
   /**
    * The headers to sent to the server with this HTTP request.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   print(req.headers["User-Agent"]); // eg. "Mozilla/5.0 ..."
+   *   res.end("OK");
+   * }).listen(80);
+   * ```
    * @returns {any} An object mapping header name to value
    * @url https://www.espruino.com/Reference#l_httpSRq_headers
    */
@@ -5566,6 +6668,14 @@ declare class httpSRq {
 
   /**
    * The HTTP method used with this request. Often `"GET"`.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   if (req.method == "POST") {
+   *     // read the request body with req.on("data", ...)
+   *   }
+   *   res.end("You sent a "+req.method+" request"); // eg. "GET"
+   * }).listen(80);
+   * ```
    * @returns {any} A string
    * @url https://www.espruino.com/Reference#l_httpSRq_method
    */
@@ -5575,6 +6685,19 @@ declare class httpSRq {
    * The URL requested in this HTTP request, for instance:
    * * `"/"` - the main page
    * * `"/favicon.ico"` - the web page's icon
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   // for a request to http://<device ip>/led?on=1, req.url is "/led?on=1"
+   *   var u = url.parse(req.url, true);
+   *   if (u.pathname == "/led") {
+   *     print("LED", u.query.on); // prints "LED 1"
+   *     res.end("OK");
+   *   } else {
+   *     res.writeHead(404);
+   *     res.end("Not found");
+   *   }
+   * }).listen(80);
+   * ```
    * @returns {any} A string representing the URL
    * @url https://www.espruino.com/Reference#l_httpSRq_url
    */
@@ -5583,6 +6706,15 @@ declare class httpSRq {
   /**
    * Return how many bytes are available to read. If there is already a listener for
    * data, this will always return 0.
+   * ```
+   * // without a 'data' handler, data from the request is buffered
+   * require("http").createServer(function (req, res) {
+   *   setTimeout(function() {
+   *     print(req.available(), "bytes:", req.read());
+   *     res.end("OK");
+   *   }, 100);
+   * }).listen(80);
+   * ```
    * @returns {number} How many bytes are available
    * @url https://www.espruino.com/Reference#l_httpSRq_available
    */
@@ -5590,6 +6722,15 @@ declare class httpSRq {
 
   /**
    * Return a string containing characters that have been received
+   * ```
+   * // without a 'data' handler, data from the request is buffered
+   * require("http").createServer(function (req, res) {
+   *   setTimeout(function() {
+   *     var body = req.read(); // read all the data received so far
+   *     res.end("Got "+body.length+" bytes");
+   *   }, 100);
+   * }).listen(80);
+   * ```
    *
    * @param {number} chars - The number of characters to read, or undefined/0 for all available
    * @returns {any} A string containing the required bytes.
@@ -5599,6 +6740,14 @@ declare class httpSRq {
 
   /**
    * Pipe this to a stream (an object with a 'write' method)
+   * ```
+   * // save the body of a POST request to a file
+   * require("http").createServer(function (req, res) {
+   *   req.pipe(E.openFile("upload.txt", "w"), {
+   *     complete : function() { res.end("Saved!"); }
+   *   });
+   * }).listen(80);
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -5619,6 +6768,17 @@ declare class httpSRs {
   /**
    * An event that is fired when the buffer is empty and it can accept more data to
    * send.
+   * ```
+   * // stream a large response a line at a time, without using much RAM
+   * require("http").createServer(function (req, res) {
+   *   var line = 0;
+   *   res.writeHead(200, {"Content-Type": "text/plain"});
+   *   res.on("drain", function() { // called when we can send more data
+   *     if (line < 1000) res.write("Line "+(line++)+"\n");
+   *     else res.end();
+   *   });
+   * }).listen(80);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpSRs_drain
@@ -5627,6 +6787,12 @@ declare class httpSRs {
 
   /**
    * Called when the connection closes.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   res.on("close", function() { print("Response sent"); });
+   *   res.end("Hello World");
+   * }).listen(80);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpSRs_close
@@ -5651,6 +6817,14 @@ declare class httpSRs {
    * (including arrays) will be converted to a string with the normal JavaScript
    * `toString` method. For more information about sending binary data see
    * `Socket.write`
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   res.writeHead(200, {"Content-Type": "text/html"});
+   *   res.write("<html><body>");
+   *   res.write("<h1>Temperature is "+E.getTemperature()+"</h1>");
+   *   res.end("</body></html>");
+   * }).listen(80);
+   * ```
    *
    * @param {any} data - A string containing data to send
    * @returns {boolean} For node.js compatibility, returns the boolean false. When the send buffer is empty, a `drain` event will be sent
@@ -5660,6 +6834,12 @@ declare class httpSRs {
 
   /**
    * See `Socket.write` for more information about the data argument
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   res.writeHead(200);
+   *   res.end("Hello World"); // send the data, then close the connection
+   * }).listen(80);
+   * ```
    *
    * @param {any} data - A string containing data to send
    * @url https://www.espruino.com/Reference#l_httpSRs_end
@@ -5671,6 +6851,17 @@ declare class httpSRs {
    * done automatically the first time data is written to the response.
    * This cannot be called twice, or after data has already been sent in the
    * response.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   if (req.url == "/") {
+   *     res.writeHead(200, {"Content-Type": "text/html"});
+   *     res.end("<h1>Hello</h1>");
+   *   } else {
+   *     res.writeHead(404, {"Content-Type": "text/plain"});
+   *     res.end("Not found");
+   *   }
+   * }).listen(80);
+   * ```
    *
    * @param {number} statusCode - The HTTP status code
    * @param {any} headers - An object containing the headers
@@ -5683,6 +6874,13 @@ declare class httpSRs {
    * `httpSRs.headers` property.
    * Any headers supplied to `writeHead` will overwrite any headers with the same
    * name.
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   res.setHeader("Content-Type", "application/json");
+   *   res.setHeader("Access-Control-Allow-Origin", "*");
+   *   res.end(JSON.stringify({temperature:E.getTemperature()}));
+   * }).listen(80);
+   * ```
    *
    * @param {any} name - The name of the header as a String
    * @param {any} value - The value of the header as a String
@@ -5699,6 +6897,17 @@ declare class httpCRq {
   /**
    * An event that is fired when the buffer is empty and it can accept more data to
    * send.
+   * ```
+   * // stream a large POST request without using much RAM
+   * var line = 0;
+   * var req = require("http").request({host:"192.168.1.10", path:"/upload", method:"POST"}, function(res) {
+   *   print("Status", res.statusCode);
+   * });
+   * req.on("drain", function() { // called when we can send more data
+   *   if (line < 100) req.write("Line "+(line++)+"\n");
+   *   else req.end();
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpCRq_drain
@@ -5710,6 +6919,14 @@ declare class httpCRq {
    * callback has not been invoked. In this case the error event concludes the
    * request attempt. The error event function receives an error object as parameter
    * with a `code` field and a `message` field.
+   * ```
+   * var req = require("http").get("http://192.168.1.123/", function(res) {
+   *   res.on("data", function(d) { print(d); });
+   * });
+   * req.on("error", function(e) {
+   *   print("Error:", e.message); // eg. if the host can't be reached
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpCRq_error
@@ -5721,6 +6938,16 @@ declare class httpCRq {
    * (including arrays) will be converted to a string with the normal JavaScript
    * `toString` method. For more information about sending binary data see
    * `Socket.write`
+   * ```
+   * var req = require("http").request({
+   *   host: "192.168.1.10", path: "/data", method: "POST",
+   *   headers: {"Content-Type": "application/json"}
+   * }, function(res) {
+   *   print("Status", res.statusCode);
+   * });
+   * req.write(JSON.stringify({temperature:21}));
+   * req.end();
+   * ```
    *
    * @param {any} data - A string containing data to send
    * @returns {boolean} For node.js compatibility, returns the boolean false. When the send buffer is empty, a `drain` event will be sent
@@ -5731,6 +6958,12 @@ declare class httpCRq {
   /**
    * Finish this HTTP request - optional data to append as an argument
    * See `Socket.write` for more information about the data argument
+   * ```
+   * var req = require("http").request({host: "192.168.1.10", path: "/data", method: "POST"}, function(res) {
+   *   print("Status", res.statusCode);
+   * });
+   * req.end("Hello World"); // send data and finish the request
+   * ```
    *
    * @param {any} data - A string containing data to send
    * @url https://www.espruino.com/Reference#l_httpCRq_end
@@ -5748,6 +6981,13 @@ declare class httpCRs {
    * The 'data' event is called when data is received. If a handler is defined with
    * `X.on('data', function(data) { ... })` then it will be called, otherwise data
    * will be stored in an internal buffer, where it can be retrieved with `X.read()`
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   var contents = "";
+   *   res.on("data", function(data) { contents += data; });
+   *   res.on("close", function() { print("Got", contents.length, "bytes"); });
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(data: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `data` A string containing one or more characters of received data
@@ -5758,6 +6998,15 @@ declare class httpCRs {
   /**
    * Called when the connection closes with one `hadError` boolean parameter, which
    * indicates whether an error occurred.
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   var contents = "";
+   *   res.on("data", function(data) { contents += data; });
+   *   res.on("close", function(hadError) {
+   *     if (!hadError) print("Got", contents.length, "bytes");
+   *   });
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpCRs_close
@@ -5769,6 +7018,13 @@ declare class httpCRs {
    * event function receives an error object as parameter with a `code` field and a
    * `message` field. After the error event the close even will also be triggered to
    * conclude the HTTP request/response.
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   res.on("error", function(e) {
+   *     print("Error receiving data:", e.message);
+   *   });
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_httpCRs_error
@@ -5777,6 +7033,11 @@ declare class httpCRs {
 
   /**
    * The headers received along with the HTTP response
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   print(res.headers["Content-Type"]); // eg. "text/html"
+   * });
+   * ```
    * @returns {any} An object mapping header name to value
    * @url https://www.espruino.com/Reference#l_httpCRs_headers
    */
@@ -5784,6 +7045,11 @@ declare class httpCRs {
 
   /**
    * The HTTP response's status code - usually `"200"` if all went well
+   * ```
+   * require("http").get("http://www.espruino.com/does-not-exist", function(res) {
+   *   print(res.statusCode); // prints "404"
+   * });
+   * ```
    * @returns {any} The status code as a String
    * @url https://www.espruino.com/Reference#l_httpCRs_statusCode
    */
@@ -5791,6 +7057,11 @@ declare class httpCRs {
 
   /**
    * The HTTP response's status message - Usually `"OK"` if all went well
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   print(res.statusCode, res.statusMessage); // eg. "200 OK"
+   * });
+   * ```
    * @returns {any} An String Status Message
    * @url https://www.espruino.com/Reference#l_httpCRs_statusMessage
    */
@@ -5798,6 +7069,11 @@ declare class httpCRs {
 
   /**
    * The HTTP version reported back by the server - usually `"1.1"`
+   * ```
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   print("HTTP version", res.httpVersion); // eg. "1.1"
+   * });
+   * ```
    * @returns {any} Th
    * @url https://www.espruino.com/Reference#l_httpCRs_httpVersion
    */
@@ -5806,6 +7082,14 @@ declare class httpCRs {
   /**
    * Return how many bytes are available to read. If there is a 'data' event handler,
    * this will always return 0.
+   * ```
+   * // without a 'data' handler, data from the response is buffered
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   setTimeout(function() {
+   *     print(res.available(), "bytes:", res.read());
+   *   }, 500);
+   * });
+   * ```
    * @returns {number} How many bytes are available
    * @url https://www.espruino.com/Reference#l_httpCRs_available
    */
@@ -5813,6 +7097,14 @@ declare class httpCRs {
 
   /**
    * Return a string containing characters that have been received
+   * ```
+   * // without a 'data' handler, data from the response is buffered
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   res.on("close", function() {
+   *     print("Got", res.read());
+   *   });
+   * });
+   * ```
    *
    * @param {number} chars - The number of characters to read, or undefined/0 for all available
    * @returns {any} A string containing the required bytes.
@@ -5822,6 +7114,12 @@ declare class httpCRs {
 
   /**
    * Pipe this to a stream (an object with a 'write' method)
+   * ```
+   * // download a web page straight to a file
+   * require("http").get("http://www.espruino.com/", function(res) {
+   *   res.pipe(E.openFile("page.html", "w"));
+   * });
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -5844,7 +7142,14 @@ declare class url {
    * A utility function to split a URL into parts
    * This is useful in web servers for instance when handling a request.
    * For instance `url.parse("/a?b=c&d=e",true)` returns
-   * `{"method":"GET","host":"","path":"/a?b=c&d=e","pathname":"/a","search":"?b=c&d=e","port":80,"query":{"b":"c","d":"e"}}`
+   * `{"method":"GET","host":"","path":"/a?b=c&d=e","pathname":"/a","search":"?b=c&d=e","port":null,"query":{"b":"c","d":"e"}}`
+   * ```
+   * var u = url.parse("http://www.espruino.com:8080/foo?x=1&y=2", true);
+   * u.host // returns "www.espruino.com"
+   * u.port // returns 8080
+   * u.pathname // returns "/foo"
+   * u.query // returns {x:"1", y:"2"}
+   * ```
    *
    * @param {any} urlStr - A URL to be parsed
    * @param {boolean} parseQuery - Whether to parse the query string into an object not (default = false)
@@ -5865,6 +7170,12 @@ declare class Server {
 
   /**
    * Start listening for new connections on the given port
+   * ```
+   * var server = require("net").createServer(function(socket) {
+   *   socket.end("Hello!\n");
+   * });
+   * server.listen(1234); // listen for connections on port 1234
+   * ```
    *
    * @param {number} port - The port to listen on
    * @returns {any} The HTTP server instance that 'listen' was called on
@@ -5874,6 +7185,14 @@ declare class Server {
 
   /**
    * Stop listening for new connections
+   * ```
+   * var server = require("net").createServer(function(socket) {
+   *   socket.end("Hello!\n");
+   * });
+   * server.listen(1234);
+   * // later...
+   * server.close(); // stop accepting new connections
+   * ```
    * @url https://www.espruino.com/Reference#l_Server_close
    */
   close(): void;
@@ -5888,6 +7207,14 @@ declare class Socket {
    * The 'data' event is called when data is received. If a handler is defined with
    * `X.on('data', function(data) { ... })` then it will be called, otherwise data
    * will be stored in an internal buffer, where it can be retrieved with `X.read()`
+   * ```
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.on("data", function(data) {
+   *     print("Received", JSON.stringify(data));
+   *   });
+   *   socket.write("Hello");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(data: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `data` A string containing one or more characters of received data
@@ -5897,6 +7224,14 @@ declare class Socket {
 
   /**
    * Called when the connection closes.
+   * ```
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.on("close", function(hadError) {
+   *     print("Connection closed", hadError ? "with an error" : "");
+   *   });
+   *   socket.write("Hello");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(had_error: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `had_error` A boolean indicating whether the connection had an error (use an error event handler to get error details).
@@ -5923,6 +7258,12 @@ declare class Socket {
    * * -12: bad argument
    * * -13: SSL handshake failed
    * * -14: invalid SSL data
+   * ```
+   * var socket = require("net").connect({host:"192.168.1.50", port:1234});
+   * socket.on("error", function(e) {
+   *   print("Error:", e.message);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An error object with an error code (a negative integer) and a message.
@@ -5933,6 +7274,15 @@ declare class Socket {
   /**
    * An event that is fired when the buffer is empty and it can accept more data to
    * send.
+   * ```
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   var line = 0;
+   *   socket.on("drain", function() { // called when we can send more data
+   *     if (line < 100) socket.write("Line "+(line++)+"\n");
+   *     else socket.end();
+   *   });
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Socket_drain
@@ -5942,6 +7292,15 @@ declare class Socket {
   /**
    * Return how many bytes are available to read. If there is already a listener for
    * data, this will always return 0.
+   * ```
+   * // without a 'data' handler, data is buffered
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.write("Hello");
+   *   setTimeout(function() {
+   *     print(socket.available(), "bytes:", socket.read());
+   *   }, 500);
+   * });
+   * ```
    * @returns {number} How many bytes are available
    * @url https://www.espruino.com/Reference#l_Socket_available
    */
@@ -5949,6 +7308,15 @@ declare class Socket {
 
   /**
    * Return a string containing characters that have been received
+   * ```
+   * // without a 'data' handler, data is buffered
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.write("Hello");
+   *   setTimeout(function() {
+   *     print("Received", socket.read()); // read everything received so far
+   *   }, 500);
+   * });
+   * ```
    *
    * @param {number} chars - The number of characters to read, or undefined/0 for all available
    * @returns {any} A string containing the required bytes.
@@ -5958,6 +7326,12 @@ declare class Socket {
 
   /**
    * Pipe this to a stream (an object with a 'write' method)
+   * ```
+   * // send everything received over the network to Serial1
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.pipe(Serial1);
+   * });
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -5998,6 +7372,11 @@ declare class Socket {
   /**
    * Close this socket - optional data to append as an argument.
    * See `Socket.write` for more information about the data argument
+   * ```
+   * require("net").createServer(function(socket) {
+   *   socket.end("Goodbye!\n"); // send data, then close the connection
+   * }).listen(1234);
+   * ```
    *
    * @param {any} data - A string containing data to send
    * @url https://www.espruino.com/Reference#l_Socket_end
@@ -6006,13 +7385,20 @@ declare class Socket {
 }
 
 /**
- * An actual socket connection - allowing transmit/receive of TCP data
+ * An actual socket connection - allowing transmit/receive of UDP data
  * @url https://www.espruino.com/Reference#dgramSocket
  */
 declare class dgramSocket {
   /**
    * The 'message' event is called when a datagram message is received. If a handler
    * is defined with `X.on('message', function(msg) { ... })` then it will be called
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.on("message", function(msg, info) {
+   *   print("Got", JSON.stringify(msg), "from", info.address+":"+info.port);
+   * });
+   * socket.bind(1234);
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(msg: any, rinfo: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `msg` A string containing the received message
@@ -6023,6 +7409,12 @@ declare class dgramSocket {
 
   /**
    * Called when the connection closes.
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.on("close", function() { print("Socket closed"); });
+   * socket.bind(1234);
+   * socket.close();
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(had_error: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `had_error` A boolean indicating whether the connection had an error (use an error event handler to get error details).
@@ -6031,6 +7423,10 @@ declare class dgramSocket {
   static on(event: "close", callback: (had_error: any) => void): void;
 
   /**
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.send("Hello", 1234, "192.168.1.50"); // message, port, address
+   * ```
    *
    * @param {any} buffer - A string containing message to send
    * @param {any} offset - Offset in the passed string where the message starts [optional]
@@ -6041,6 +7437,13 @@ declare class dgramSocket {
   send(buffer: any, offset: any, length: any, ...args: any[]): void;
 
   /**
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.on("message", function(msg, info) {
+   *   print("Got", msg);
+   * });
+   * socket.bind(1234); // receive messages sent to port 1234
+   * ```
    *
    * @param {number} port - The port to bind at
    * @param {any} callback - A function(res) that will be called when the socket is bound. You can then call `res.on('message', function(message, info) { ... })` and `res.on('close', function() { ... })` to deal with the response.
@@ -6051,11 +7454,26 @@ declare class dgramSocket {
 
   /**
    * Close the socket
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.bind(1234);
+   * // later...
+   * socket.close();
+   * ```
    * @url https://www.espruino.com/Reference#l_dgramSocket_close
    */
   close(): void;
 
   /**
+   * ```
+   * var socket = require("dgram").createSocket("udp4");
+   * socket.on("message", function(msg, info) {
+   *   print("Got", msg, "from", info.address);
+   * });
+   * socket.bind(5353, function() {
+   *   socket.addMembership("224.0.0.251"); // join the mDNS multicast group
+   * });
+   * ```
    *
    * @param {any} group - A string containing the group ip to join
    * @param {any} ip - A string containing the ip to join with
@@ -6073,6 +7491,13 @@ declare class Ethernet {
 
   /**
    * Get the current IP address, subnet, gateway and mac address.
+   * ```
+   * SPI1.setup({ mosi:D11, miso:D12, sck:D13 });
+   * var eth = require("WIZnet").connect(SPI1, D10);
+   * eth.setIP({mac:"00:08:dc:ab:cd:ef"}); // set the MAC address
+   * eth.setIP(); // get an IP address with DHCP
+   * print("IP address is", eth.getIP().ip);
+   * ```
    *
    * @param {any} [options] - [optional] An `callback(err, ipinfo)` function to be called back with the IP information.
    * @returns {any}
@@ -6085,6 +7510,15 @@ declare class Ethernet {
    * specified)
    * If 'mac' is specified as an option, it must be a string of the form
    * `"00:01:02:03:04:05"` The default mac is 00:08:DC:01:02:03.
+   * ```
+   * SPI1.setup({ mosi:D11, miso:D12, sck:D13 });
+   * var eth = require("WIZnet").connect(SPI1, D10);
+   * eth.setIP({mac:"00:08:dc:ab:cd:ef"}); // set the MAC address
+   * eth.setIP(); // get an IP address with DHCP
+   * print("IP address is", eth.getIP().ip);
+   * // or set a static IP address
+   * eth.setIP({ip:"192.168.1.100", subnet:"255.255.255.0", gateway:"192.168.1.1", dns:"192.168.1.1"});
+   * ```
    *
    * @param {any} options - Object containing IP address options `{ ip : '1.2.3.4', subnet : '...', gateway: '...', dns:'...', mac:':::::'  }`, or do not supply an object in order to force DHCP.
    * @param {any} [callback] - [optional] An `callback(err)` function to invoke when ip is set. `err==null` on success, or a string on failure.
@@ -6097,6 +7531,11 @@ declare class Ethernet {
    * Set hostname used during the DHCP request. Minimum 8 and maximum 12 characters,
    * best set before calling `eth.setIP()`. Default is WIZnet010203, 010203 is the
    * default nic as part of the mac.
+   * ```
+   * var eth = require("WIZnet").connect(SPI1, D10);
+   * eth.setHostname("espruino1"); // 8-12 characters, before calling setIP
+   * eth.setIP();
+   * ```
    *
    * @param {any} hostname - hostname as string
    * @param {any} [callback] - [optional] An `callback(err)` function to be called back with null or error text.
@@ -6107,6 +7546,9 @@ declare class Ethernet {
 
   /**
    * Returns the hostname
+   * ```
+   * eth.getHostname() // e.g. returns "WIZnet010203"
+   * ```
    *
    * @param {any} [callback] - [optional] An `callback(err,hostname)` function to be called back with the status information.
    * @returns {any}
@@ -6116,6 +7558,9 @@ declare class Ethernet {
 
   /**
    * Get the current status of the ethernet device
+   * ```
+   * print(eth.getStatus());
+   * ```
    *
    * @param {any} [options] - [optional] An `callback(err, status)` function to be called back with the status information.
    * @returns {any}
@@ -6141,6 +7586,9 @@ declare class Pixl {
 
   /**
    * Set the LCD's contrast
+   * ```
+   * Pixl.setContrast(0.5);
+   * ```
    *
    * @param {number} c - Contrast between 0 and 1
    * @url https://www.espruino.com/Reference#l_Pixl_setContrast
@@ -6151,6 +7599,12 @@ declare class Pixl {
    * This function can be used to turn Pixl.js's LCD off or on.
    * * With the LCD off, Pixl.js draws around 0.1mA
    * * With the LCD on, Pixl.js draws around 0.25mA
+   * ```
+   * Pixl.setLCDPower(false); // turn the LCD off to save power
+   * setWatch(function() {
+   *   Pixl.setLCDPower(true); // turn it back on when BTN1 is pressed
+   * }, BTN1, {edge:"rising"});
+   * ```
    *
    * @param {boolean} isOn - True if the LCD should be on, false if not
    * @url https://www.espruino.com/Reference#l_Pixl_setLCDPower
@@ -6169,6 +7623,15 @@ declare class Pixl {
    * Display a menu on Pixl.js's screen, and set up the buttons to navigate through
    * it.
    * DEPRECATED: Use `E.showMenu`
+   * ```
+   * // Deprecated - use E.showMenu
+   * Pixl.menu({
+   *   "" : { "title" : "-- Menu --" },
+   *   "LED On" : function() { LED.set(); },
+   *   "LED Off" : function() { LED.reset(); },
+   *   "Exit" : function() { Pixl.menu(); } // remove the menu
+   * });
+   * ```
    *
    * @param {any} menu - An object containing name->function mappings to to be used in a menu
    * @returns {any} A menu object with `draw`, `move` and `select` functions
@@ -6200,6 +7663,10 @@ declare class Puck {
    * Readings are in increments of 0.1 micro Tesla (uT). The Earth's magnetic field
    * varies from around 25-60 uT, so the reading will vary by 250 to 600 depending on
    * location.
+   * ```
+   * var m = Puck.mag(); // {x,y,z}
+   * print("Field strength", Math.sqrt(m.x*m.x + m.y*m.y + m.z*m.z));
+   * ```
    * @returns {any} An Object `{x,y,z}` of magnetometer readings as integers
    * @url https://www.espruino.com/Reference#l_Puck_mag
    */
@@ -6214,6 +7681,9 @@ declare class Puck {
    * The reading obtained is an integer (so no decimal places), but the sensitivity
    * is factory trimmed. to 1&deg;C, however the temperature offset isn't - so
    * absolute readings may still need calibrating.
+   * ```
+   * print("Magnetometer temperature", Puck.magTemp(), "C");
+   * ```
    * @returns {number} Temperature in degrees C
    * @url https://www.espruino.com/Reference#l_Puck_magTemp
    */
@@ -6305,6 +7775,14 @@ declare class Puck {
 
   /**
    * Turn the magnetometer off
+   * ```
+   * Puck.magOn();
+   * Puck.on('mag', function(xyz) {
+   *   print(xyz);
+   * });
+   * // later...
+   * Puck.magOff(); // stop readings and save power
+   * ```
    * @url https://www.espruino.com/Reference#l_Puck_magOff
    */
   static magOff(): void;
@@ -6328,6 +7806,10 @@ declare class Puck {
    * Check out [the Puck.js page on the
    * magnetometer](https://www.espruino.com/Puck.js#on-board-peripherals) for more
    * information and links to modules that use this function.
+   * ```
+   * // Puck.js v2: read the LIS3MDL's WHO_AM_I register
+   * Puck.magRd(0x0F).toString(16) // returns "3d"
+   * ```
    *
    * @param {number} reg
    * @returns {number}
@@ -6338,6 +7820,9 @@ declare class Puck {
   /**
    * On Puck.js v2.0 this will use the on-board PCT2075TP temperature sensor, but on
    * Puck.js the less accurate on-chip Temperature sensor is used.
+   * ```
+   * print("Temperature is", Puck.getTemperature(), "C");
+   * ```
    * @returns {number} Temperature in degrees C
    * @url https://www.espruino.com/Reference#l_Puck_getTemperature
    */
@@ -6379,6 +7864,14 @@ declare class Puck {
    * Check out [the Puck.js page on the
    * accelerometer](https://www.espruino.com/Puck.js#on-board-peripherals) for more
    * information.
+   * ```
+   * Puck.accelOn(); // 12.5Hz, with gyro
+   * Puck.on('accel', function(a) {
+   *   print(a); // {acc:{x,y,z}, gyro:{x,y,z}}
+   * });
+   * // later...
+   * Puck.accelOff(); // stop readings and save power
+   * ```
    * @url https://www.espruino.com/Reference#l_Puck_accelOff
    */
   static accelOff(): void;
@@ -6392,6 +7885,10 @@ declare class Puck {
    *   correctly scaled values
    * If taking more than one reading, we'd suggest you use `Puck.accelOn()` and the
    * `Puck.accel` event.
+   * ```
+   * var a = Puck.accel().acc; // raw values - 8192 = 1g
+   * print("X acceleration", a.x/8192, "g");
+   * ```
    * @returns {any} An Object `{acc:{x,y,z}, gyro:{x,y,z}}` of accelerometer/gyro readings
    * @url https://www.espruino.com/Reference#l_Puck_accel
    */
@@ -6420,6 +7917,10 @@ declare class Puck {
    * Check out [the Puck.js page on the
    * accelerometer](https://www.espruino.com/Puck.js#on-board-peripherals) for more
    * information and links to modules that use this function.
+   * ```
+   * // Puck.js v2: read the LSM6DS3TR-C's WHO_AM_I register
+   * Puck.accelRd(0x0F).toString(16) // returns "6a"
+   * ```
    *
    * @param {number} reg
    * @param {number} cnt - If specified, returns a `Uint8Array` of the given length. If `undefined` (or 0) it returns a number
@@ -6437,6 +7938,10 @@ declare class Puck {
    * execute `Puck.IR(pulseTimes, led_cathode, led_anode)`
    * It is also possible to just supply a single pin for IR transmission with
    * `Puck.IR(pulseTimes, led_anode)` (on 2v05 and above).
+   * ```
+   * // transmit IR pulses - times in milliseconds for [on, off, on, off, ...]
+   * Puck.IR([9.6,4.9,0.5,0.7,0.5,0.7,0.6,0.7,0.5,0.7,0.5,0.7,0.6,0.7,0.5,0.7]);
+   * ```
    *
    * @param {any} data - An array of pulse lengths, in milliseconds
    * @param {Pin} [cathode] - [optional] pin to use for IR LED cathode - if not defined, the built-in IR LED is used
@@ -6455,6 +7960,12 @@ declare class Puck {
    * must be connected to RX pin and sense plate via a roughly 1MOhm resistor.
    * When not supplying pins, Puck.js uses an internal resistor between D12(tx) and
    * D11(rx).
+   * ```
+   * // attach a wire to D11, and see the value rise as your hand gets closer
+   * setInterval(function() {
+   *   print(Puck.capSense());
+   * }, 500);
+   * ```
    *
    * @param {Pin} tx
    * @param {Pin} rx
@@ -6467,6 +7978,12 @@ declare class Puck {
    * Return a light value based on the light the red LED is seeing.
    * **Note:** If called more than 5 times per second, the received light value may
    * not be accurate.
+   * ```
+   * setInterval(function() {
+   *   var l = Puck.light(); // 0 (dark) .. 1 (light)
+   *   if (l < 0.1) print("It's dark");
+   * }, 1000);
+   * ```
    * @returns {number} A light value from 0 to 1
    * @url https://www.espruino.com/Reference#l_Puck_light
    */
@@ -6490,6 +8007,9 @@ declare class Puck {
    * green is a pass.
    * If the self test fails, it'll set the Puck.js Bluetooth advertising name to
    * `Puck.js !ERR` where ERR is a 3 letter error code.
+   * ```
+   * Puck.selfTest() // returns true if everything is ok (nothing must be connected)
+   * ```
    * @returns {boolean} True if the self-test passed
    * @url https://www.espruino.com/Reference#l_Puck_selfTest
    */
@@ -6506,18 +8026,45 @@ declare class TFMicroInterpreter {
 
 
   /**
+   * ```
+   * // a TensorFlow Lite model that approximates Math.sin(x)
+   * // the model must be in RAM as a flat string, so copy it out of Storage
+   * var model = E.toFlatString(require("Storage").read("sine.tflite"));
+   * var tf = require("tensorflow").create(2048, model);
+   * tf.getInput()[0] = 1.5; // set the input
+   * tf.invoke(); // run the model
+   * tf.getOutput()[0] // returns 0.959 - close to Math.sin(1.5) (0.997)
+   * ```
    * @returns {any} An arraybuffer referencing the input data
    * @url https://www.espruino.com/Reference#l_TFMicroInterpreter_getInput
    */
   getInput(): ArrayBufferView;
 
   /**
+   * ```
+   * // a TensorFlow Lite model that approximates Math.sin(x)
+   * // the model must be in RAM as a flat string, so copy it out of Storage
+   * var model = E.toFlatString(require("Storage").read("sine.tflite"));
+   * var tf = require("tensorflow").create(2048, model);
+   * tf.getInput()[0] = 1.5; // set the input
+   * tf.invoke(); // run the model
+   * tf.getOutput()[0] // returns 0.959 - close to Math.sin(1.5) (0.997)
+   * ```
    * @returns {any} An arraybuffer referencing the output data
    * @url https://www.espruino.com/Reference#l_TFMicroInterpreter_getOutput
    */
   getOutput(): ArrayBufferView;
 
   /**
+   * ```
+   * // a TensorFlow Lite model that approximates Math.sin(x)
+   * // the model must be in RAM as a flat string, so copy it out of Storage
+   * var model = E.toFlatString(require("Storage").read("sine.tflite"));
+   * var tf = require("tensorflow").create(2048, model);
+   * tf.getInput()[0] = 1.5; // set the input
+   * tf.invoke(); // run the model
+   * tf.getOutput()[0] // returns 0.959 - close to Math.sin(1.5) (0.997)
+   * ```
    * @url https://www.espruino.com/Reference#l_TFMicroInterpreter_invoke
    */
   invoke(): void;
@@ -6530,6 +8077,10 @@ declare class TFMicroInterpreter {
 declare class WioLTE {
   /**
    * Set the WIO's LED
+   * ```
+   * WioLTE.setLEDPower(true);
+   * WioLTE.LED(255, 0, 0); // red
+   * ```
    *
    * @param {number} red - 0-255, red LED intensity
    * @param {number} green - 0-255, green LED intensity
@@ -6541,6 +8092,9 @@ declare class WioLTE {
   /**
    * Set the power of Grove connectors, except for `D38` and `D39` which are always
    * on.
+   * ```
+   * WioLTE.setGrovePower(true); // power the Grove connectors
+   * ```
    *
    * @param {boolean} onoff - Whether to turn the Grove connectors power on or off (D38/D39 are always powered)
    * @url https://www.espruino.com/Reference#l_WioLTE_setGrovePower
@@ -6551,6 +8105,10 @@ declare class WioLTE {
    * Turn power to the WIO's LED on or off.
    * Turning the LED on won't immediately display a color - that must be done with
    * `WioLTE.LED(r,g,b)`
+   * ```
+   * WioLTE.setLEDPower(true);
+   * WioLTE.LED(0, 0, 255); // blue
+   * ```
    *
    * @param {boolean} onoff - true = on, false = off
    * @url https://www.espruino.com/Reference#l_WioLTE_setLEDPower
@@ -6599,6 +8157,10 @@ declare class WioLTE {
 interface ArrayConstructor {
   /**
    * Returns true if the provided object is an array
+   * ```
+   * Array.isArray([1,2]) // returns true
+   * Array.isArray("12") // returns false
+   * ```
    *
    * @param {any} var - The variable to be tested
    * @returns {boolean} True if var is an array, false if not.
@@ -6609,6 +8171,10 @@ interface ArrayConstructor {
   /**
    * Create an Array. Either give it one integer argument (>=0) which is the length
    * of the array, or any number of arguments
+   * ```
+   * new Array(3).length // returns 3
+   * new Array(1,2,3) // returns [1,2,3]
+   * ```
    * @constructor
    *
    * @param {any} args - The length of the array OR any number of items to add to the array
@@ -6626,6 +8192,9 @@ interface ArrayConstructor {
 interface Array<T> {
   /**
    * Convert the Array to a string
+   * ```
+   * [1,2,3].toString() // returns "1,2,3"
+   * ```
    *
    * @param {any} radix - unused
    * @returns {any} A String representing the array
@@ -6635,6 +8204,12 @@ interface Array<T> {
 
   /**
    * Find the length of the array
+   * ```
+   * var a = [1,2,3];
+   * a.length // returns 3
+   * a.push(4);
+   * a.length // returns 4
+   * ```
    * @returns {any} The length of the array
    * @url https://www.espruino.com/Reference#l_Array_length
    */
@@ -6642,6 +8217,10 @@ interface Array<T> {
 
   /**
    * Return the index of the value in the array, or -1
+   * ```
+   * [1,2,3].indexOf(2) // returns 1
+   * [1,2,3].indexOf(5) // returns -1
+   * ```
    *
    * @param {any} value - The value to check for
    * @param {number} [startIndex] - [optional] the index to search from, or 0 if not specified
@@ -6652,6 +8231,10 @@ interface Array<T> {
 
   /**
    * Return `true` if the array includes the value, `false` otherwise
+   * ```
+   * [1,2,3].includes(2) // returns true
+   * [1,2,3].includes(5) // returns false
+   * ```
    *
    * @param {any} value - The value to check for
    * @param {number} [startIndex] - [optional] the index to search from, or 0 if not specified
@@ -6674,6 +8257,11 @@ interface Array<T> {
    * Push a new value onto the end of this array'
    * This is the opposite of `[1,2,3].unshift(0)`, which adds one or more elements to
    * the beginning of the array.
+   * ```
+   * var a = [1,2];
+   * a.push(3,4) // returns 4 - the new length
+   * a // returns [1,2,3,4]
+   * ```
    *
    * @param {any} arguments - One or more arguments to add
    * @returns {number} The new size of the array
@@ -6685,6 +8273,11 @@ interface Array<T> {
    * Remove and return the value on the end of this array.
    * This is the opposite of `[1,2,3].shift()`, which removes an element from the
    * beginning of the array.
+   * ```
+   * var a = [1,2,3];
+   * a.pop() // returns 3
+   * a // returns [1,2]
+   * ```
    * @returns {any} The value that is popped off
    * @url https://www.espruino.com/Reference#l_Array_pop
    */
@@ -6707,6 +8300,11 @@ interface Array<T> {
    * Executes a provided function once per array element.
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.forEach(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * ["a","b"].forEach(function(value, index) {
+   *   print(index, value); // prints "0 a" then "1 b"
+   * });
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -6719,6 +8317,9 @@ interface Array<T> {
    * function returns 'true'
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.filter(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * [1,2,3,4].filter(x=>x%2==0) // returns [2,4]
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -6766,6 +8367,9 @@ interface Array<T> {
    * array
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.some(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * [1,2,3].some(x=>x>2) // returns true
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -6778,6 +8382,9 @@ interface Array<T> {
    * Return 'true' if the callback returns 'true' for every element in the array
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.every(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * [1,2,3].every(x=>x>2) // returns false
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -6792,6 +8399,9 @@ interface Array<T> {
    * array, and finally return previousValue.
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.reduce(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * [1,2,3,4].reduce((total,x)=>total+x, 0) // returns 10
+   * ```
    *
    * @param {any} callback - Function used to reduce the array
    * @param {any} initialValue - if specified, the initial value to pass to the function
@@ -6802,6 +8412,13 @@ interface Array<T> {
 
   /**
    * Both remove and add items to an array
+   * ```
+   * var a = [1,2,3,4,5];
+   * a.splice(1, 2) // returns [2,3] - the removed items
+   * a // returns [1,4,5]
+   * a.splice(1, 0, "x", "y"); // insert items
+   * a // returns [1,"x","y",4,5]
+   * ```
    *
    * @param {number} index - Index at which to start changing the array. If negative, will begin that many elements from the end
    * @param {any} howMany - An integer indicating the number of old array elements to remove. If howMany is 0, no elements are removed.
@@ -6814,6 +8431,11 @@ interface Array<T> {
   /**
    * Remove and return the first element of the array.
    * This is the opposite of `[1,2,3].pop()`, which takes an element off the end.
+   * ```
+   * var a = [1,2,3];
+   * a.shift() // returns 1
+   * a // returns [2,3]
+   * ```
    *
    * @returns {any} The element that was removed
    * @url https://www.espruino.com/Reference#l_Array_shift
@@ -6824,6 +8446,11 @@ interface Array<T> {
    * Add one or more items to the start of the array, and return its new length.
    * This is the opposite of `[1,2,3].push(4)`, which puts one or more elements on
    * the end.
+   * ```
+   * var a = [2,3];
+   * a.unshift(0,1) // returns 4 - the new length
+   * a // returns [0,1,2,3]
+   * ```
    *
    * @param {any} elements - One or more items to add to the beginning of the array
    * @returns {number} The new array length
@@ -6833,6 +8460,10 @@ interface Array<T> {
 
   /**
    * Return a copy of a portion of this array (in a new array)
+   * ```
+   * [1,2,3,4].slice(1,3) // returns [2,3]
+   * [1,2,3,4].slice(-2) // returns [3,4]
+   * ```
    *
    * @param {number} start - Start index
    * @param {any} [end] - [optional] End index
@@ -6845,6 +8476,10 @@ interface Array<T> {
    * Do an in-place quicksort of the array
    * **Note:** Do not modify the array you're iterating over from inside the callback (`a.sort(()=>a.push(0))`).
    * It will cause non-spec-compliant behaviour.
+   * ```
+   * [3,1,10,2].sort() // returns [1,10,2,3] - compared as strings by default
+   * [3,1,10,2].sort((a,b)=>a-b) // returns [1,2,3,10]
+   * ```
    *
    * @param {any} var - A function to use to compare array elements (or undefined)
    * @returns {any} This array object
@@ -6855,6 +8490,9 @@ interface Array<T> {
   /**
    * Create a new array, containing the elements from this one and any arguments, if
    * any argument is an array then those elements will be added.
+   * ```
+   * [1,2].concat([3,4], 5) // returns [1,2,3,4,5]
+   * ```
    *
    * @param {any} args - Any items to add to the array
    * @returns {any} An Array
@@ -6864,6 +8502,9 @@ interface Array<T> {
 
   /**
    * Fill this array with the given value, for every index `>= start` and `< end`
+   * ```
+   * new Array(3).fill(0) // returns [0,0,0]
+   * ```
    *
    * @param {any} value - The value to fill the array with
    * @param {number} start - Optional. The index to start from (or 0). If start is negative, it is treated as length+start where length is the length of the array
@@ -6875,6 +8516,9 @@ interface Array<T> {
 
   /**
    * Reverse all elements in this array (in place)
+   * ```
+   * [1,2,3].reverse() // returns [3,2,1]
+   * ```
    * @returns {any} The array, but reversed.
    * @url https://www.espruino.com/Reference#l_Array_reverse
    */
@@ -6894,6 +8538,13 @@ declare const Array: ArrayConstructor
 interface ArrayBufferConstructor {
   /**
    * Create an Array Buffer object
+   * ```
+   * var buf = new ArrayBuffer(4);
+   * var bytes = new Uint8Array(buf);
+   * var words = new Uint16Array(buf); // both views share the same memory
+   * words[0] = 0x1234;
+   * bytes // returns new Uint8Array([0x34,0x12,0,0])
+   * ```
    * @constructor
    *
    * @param {number} byteLength - The length in Bytes
@@ -6906,6 +8557,9 @@ interface ArrayBufferConstructor {
 interface ArrayBuffer {
   /**
    * The length, in bytes, of the `ArrayBuffer`
+   * ```
+   * new ArrayBuffer(8).byteLength // returns 8
+   * ```
    * @returns {number} The Length in bytes
    * @url https://www.espruino.com/Reference#l_ArrayBuffer_byteLength
    */
@@ -6941,6 +8595,10 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * The buffer this view references
+   * ```
+   * var a = new Uint16Array([0x1234]);
+   * new Uint8Array(a.buffer) // returns new Uint8Array([0x34,0x12])
+   * ```
    * @returns {any} An ArrayBuffer object
    * @url https://www.espruino.com/Reference#l_ArrayBufferView_buffer
    */
@@ -6948,6 +8606,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * The length, in bytes, of the `ArrayBufferView`
+   * ```
+   * new Uint16Array(3).byteLength // returns 6
+   * ```
    * @returns {number} The Length
    * @url https://www.espruino.com/Reference#l_ArrayBufferView_byteLength
    */
@@ -6956,6 +8617,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * The offset, in bytes, to the first byte of the view within the backing
    * `ArrayBuffer`
+   * ```
+   * new Uint8Array([1,2,3,4]).subarray(1).byteOffset // returns 1
+   * ```
    * @returns {number} The byte Offset
    * @url https://www.espruino.com/Reference#l_ArrayBufferView_byteOffset
    */
@@ -6963,6 +8627,12 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Copy the contents of `array` into this one, mapping `this[x+offset]=array[x];`
+   * ```
+   * var a = new Uint8Array(6);
+   * a.set([1,2,3]);
+   * a.set([9,9], 4);
+   * a // returns new Uint8Array([1,2,3,0,9,9])
+   * ```
    *
    * @param {any} arr - Floating point index to access
    * @param {number} [offset] - [optional] The offset in this array at which to write the values
@@ -6986,6 +8656,13 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * Returns a smaller part of this array which references the same data (it doesn't
    * copy it).
+   * ```
+   * var a = new Uint8Array([1,2,3,4,5]);
+   * var s = a.subarray(1,3);
+   * s // returns new Uint8Array([2,3])
+   * s[0] = 99; // subarray shares memory with the original array
+   * a // returns new Uint8Array([1,99,3,4,5])
+   * ```
    *
    * @param {number} begin - Element to begin at, inclusive. If negative, this is from the end of the array. The entire array is included if this isn't specified
    * @param {any} end - Element to end at, exclusive. If negative, it is relative to the end of the array. If not specified the whole array is included
@@ -6996,6 +8673,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Return the index of the value in the array, or `-1`
+   * ```
+   * new Uint8Array([5,3,8]).indexOf(8) // returns 2
+   * ```
    *
    * @param {any} value - The value to check for
    * @param {number} [startIndex] - [optional] the index to search from, or 0 if not specified
@@ -7006,6 +8686,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Return `true` if the array includes the value, `false` otherwise
+   * ```
+   * new Uint8Array([5,3,8]).includes(3) // returns true
+   * ```
    *
    * @param {any} value - The value to check for
    * @param {number} [startIndex] - [optional] the index to search from, or 0 if not specified
@@ -7026,6 +8709,10 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Do an in-place quicksort of the array
+   * ```
+   * new Uint8Array([5,3,10,1]).sort() // returns new Uint8Array([1,3,5,10])
+   * new Int16Array([5,-3,10]).sort((a,b)=>b-a) // returns new Int16Array([10,5,-3])
+   * ```
    *
    * @param {any} var - A function to use to compare array elements (or undefined)
    * @returns {any} This array object
@@ -7035,6 +8722,11 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Executes a provided function once per array element.
+   * ```
+   * new Uint8Array([10,20]).forEach(function(value, index) {
+   *   print(index, value); // prints "0 10" then "1 20"
+   * });
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -7046,6 +8738,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
    * Execute `previousValue=initialValue` and then `previousValue =
    * callback(previousValue, currentValue, index, array)` for each element in the
    * array, and finally return previousValue.
+   * ```
+   * new Uint8Array([1,2,3]).reduce((a,b)=>a+b, 0) // returns 6
+   * ```
    *
    * @param {any} callback - Function used to reduce the array
    * @param {any} initialValue - if specified, the initial value to pass to the function
@@ -7056,6 +8751,10 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Fill this array with the given value, for every index `>= start` and `< end`
+   * ```
+   * new Uint8Array(4).fill(7) // returns new Uint8Array([7,7,7,7])
+   * new Uint8Array(4).fill(7,1,3) // returns new Uint8Array([0,7,7,0])
+   * ```
    *
    * @param {any} value - The value to fill the array with
    * @param {number} start - Optional. The index to start from (or 0). If start is negative, it is treated as length+start where length is the length of the array
@@ -7068,6 +8767,10 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * Return an array which contains only those elements for which the callback
    * function returns 'true'
+   * ```
+   * new Uint8Array([5,3,8,1]).filter(x=>x>3) // returns [5,8]
+   * ```
+   * **Note:** This currently returns a normal `Array`, not an `ArrayBufferView`
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -7079,6 +8782,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * Return the array element where `function` returns `true`, or `undefined` if it
    * doesn't returns `true` for any element.
+   * ```
+   * new Uint8Array([5,3,8,1]).find(x=>x<4) // returns 3
+   * ```
    *
    * @param {any} function - Function to be executed
    * @returns {any} The array element where `function` returns `true`, or `undefined`
@@ -7089,6 +8795,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * Return the array element's index where `function` returns `true`, or `-1` if it
    * doesn't returns `true` for any element.
+   * ```
+   * new Uint8Array([5,3,8,1]).findIndex(x=>x<4) // returns 1
+   * ```
    *
    * @param {any} function - Function to be executed
    * @returns {any} The array element's index where `function` returns `true`, or `-1`
@@ -7098,6 +8807,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Reverse the contents of this `ArrayBufferView` in-place
+   * ```
+   * new Uint8Array([1,2,3]).reverse() // returns new Uint8Array([3,2,1])
+   * ```
    * @returns {any} This array
    * @url https://www.espruino.com/Reference#l_ArrayBufferView_reverse
    */
@@ -7106,6 +8818,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
   /**
    * Return a copy of a portion of this array (in a new array).
    *  **Note:** This currently returns a normal `Array`, not an `ArrayBuffer`
+   * ```
+   * new Uint8Array([1,2,3,4]).slice(1,3) // returns [2,3]
+   * ```
    *
    * @param {number} start - Start index
    * @param {any} [end] - [optional] End index
@@ -7116,6 +8831,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Return 'true' if the callback returns 'true' for any of the elements in the array
+   * ```
+   * new Uint8Array([1,2,3]).some(x=>x>2) // returns true
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -7126,6 +8844,9 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
   /**
    * Return 'true' if the callback returns 'true' for every element in the array
+   * ```
+   * new Uint8Array([1,2,3]).every(x=>x>2) // returns false
+   * ```
    *
    * @param {any} function - Function to be executed
    * @param {any} [thisArg] - [optional] If specified, the function is called with 'this' set to thisArg
@@ -7143,6 +8864,10 @@ interface Uint8ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Uint8Array(3) // returns new Uint8Array([0,0,0])
+   * new Uint8Array([1,2,300]) // returns new Uint8Array([1,2,44]) - values wrap
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7168,6 +8893,9 @@ interface Uint8ClampedArrayConstructor {
    * rather than referenced.
    * Clamped arrays clamp their values to the allowed range, rather than 'wrapping'.
    * e.g. after `a[0]=12345;`, `a[0]==255`.
+   * ```
+   * new Uint8ClampedArray([-5,100,300]) // returns new Uint8ClampedArray([0,100,255])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7191,6 +8919,9 @@ interface Int8ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Int8Array([127,128,-1]) // returns new Int8Array([127,-128,-1])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7214,6 +8945,10 @@ interface Uint16ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Uint16Array(2).byteLength // returns 4
+   * new Uint16Array([1,65535,65536]) // returns new Uint16Array([1,65535,0])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7237,6 +8972,10 @@ interface Int16ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Int16Array(2).byteLength // returns 4
+   * new Int16Array([1,32767,32768]) // returns new Int16Array([1,32767,-32768])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7269,6 +9008,11 @@ declare class Uint24Array {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * var a = new Uint24Array([0xFFFFFF, 0x1000000]);
+   * a // returns new Uint24Array([16777215,0])
+   * a.byteLength // returns 6
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7290,6 +9034,10 @@ interface Uint32ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Uint32Array(2).byteLength // returns 8
+   * new Uint32Array([1,-1]) // returns new Uint32Array([1,4294967295])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7313,6 +9061,10 @@ interface Int32ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Int32Array(2).byteLength // returns 8
+   * new Int32Array([1,0xFFFFFFFF]) // returns new Int32Array([1,-1])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7336,6 +9088,10 @@ interface Float32ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Float32Array(2).byteLength // returns 8
+   * new Float32Array([1.5,0.1]) // returns new Float32Array([1.5,0.10000000149])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7359,6 +9115,10 @@ interface Float64ArrayConstructor {
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
+   * ```
+   * new Float64Array(2).byteLength // returns 16
+   * new Float64Array([1.5,0.1]) // returns new Float64Array([1.5,0.1])
+   * ```
    * @constructor
    *
    * @param {any} arr - The array or typed array to base this off, or an integer which is the array length
@@ -7401,6 +9161,10 @@ interface DataViewConstructor {
 
 interface DataView {
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0x3F,0xC0,0,0]).buffer);
+   * d.getFloat32(0) // returns 1.5
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7410,6 +9174,10 @@ interface DataView {
   getFloat32(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0x40,0x09,0x21,0xFB,0x54,0x44,0x2D,0x18]).buffer);
+   * d.getFloat64(0) // returns 3.14159 (Math.PI)
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7419,6 +9187,10 @@ interface DataView {
   getFloat64(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0xFF,0x7F]).buffer);
+   * d.getInt8(0) // returns -1
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7428,6 +9200,10 @@ interface DataView {
   getInt8(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0xFF,0xFE]).buffer);
+   * d.getInt16(0) // returns -2
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7437,6 +9213,10 @@ interface DataView {
   getInt16(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0xFF,0xFF,0xFF,0xFB]).buffer);
+   * d.getInt32(0) // returns -5
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7446,6 +9226,10 @@ interface DataView {
   getInt32(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0xFF,0x7F]).buffer);
+   * d.getUint8(0) // returns 255
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7455,6 +9239,11 @@ interface DataView {
   getUint8(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0x12,0x34]).buffer);
+   * d.getUint16(0) // returns 0x1234 (big endian)
+   * d.getUint16(0, true) // returns 0x3412 (little endian)
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7464,6 +9253,10 @@ interface DataView {
   getUint16(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var d = new DataView(new Uint8Array([0xDE,0xAD,0xBE,0xEF]).buffer);
+   * d.getUint32(0).toString(16) // returns "deadbeef"
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to read from
    * @param {boolean} [littleEndian] - [optional] Whether to read in little endian - if false or undefined data is read as big endian
@@ -7473,6 +9266,11 @@ interface DataView {
   getUint32(byteOffset: number, littleEndian?: boolean): number;
 
   /**
+   * ```
+   * var a = new Uint8Array(4);
+   * new DataView(a.buffer).setFloat32(0, 1.5);
+   * a // returns new Uint8Array([0x3F,0xC0,0,0])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7482,6 +9280,11 @@ interface DataView {
   setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(8);
+   * new DataView(a.buffer).setFloat64(0, 1.5);
+   * a // returns new Uint8Array([0x3F,0xF8,0,0,0,0,0,0])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7491,6 +9294,11 @@ interface DataView {
   setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(1);
+   * new DataView(a.buffer).setInt8(0, -1);
+   * a // returns new Uint8Array([255])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7500,6 +9308,11 @@ interface DataView {
   setInt8(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(2);
+   * new DataView(a.buffer).setInt16(0, -2);
+   * a // returns new Uint8Array([0xFF,0xFE])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7509,6 +9322,11 @@ interface DataView {
   setInt16(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(4);
+   * new DataView(a.buffer).setInt32(0, -5);
+   * a // returns new Uint8Array([0xFF,0xFF,0xFF,0xFB])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7518,6 +9336,11 @@ interface DataView {
   setInt32(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(2);
+   * new DataView(a.buffer).setUint8(1, 42);
+   * a // returns new Uint8Array([0,42])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7527,6 +9350,13 @@ interface DataView {
   setUint8(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(4);
+   * var d = new DataView(a.buffer);
+   * d.setUint16(0, 0x1234); // big endian
+   * d.setUint16(2, 0x1234, true); // little endian
+   * a // returns new Uint8Array([0x12,0x34,0x34,0x12])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7536,6 +9366,11 @@ interface DataView {
   setUint16(byteOffset: number, value: number, littleEndian?: boolean): void;
 
   /**
+   * ```
+   * var a = new Uint8Array(4);
+   * new DataView(a.buffer).setUint32(0, 0xDEADBEEF, true);
+   * a // returns new Uint8Array([0xEF,0xBE,0xAD,0xDE])
+   * ```
    *
    * @param {number} byteOffset - The offset in bytes to write to
    * @param {any} value - The value to write
@@ -7546,7 +9381,9 @@ interface DataView {
 }
 
 /**
- * This class helps
+ * This class helps to read and write binary data of different types (integers
+ * and floats, signed or unsigned, big or little endian) at any byte offset in an
+ * `ArrayBuffer`.
  * @url https://www.espruino.com/Reference#DataView
  */
 declare const DataView: DataViewConstructor
@@ -7557,6 +9394,11 @@ interface DateConstructor {
    * since startup).
    * **Note:** Desktop JS engines return an integer value for `Date.now()`, however Espruino
    * returns a floating point value, accurate to fractions of a millisecond.
+   * ```
+   * var t = Date.now();
+   * // ... do something ...
+   * print("Took "+(Date.now()-t)+" ms");
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_now
    */
@@ -7565,6 +9407,10 @@ interface DateConstructor {
   /**
    * Parse a date string and return milliseconds since 1970. Data can be either
    * '2011-10-20T14:48:00', '2011-10-20' or 'Mon, 25 Dec 1995 13:30:00 +0430'
+   * ```
+   * Date.parse("2025-01-15T13:45:30Z") // returns 1736948730000
+   * Date.parse("Wed, 15 Jan 2025 13:45:30 GMT") // returns 1736948730000
+   * ```
    *
    * @param {any} str - A String
    * @returns {number} The number of milliseconds since 1970
@@ -7574,6 +9420,12 @@ interface DateConstructor {
 
   /**
    * Creates a date object
+   * ```
+   * new Date(2025, 0, 15, 13, 45).toString() // returns "Wed Jan 15 2025 13:45:00 GMT+0000"
+   * new Date("2025-01-15T13:45:30Z").getTime() // returns 1736948730000
+   * new Date(0).toISOString() // returns "1970-01-01T00:00:00.000Z"
+   * new Date() // the current time
+   * ```
    * @constructor
    *
    * @param {any} args - Either nothing (current time), one numeric argument (milliseconds since 1970), a date string (see `Date.parse`), or [year, month, day, hour, minute, second, millisecond]
@@ -7589,6 +9441,10 @@ interface DateConstructor {
 interface Date {
   /**
    * This returns the time-zone offset from UTC, in minutes.
+   * ```
+   * E.setTimeZone(1);
+   * new Date().getTimezoneOffset() // returns -60
+   * ```
    * @returns {number} The difference, in minutes, between UTC and local time
    * @url https://www.espruino.com/Reference#l_Date_getTimezoneOffset
    */
@@ -7596,13 +9452,22 @@ interface Date {
 
   /**
    * This returns a boolean indicating whether daylight savings time is in effect.
-   * @returns {number} true if daylight savings time is in effect
+   * ```
+   * // UK: GMT, or BST (+1 hour) from the last Sunday in March to the last Sunday in October
+   * E.setDST(60,0,4,0,2,0,60,4,0,9,0,120);
+   * new Date("2025-07-01T12:00:00Z").getIsDST() // returns true - in summer time
+   * new Date("2025-01-01T12:00:00Z").getIsDST() // returns false
+   * ```
+   * @returns {boolean} true if daylight savings time is in effect
    * @url https://www.espruino.com/Reference#l_Date_getIsDST
    */
   getIsDST(): boolean
 
   /**
    * Return the number of milliseconds since 1970
+   * ```
+   * new Date("2025-01-15T13:45:30Z").getTime() // returns 1736948730000
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getTime
    */
@@ -7610,6 +9475,11 @@ interface Date {
 
   /**
    * Return the number of milliseconds since 1970
+   * ```
+   * new Date("2025-01-15T13:45:30Z").valueOf() // returns 1736948730000
+   * var d1 = new Date(2025,0,1), d2 = new Date(2025,0,2);
+   * d2 - d1 // returns 86400000 - valueOf lets Dates be subtracted
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_valueOf
    */
@@ -7617,6 +9487,11 @@ interface Date {
 
   /**
    * Set the time/date of this Date class
+   * ```
+   * var d = new Date();
+   * d.setTime(0);
+   * d.toISOString() // returns "1970-01-01T00:00:00.000Z"
+   * ```
    *
    * @param {number} timeValue - the number of milliseconds since 1970
    * @returns {number} the number of milliseconds since 1970
@@ -7626,6 +9501,10 @@ interface Date {
 
   /**
    * 0..23
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getHours() // returns 13
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getHours
    */
@@ -7633,6 +9512,10 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getMinutes() // returns 45
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getMinutes
    */
@@ -7640,6 +9523,10 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getSeconds() // returns 30
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getSeconds
    */
@@ -7647,6 +9534,10 @@ interface Date {
 
   /**
    * 0..999
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getMilliseconds() // returns 500
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getMilliseconds
    */
@@ -7654,6 +9545,9 @@ interface Date {
 
   /**
    * Day of the week (0=sunday, 1=monday, etc)
+   * ```
+   * new Date(2025, 0, 15).getDay() // returns 3 (Wednesday)
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getDay
    */
@@ -7661,6 +9555,10 @@ interface Date {
 
   /**
    * Day of the month 1..31
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getDate() // returns 15
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getDate
    */
@@ -7668,6 +9566,9 @@ interface Date {
 
   /**
    * Month of the year 0..11
+   * ```
+   * new Date(2025, 0, 15).getMonth() // returns 0 (January)
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getMonth
    */
@@ -7675,6 +9576,10 @@ interface Date {
 
   /**
    * The year, e.g. 2014
+   * ```
+   * var d = new Date(2025, 0, 15, 13, 45, 30, 500);
+   * d.getFullYear() // returns 2025
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getFullYear
    */
@@ -7682,6 +9587,12 @@ interface Date {
 
   /**
    * 0..23
+   * ```
+   * E.setTimeZone(1);
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getHours() // returns 14 - local time
+   * d.getUTCHours() // returns 13
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCHours
    */
@@ -7689,6 +9600,10 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCMinutes() // returns 45
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCMinutes
    */
@@ -7696,6 +9611,10 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCSeconds() // returns 30
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCSeconds
    */
@@ -7703,6 +9622,10 @@ interface Date {
 
   /**
    * 0..999
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCMilliseconds() // returns 500
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCMilliseconds
    */
@@ -7710,6 +9633,10 @@ interface Date {
 
   /**
    * Day of the week (0=sunday, 1=monday, etc)
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCDay() // returns 3 (Wednesday)
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCDay
    */
@@ -7717,6 +9644,10 @@ interface Date {
 
   /**
    * Day of the month 1..31
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCDate() // returns 15
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCDate
    */
@@ -7724,6 +9655,10 @@ interface Date {
 
   /**
    * Month of the year 0..11
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCMonth() // returns 0 (January)
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCMonth
    */
@@ -7731,6 +9666,10 @@ interface Date {
 
   /**
    * The year, e.g. 2014
+   * ```
+   * var d = new Date("2025-01-15T13:45:30.500Z");
+   * d.getUTCFullYear() // returns 2025
+   * ```
    * @returns {number}
    * @url https://www.espruino.com/Reference#l_Date_getUTCFullYear
    */
@@ -7738,6 +9677,11 @@ interface Date {
 
   /**
    * 0..23
+   * ```
+   * var d = new Date(2025, 0, 15);
+   * d.setHours(10, 30);
+   * d.toString() // returns "Wed Jan 15 2025 10:30:00 GMT+0000"
+   * ```
    *
    * @param {number} hoursValue - number of hours, 0..23
    * @param {any} minutesValue - number of minutes, 0..59
@@ -7750,6 +9694,11 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date(2025, 0, 15, 10, 0);
+   * d.setMinutes(90); // out of range values roll over
+   * d.toString() // returns "Wed Jan 15 2025 11:30:00 GMT+0000"
+   * ```
    *
    * @param {number} minutesValue - number of minutes, 0..59
    * @param {any} [secondsValue] - [optional] number of seconds, 0..59
@@ -7761,6 +9710,11 @@ interface Date {
 
   /**
    * 0..59
+   * ```
+   * var d = new Date(2025, 0, 15, 10, 0);
+   * d.setSeconds(30);
+   * d.toString() // returns "Wed Jan 15 2025 10:00:30 GMT+0000"
+   * ```
    *
    * @param {number} secondsValue - number of seconds, 0..59
    * @param {any} [millisecondsValue] - [optional] number of milliseconds, 0..999
@@ -7770,6 +9724,11 @@ interface Date {
   setSeconds(secondsValue: number, millisecondsValue?: number): number;
 
   /**
+   * ```
+   * var d = new Date(2025, 0, 15, 10, 0);
+   * d.setMilliseconds(250);
+   * d.toISOString() // returns "2025-01-15T10:00:00.250Z"
+   * ```
    *
    * @param {number} millisecondsValue - number of milliseconds, 0..999
    * @returns {number} The number of milliseconds since 1970
@@ -7779,6 +9738,11 @@ interface Date {
 
   /**
    * Day of the month 1..31
+   * ```
+   * var d = new Date(2025, 0, 15);
+   * d.setDate(32); // out of range values roll over into the next month
+   * d.toString() // returns "Sat Feb 1 2025 00:00:00 GMT+0000"
+   * ```
    *
    * @param {number} dayValue - the day of the month, between 0 and 31
    * @returns {number} The number of milliseconds since 1970
@@ -7788,6 +9752,11 @@ interface Date {
 
   /**
    * Month of the year 0..11
+   * ```
+   * var d = new Date(2025, 0, 15);
+   * d.setMonth(5);
+   * d.toString() // returns "Sun Jun 15 2025 00:00:00 GMT+0000"
+   * ```
    *
    * @param {number} monthValue - The month, between 0 and 11
    * @param {any} [dayValue] - [optional] the day, between 0 and 31
@@ -7797,6 +9766,11 @@ interface Date {
   setMonth(monthValue: number, dayValue?: number): number;
 
   /**
+   * ```
+   * var d = new Date(2025, 0, 15);
+   * d.setFullYear(2030);
+   * d.toString() // returns "Tue Jan 15 2030 00:00:00 GMT+0000"
+   * ```
    *
    * @param {number} yearValue - The full year - eg. 1989
    * @param {any} [monthValue] - [optional] the month, between 0 and 11
@@ -7810,6 +9784,9 @@ interface Date {
    * Converts to a String, e.g: `Fri Jun 20 2014 14:52:20 GMT+0000`
    *  **Note:** This uses whatever timezone was set with `E.setTimeZone()` or
    *  `E.setDST()`
+   * ```
+   * new Date(2025, 0, 15, 13, 45).toString() // returns "Wed Jan 15 2025 13:45:00 GMT+0000"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Date_toString
    */
@@ -7818,6 +9795,9 @@ interface Date {
   /**
    * Converts to a String, e.g: `Fri, 20 Jun 2014 14:52:20 GMT`
    *  **Note:** This always assumes a timezone of GMT
+   * ```
+   * new Date("2025-01-15T13:45:30Z").toUTCString() // returns "Wed, 15 Jan 2025 13:45:30 GMT"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Date_toUTCString
    */
@@ -7826,6 +9806,9 @@ interface Date {
   /**
    * Converts to a ISO 8601 String, e.g: `2014-06-20T14:52:20.123Z`
    *  **Note:** This always assumes a timezone of GMT
+   * ```
+   * new Date("2025-01-15T13:45:30Z").toISOString() // returns "2025-01-15T13:45:30.000Z"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Date_toISOString
    */
@@ -7833,6 +9816,10 @@ interface Date {
 
   /**
    * Calls `Date.toISOString` to output this date to JSON
+   * ```
+   * JSON.stringify({time: new Date("2025-01-15T13:45:30Z")})
+   * // returns '{"time":"2025-01-15T13:45:30.000Z"}'
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Date_toJSON
    */
@@ -7841,6 +9828,12 @@ interface Date {
   /**
    * Converts to a ISO 8601 String (with timezone information), e.g:
    * `2014-06-20T14:52:20.123-0500`
+   * ```
+   * E.setTimeZone(1);
+   * var d = new Date("2025-01-15T13:45:30Z");
+   * d.toLocalISOString() // returns "2025-01-15T14:45:30.000+0100"
+   * d.toISOString() // returns "2025-01-15T13:45:30.000Z"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Date_toLocalISOString
    */
@@ -7861,6 +9854,14 @@ declare const Date: DateConstructor
 interface ErrorConstructor {
   /**
    * Creates an Error object
+   * ```
+   * try {
+   *   throw new Error("Oops");
+   * } catch (e) {
+   *   e.message // returns "Oops"
+   *   e.toString() // returns "Error: Oops"
+   * }
+   * ```
    * @constructor
    *
    * @param {any} [message] - [optional] An message string
@@ -7872,6 +9873,9 @@ interface ErrorConstructor {
 
 interface Error {
   /**
+   * ```
+   * new Error("Oops").toString() // returns "Error: Oops"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_Error_toString
    */
@@ -7887,6 +9891,14 @@ declare const Error: ErrorConstructor
 interface SyntaxErrorConstructor {
   /**
    * Creates a SyntaxError object
+   * ```
+   * try {
+   *   throw new SyntaxError("Something went wrong");
+   * } catch (e) {
+   *   e instanceof SyntaxError // returns true
+   *   e.message // returns "Something went wrong"
+   * }
+   * ```
    * @constructor
    *
    * @param {any} [message] - [optional] An message string
@@ -7898,6 +9910,9 @@ interface SyntaxErrorConstructor {
 
 interface SyntaxError {
   /**
+   * ```
+   * new SyntaxError("Oops").toString() // returns "SyntaxError: Oops"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_SyntaxError_toString
    */
@@ -7913,6 +9928,14 @@ declare const SyntaxError: SyntaxErrorConstructor
 interface TypeErrorConstructor {
   /**
    * Creates a TypeError object
+   * ```
+   * try {
+   *   throw new TypeError("Something went wrong");
+   * } catch (e) {
+   *   e instanceof TypeError // returns true
+   *   e.message // returns "Something went wrong"
+   * }
+   * ```
    * @constructor
    *
    * @param {any} [message] - [optional] An message string
@@ -7924,6 +9947,9 @@ interface TypeErrorConstructor {
 
 interface TypeError {
   /**
+   * ```
+   * new TypeError("Oops").toString() // returns "TypeError: Oops"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_TypeError_toString
    */
@@ -7943,6 +9969,14 @@ declare const TypeError: TypeErrorConstructor
 declare class InternalError {
   /**
    * Creates an InternalError object
+   * ```
+   * try {
+   *   throw new InternalError("Something went wrong");
+   * } catch (e) {
+   *   e instanceof InternalError // returns true
+   *   e.message // returns "Something went wrong"
+   * }
+   * ```
    * @constructor
    *
    * @param {any} [message] - [optional] An message string
@@ -7952,6 +9986,9 @@ declare class InternalError {
   static new(message?: string): InternalError;
 
   /**
+   * ```
+   * new InternalError("Oops").toString() // returns "InternalError: Oops"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_InternalError_toString
    */
@@ -7961,6 +9998,14 @@ declare class InternalError {
 interface ReferenceErrorConstructor {
   /**
    * Creates a ReferenceError object
+   * ```
+   * try {
+   *   throw new ReferenceError("Something went wrong");
+   * } catch (e) {
+   *   e instanceof ReferenceError // returns true
+   *   e.message // returns "Something went wrong"
+   * }
+   * ```
    * @constructor
    *
    * @param {any} [message] - [optional] An message string
@@ -7972,6 +10017,9 @@ interface ReferenceErrorConstructor {
 
 interface ReferenceError {
   /**
+   * ```
+   * new ReferenceError("Oops").toString() // returns "ReferenceError: Oops"
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_ReferenceError_toString
    */
@@ -8318,6 +10366,15 @@ declare class E {
 
   /**
    * Open a file
+   * ```
+   * var f = E.openFile("log.txt", "w");
+   * f.write("Hello World\n");
+   * f.close();
+   * f = E.openFile("log.txt", "a"); // append
+   * f.write("Line 2\n");
+   * f.close();
+   * require("fs").readFileSync("log.txt") // returns "Hello World\nLine 2\n"
+   * ```
    *
    * @param {any} path - the path to the file to open.
    * @param {any} mode - The mode to use when opening the file. Valid values for mode are 'r' for read, 'r+' for read+write (2v27+), 'w' for write new, 'w+' for write existing, and 'a' for append. If not specified, the default is 'r'.
@@ -8494,6 +10551,11 @@ declare class E {
    * This event will only be emitted when error flag is set. If the error flag was
    * already set nothing will be emitted. To clear error flags so that you do get a
    * callback each time a flag is set, call `E.getErrorFlags()`.
+   * ```
+   * E.on("errorFlag", function(flags) {
+   *   print("Espruino error:", flags); // eg. [ "FIFO_FULL" ]
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(errorFlags: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `errorFlags` An array of new error flags, as would be returned by `E.getErrorFlags()`. Error flags that were present before won't be reported.
@@ -8582,6 +10644,9 @@ declare class E {
    *  to chip. It measures the **die temperature**, so when connected to USB it could
    *  be reading 10 over degrees C above ambient temperature. When running from
    *  battery with `setDeepSleep(true)` it is much more accurate though.
+   * ```
+   * print("Temperature is", E.getTemperature().toFixed(1), "C");
+   * ```
    *
    * @param {boolean} internal - On Puck.js (where there is an external temperature sensor), set to true to use the internal microcontroller temperature sensor, false to use the external sensor. On other devices this parameter is ignored.
    * @returns {number} The temperature in degrees C
@@ -8598,6 +10663,9 @@ declare class E {
    * times and average the results.
    * While this is implemented on Espruino boards, it may not be implemented on other
    * devices. If so it'll return NaN.
+   * ```
+   * var voltage = analogRead(A5) * E.getAnalogVRef(); // the voltage on A5
+   * ```
    * @returns {number} The voltage (in Volts) that a reading of 1 from `analogRead` actually represents - usually around 3.3v
    * @url https://www.espruino.com/Reference#l_E_getAnalogVRef
    */
@@ -8609,6 +10677,9 @@ declare class E {
    * voltage reference with the ADC. It will be slightly noisy, so if you need this
    * for accurate measurements we'd recommend that you call this function several
    * times and average the results.
+   * ```
+   * print("VDDH is", E.getVDDH().toFixed(2), "v");
+   * ```
    * @returns {number} The voltage on VDDH input
    * @url https://www.espruino.com/Reference#l_E_getVDDH
    */
@@ -8633,6 +10704,11 @@ declare class E {
    * * `float` - 32 bit floating point (2v21 and later)
    * * `Pin` - Espruino 'pin' value (8 bit integer)
    * * `JsVar` - Pointer to an Espruino JsVar structure
+   * ```
+   * // Create a function from machine code that returns 254 (thumb code, so add 1 to the address)
+   * var getConst = E.nativeCall(1, "int()", "\xFE\x20\x70\x47");
+   * getConst() // returns 254
+   * ```
    *
    * @param {number} addr - The address in memory of the function (or offset in `data` if it was supplied
    * @param {any} sig - The signature of the call, `returnType (arg1,arg2,...)`. Allowed types are `void`,`bool`,`int`,`double`,`float`,`Pin`,`JsVar`
@@ -8644,6 +10720,11 @@ declare class E {
 
   /**
    * Clip a number to be between min and max (inclusive)
+   * ```
+   * E.clip(5, 0, 3) // returns 3
+   * E.clip(-1, 0, 3) // returns 0
+   * E.clip(1.5, 0, 3) // returns 1.5
+   * ```
    *
    * @param {number} x - A floating point value to clip
    * @param {number} min - The smallest the value should be
@@ -8655,6 +10736,11 @@ declare class E {
 
   /**
    * Sum the contents of the given Array, String or ArrayBuffer and return the result
+   * ```
+   * E.sum([1,2,3]) // returns 6
+   * E.sum(new Uint8Array([10,20,30])) // returns 60
+   * E.sum("AB") // returns 131 (65+66)
+   * ```
    *
    * @param {any} arr - The array to sum
    * @returns {number} The sum of the given buffer
@@ -8681,6 +10767,12 @@ declare class E {
   /**
    * Convolve arr1 with arr2. This is equivalent to `v=0;for (i in arr1) v+=arr1[i] *
    * arr2[(i+offset) % arr2.length]`
+   * ```
+   * var a = new Int8Array([1,2,3,4]);
+   * var b = new Int8Array([1,1,0,0]);
+   * E.convolve(a, b, 0) // returns 3  (1*1 + 2*1)
+   * E.convolve(a, b, 1) // returns 5  (2*1 + 3*1)
+   * ```
    *
    * @param {any} arr1 - An array to convolve
    * @param {any} arr2 - An array to convolve
@@ -8701,6 +10793,15 @@ declare class E {
    * **Note:** on the Original Espruino board, FFTs are performed in 64bit arithmetic
    * as there isn't space to include the 32 bit maths routines (2x more RAM is
    * required).
+   * ```
+   * // 8 samples of a square wave with period 2
+   * var re = new Float32Array([1,0,1,0,1,0,1,0]);
+   * var im = new Float32Array(8);
+   * E.FFT(re, im);
+   * // re is now [0.5,0,0,0,0.5,0,0,0] - DC and the 4th bin
+   * re[0] // returns 0.5
+   * re[4] // returns 0.5
+   * ```
    *
    * @param {any} arrReal - An array of real values
    * @param {any} arrImage - An array of imaginary values (or if undefined, all values will be taken to be 0)
@@ -8746,12 +10847,24 @@ declare class E {
    * `E.enableWatchdog` for more information.
    * **NOTE:** This is only implemented on STM32 and nRF5x devices (all official
    * Espruino boards).
+   * ```
+   * E.enableWatchdog(10, false); // 10 second watchdog that must be kicked manually
+   * setInterval(function() {
+   *   if (everythingOk) E.kickWatchdog();
+   * }, 2000);
+   * ```
    * @url https://www.espruino.com/Reference#l_E_kickWatchdog
    */
   static kickWatchdog(): void;
 
   /**
    * Called when a bit rises or falls above a set level. See `E.setComparator` for setup.
+   * ```
+   * E.setComparator(D31, 8/16); // compare with VDD/2
+   * E.on("comparator", function(dir) {
+   *   print(dir); // 1 for up, or -1 for down
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(dir: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `dir` The direction of the pin's state change
@@ -8793,6 +10906,9 @@ declare class E {
    * it needed.
    * `'UART_OVERFLOW'` : A UART received data but it was not read in time and was
    * lost
+   * ```
+   * E.getErrorFlags() // returns [] if there have been no errors
+   * ```
    * @returns {any} An array of error flags
    * @url https://www.espruino.com/Reference#l_E_getErrorFlags
    */
@@ -8814,6 +10930,10 @@ declare class E {
    *   file called `ERROR` in Storage (the file is not updated)
    * * `onErrorFlash` - (2v27+) when an uncaught error occurs, flash the red LED
    *   for 200ms (only on devices with a physical LED)
+   * ```
+   * E.getFlags() // e.g. returns {deepSleep:0, pretokenise:0, ...}
+   * E.getFlags().pretokenise // returns 0
+   * ```
    * @returns {any} An object containing flag names and their values
    * @url https://www.espruino.com/Reference#l_E_getFlags
    */
@@ -8824,6 +10944,10 @@ declare class E {
    * JavaScript code.
    * Run `E.getFlags()` and check its description for a list of available flags and
    * their values.
+   * ```
+   * E.setFlags({pretokenise:1}); // minify code as it is uploaded, saving RAM
+   * E.getFlags().pretokenise // returns 1
+   * ```
    *
    * @param {any} flags - An object containing flag names and boolean values. You need only specify the flags that you want to change.
    * @url https://www.espruino.com/Reference#l_E_setFlags
@@ -8871,6 +10995,10 @@ declare class E {
    * copy - so it is very fast and memory efficient.
    * Note that this is an ArrayBuffer, not a Uint8Array. To get one of those, do:
    * `new Uint8Array(E.toArrayBuffer('....'))`.
+   * ```
+   * var b = E.toArrayBuffer("Hello");
+   * new Uint8Array(b) // returns new Uint8Array([72,101,108,108,111])
+   * ```
    *
    * @param {any} str - The string to convert to an `ArrayBuffer`
    * @returns {any} An ArrayBuffer that uses the given string
@@ -8917,6 +11045,9 @@ declare class E {
    * Returns a Flat `String` representing the data in the arguments, or `undefined` if one can't be allocated.
    * This provides the same behaviour that `E.toString` had in Espruino before 2v18 - see `E.toString` for
    * more information.
+   * ```
+   * E.toFlatString("Hi", [33,33], {data:"x", count:2}) // returns "Hi!!xx"
+   * ```
    *
    * @param {any} args - The arguments to convert to a Flat String
    * @returns {any} A Flat String (or undefined)
@@ -9019,6 +11150,11 @@ declare class E {
    * security implications if you don't trust the source of the string).
    * On the desktop [JSON5 parsers](https://github.com/json5/json5) will parse the
    * strings produced by `E.toJS` without trouble.
+   * ```
+   * E.toJS({a:1, b:"Hi", c:[1,2]}) // returns '{a:1,b:"Hi",c:[1,2]}'
+   * JSON.stringify({a:1, b:"Hi", c:[1,2]}) // returns '{"a":1,"b":"Hi","c":[1,2]}'
+   * E.toJS({f:function(a) { return a+1; }}) // returns '{f:function (a) {return a+1;}}'
+   * ```
    *
    * @param {any} arg - The JS variable to convert to a string
    * @returns {any} A String
@@ -9055,6 +11191,10 @@ declare class E {
    * (for instance setting up a display or keyboard).
    * To remove boot code that has been saved previously, use `E.setBootCode("")`
    * **Note:** this removes any code that was previously saved with `save()`
+   * ```
+   * E.setBootCode('print("Hello World")'); // runs at startup (after a reset)
+   * require("Storage").read(".bootcde") // returns 'print("Hello World")'
+   * ```
    *
    * @param {any} code - The code to execute (as a string)
    * @param {boolean} alwaysExec - Whether to always execute the code (even after a reset)
@@ -9136,6 +11276,9 @@ declare class E {
 
   /**
    * Returns the current console device - see `E.setConsole` for more information.
+   * ```
+   * E.getConsole() // e.g. returns "USB" or "Bluetooth"
+   * ```
    * @returns {any} The current console device as a string, or just `null` if the console is null
    * @url https://www.espruino.com/Reference#l_E_getConsole
    */
@@ -9146,6 +11289,10 @@ declare class E {
    * For example, `E.reverseByte(0b10010000) == 0b00001001`.
    * Note that you can reverse all the bytes in an array with: `arr =
    * arr.map(E.reverseByte)`
+   * ```
+   * E.reverseByte(1) // returns 128
+   * E.reverseByte(0b11110000) // returns 0b00001111
+   * ```
    *
    * @param {number} x - A byte value to reverse the bits of
    * @returns {number} The byte with reversed bits
@@ -9178,6 +11325,10 @@ declare class E {
    * * `#` is a normal variable
    * * `L` is a locked variable (address used, cannot be moved)
    * * `=` represents data in a Flat String (must be contiguous)
+   * ```
+   * E.defrag(); // optionally, try to reduce fragmentation first
+   * E.dumpFragmentation(); // print a map of memory use
+   * ```
    * @url https://www.espruino.com/Reference#l_E_dumpFragmentation
    */
   static dumpFragmentation(): void;
@@ -9185,6 +11336,9 @@ declare class E {
   /**
    * Dumps a comma-separated list of all allocated variables along with the variables
    * they link to. Can be used to visualise where memory is used.
+   * ```
+   * E.dumpVariables(); // print all allocated variables in CSV form
+   * ```
    * @url https://www.espruino.com/Reference#l_E_dumpVariables
    */
   static dumpVariables(): void;
@@ -9198,6 +11352,10 @@ declare class E {
    * find that chunk.
    * See `E.dumpFragmentation()` to show a map of the arrangement of variables
    * within memory.
+   * ```
+   * var before = process.memory();
+   * E.defrag();
+   * ```
    * @url https://www.espruino.com/Reference#l_E_defrag
    */
   static defrag(): void;
@@ -9210,15 +11368,15 @@ declare class E {
    * property names (including internal Espruino names) and their sizes is returned.
    * If `depth>1` there is also a `more` field that inspects the objects' children's
    * children.
-   * For instance `E.getSizeOf(function(a,b) { })` returns `5`.
-   * But `E.getSizeOf(function(a,b) { }, 1)` returns:
+   * For instance `E.getSizeOf(function(a,b) { return a+b; })` returns `5`.
+   * But `E.getSizeOf(function(a,b) { return a+b; }, 1)` returns:
    * ```
    *  [
    *   {
-   *     "name": "a",
+   *     "name": "\xFFa",
    *     "size": 1 },
    *   {
-   *     "name": "b",
+   *     "name": "\xFFb",
    *     "size": 1 },
    *   {
    *     "name": "\xFFcod",
@@ -9244,6 +11402,12 @@ declare class E {
    * This functions exists to allow embedded targets to set up peripherals such as
    * DMA so that they write directly to JS variables.
    * See https://www.espruino.com/Internals for more information
+   * ```
+   * var data = new Uint8Array(100);
+   * var addr = E.getAddressOf(data, true); // the address of the data itself
+   * if (!addr) throw new Error("Not a Flat String");
+   * // addr can now be used with peek/poke, DMA, or compiled code
+   * ```
    *
    * @param {any} v - A variable to get the address of
    * @param {boolean} flatAddress - (boolean) If `true` and a Flat String or Flat ArrayBuffer is supplied, return the address of the data inside it - otherwise 0. If `false` (the default) return the address of the JsVar itself.
@@ -9270,7 +11434,7 @@ declare class E {
    * E.mapInPlace(a, b, undefined); // straight through
    * // b = [0x12,0x34,0x56,0x78,0,0,0,0]
    * E.mapInPlace(a, b, (value,index)=>index); // write the index in the first 4 (because a.length==4)
-   * // b = [0,1,2,3,4,0,0,0]
+   * // b = [0,1,2,3,0,0,0,0]
    * E.mapInPlace(a, b, undefined, 4); // 4 bits from 8 bit input -> 2x as many outputs, msb-first
    * // b = [1, 2, 3, 4, 5, 6, 7, 8]
    *  E.mapInPlace(a, b, undefined, -4); // 4 bits from 8 bit input -> 2x as many outputs, lsb-first
@@ -9294,6 +11458,12 @@ declare class E {
 
   /**
    * Search in an Object, Array, or Function
+   * ```
+   * var o = {Hello:1, World:2};
+   * E.lookupNoCase(o, "hello") // returns 1
+   * E.lookupNoCase(o, "WORLD") // returns 2
+   * E.lookupNoCase(o, "foo") // returns undefined
+   * ```
    *
    * @param {any} haystack - The Array/Object/Function to search
    * @param {any} needle - The key to search for
@@ -9307,6 +11477,9 @@ declare class E {
   /**
    * Get the current interpreter state in a text form such that it can be copied to a
    * new device
+   * ```
+   * var code = E.dumpStr(); // the same as dump(), but as a String
+   * ```
    * @returns {any} A String
    * @url https://www.espruino.com/Reference#l_E_dumpStr
    */
@@ -9314,6 +11487,12 @@ declare class E {
 
   /**
    * Set the seed for the random number generator used by `Math.random()`.
+   * ```
+   * E.srand(1234);
+   * var a = Math.random();
+   * E.srand(1234);
+   * Math.random()==a // returns true
+   * ```
    *
    * @param {number} v - The 32 bit integer seed to use for the random number generator
    * @url https://www.espruino.com/Reference#l_E_srand
@@ -9324,6 +11503,9 @@ declare class E {
    * Unlike 'Math.random()' which uses a pseudo-random number generator, this method
    * reads from the internal voltage reference several times, XOR-ing and rotating to
    * try and make a relatively random value from the noise in the signal.
+   * ```
+   * var r = E.hwRand() & 0xFF; // random number between 0 and 255
+   * ```
    * @returns {number} A random number
    * @url https://www.espruino.com/Reference#l_E_hwRand
    */
@@ -9332,6 +11514,10 @@ declare class E {
   /**
    * Perform a standard 32 bit CRC (Cyclic redundancy check) on the supplied data
    * (one byte at a time) and return the result as an unsigned integer.
+   * ```
+   * E.CRC32("Hello") // returns 4157704578
+   * E.CRC32([1,2,3]).toString(16) // returns "55bc801d"
+   * ```
    *
    * @param {any} data - Iterable data to perform CRC32 on (each element treated as a byte)
    * @returns {any} The CRC of the supplied data
@@ -9344,10 +11530,15 @@ declare class E {
    * integer if `asArray==false` or an array if `asArray==true`).
    * This replaces `Graphics.setColorHSB` and `Graphics.setBgColorHSB`. On devices
    * with 24 bit colour it can be used as: `Graphics.setColor(E.HSBtoRGB(h, s, b))`,
-   * or on devices with 26 bit colour use `Graphics.setColor(E.HSBtoRGB(h, s, b, 16))`
+   * or on devices with 16 bit colour use `Graphics.setColor(E.HSBtoRGB(h, s, b, 16))`
    * You can quickly set RGB items in an Array or Typed Array using
    * `array.set(E.HSBtoRGB(h, s, b, true), offset)`, which can be useful with arrays
    * used with `require("neopixel").write`.
+   * ```
+   * E.HSBtoRGB(0, 1, 1).toString(16) // returns "ff" (red, as 0xBBGGRR)
+   * E.HSBtoRGB(1/3, 1, 1, true) // returns [0,255,0] (green)
+   * E.HSBtoRGB(0, 1, 1, 16).toString(16) // returns "f800" (red, as RGB565)
+   * ```
    *
    * @param {number} hue - The hue, as a value between 0 and 1
    * @param {number} sat - The saturation, as a value between 0 and 1
@@ -9372,6 +11563,11 @@ declare class E {
    * execute arbitrary JavaScript code on the device (e.g., you use `eval` on input
    * from unknown sources) or read the device's firmware then they may be able to
    * obtain it.
+   * ```
+   * E.setPassword("secret");
+   * E.lockConsole(); // lock the console now
+   * // to remove the password later, call E.setPassword() with no arguments
+   * ```
    *
    * @param {any} password - The password - max 20 chars
    * @url https://www.espruino.com/Reference#l_E_setPassword
@@ -9381,6 +11577,10 @@ declare class E {
   /**
    * If a password has been set with `E.setPassword()`, this will lock the console so
    * the password needs to be entered to unlock it.
+   * ```
+   * E.setPassword("secret");
+   * E.lockConsole(); // the password must now be entered before the console can be used
+   * ```
    * @url https://www.espruino.com/Reference#l_E_lockConsole
    */
   static lockConsole(): void;
@@ -9392,6 +11592,14 @@ declare class E {
    * **Note:** If daylight savings time rules have been set with `E.setDST()`,
    * calling `E.setTimeZone()` will remove them and move back to using a static
    * timezone that doesn't change based on the time of year.
+   * ```
+   * var d = new Date("2025-01-15T13:45:30Z");
+   * E.setTimeZone(1);
+   * d.getHours() // returns 14
+   * d.toString() // returns "Wed Jan 15 2025 14:45:30 GMT+0100"
+   * E.setTimeZone(-5);
+   * d.getHours() // returns 8
+   * ```
    *
    * @param {number} zone - The time zone in hours
    * @url https://www.espruino.com/Reference#l_E_setTimeZone
@@ -9478,6 +11686,13 @@ declare class E {
    * code and an `E.nativeCall` call.
    * See [the documentation on the Assembler](https://www.espruino.com/Assembler) for
    * more information.
+   * ```
+   * var getConst = E.asm("int()", `
+   *   mov r0, #254
+   *   bx lr
+   * `);
+   * getConst() // returns 254
+   * ```
    *
    * @param {any} callspec - The arguments this assembly takes - e.g. `void(int)`
    * @param {any} assemblycode - One of more strings of assembler code
@@ -9492,6 +11707,16 @@ declare class E {
    * to be compiled, and is replaced with machine code and an `E.nativeCall` call.
    * See [the documentation on Inline C](https://www.espruino.com/InlineC) for more
    * information and examples.
+   * ```
+   * var c = E.compiledC(`
+   * // int fibo(int)
+   * int fibo(int n) {
+   *   if (n <= 1) return n;
+   *   return fibo(n-1) + fibo(n-2);
+   * }
+   * `);
+   * c.fibo(10) // returns 55
+   * ```
    *
    * @param {any} code - A Templated string of C code
    * @url https://www.espruino.com/Reference#l_E_compiledC
@@ -9503,6 +11728,9 @@ declare class E {
    * reset pin had been toggled.
    * **Note:** This is different to `reset()`, which performs a software reset of
    * Espruino (resetting the interpreter and pin states, but not all the hardware)
+   * ```
+   * E.reboot(); // hard reboot, as if the reset button had been pressed
+   * ```
    * @url https://www.espruino.com/Reference#l_E_reboot
    */
   static reboot(): void;
@@ -9540,6 +11768,9 @@ declare class E {
    * **Note:** this is an estimation only, based on battery voltage. The temperature
    * of the battery (as well as the load being drawn from it at the time
    * `E.getBattery` is called) will affect the readings.
+   * ```
+   * print("Battery is at", E.getBattery(), "%");
+   * ```
    * @returns {number} A percentage between 0 and 100
    * @url https://www.espruino.com/Reference#l_E_getBattery
    */
@@ -9587,6 +11818,10 @@ declare class E {
    * the high speed oscillator (usually +/- 20 ppm) and a suggested value to be fed
    * into `E.setRTCPrescaler(...)` is returned.
    * See `E.setRTCPrescaler` for more information.
+   * ```
+   * // calibrate the RTC against the high speed oscillator
+   * E.setRTCPrescaler(E.getRTCPrescaler(true));
+   * ```
    *
    * @param {boolean} calibrate - If `false`, the current value. If `true`, the calculated 'correct' value
    * @returns {number} The RTC prescaler's current value
@@ -9634,11 +11869,15 @@ declare class E {
    * For instance:
    * ```
    * let unicodeRemap = {
-   *   0x20ac:"\u0080", // Euro symbol
-   *   0x2026:"\u0085", // Ellipsis
+   *   0x20ac:"\x80", // Euro symbol
+   *   0x2026:"\x85", // Ellipsis
    * };
-   * E.decodeUTF8("UTF-8 Euro: \u00e2\u0082\u00ac", unicodeRemap, '[?]') == "UTF-8 Euro: \u0080"
+   * E.decodeUTF8("UTF-8 Euro: \xe2\x82\xac", unicodeRemap, '[?]') == "UTF-8 Euro: \u0080"
    * ```
+   * **Note:** On builds with unicode support,  `"\u0080"` is stored as a UTF8 string containing `"\xC2\x80"`,
+   * even if Espruino renders it as `"\u0080"`. Without Unicode support, only the bottom 8 bits of `"\u0080"`
+   * are stored and it becomes a normal string `"\x80"`. To ensure your string is stored and manipulated
+   * as an 8 bit String regardless of your Espruino build, escape 8 bit characters with `"\x.."` not `"\u00.."`.
    *
    * @param {any} str - A string of UTF8-encoded data
    * @param {any} lookup - An array containing a mapping of character code -> replacement string
@@ -9676,6 +11915,9 @@ interface consoleConstructor {
    *  **you are not running a terminal app** then when you print data Espruino may
    *  pause execution and wait until the computer requests the data it is trying to
    *  print.
+   * ```
+   * console.log("Hello", 42, {a:1}); // prints 'Hello 42 { "a": 1 }'
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_log
@@ -9684,6 +11926,9 @@ interface consoleConstructor {
 
   /**
    * Implemented in Espruino as an alias of `console.log`
+   * ```
+   * console.debug("Temperature is", E.getTemperature()); // same as console.log
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_debug
@@ -9692,6 +11937,9 @@ interface consoleConstructor {
 
   /**
    * Implemented in Espruino as an alias of `console.log`
+   * ```
+   * console.info("Temperature is", E.getTemperature()); // same as console.log
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_info
@@ -9700,6 +11948,9 @@ interface consoleConstructor {
 
   /**
    * Implemented in Espruino as an alias of `console.log`
+   * ```
+   * console.warn("Temperature is", E.getTemperature()); // same as console.log
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_warn
@@ -9708,6 +11959,9 @@ interface consoleConstructor {
 
   /**
    * Implemented in Espruino as an alias of `console.log`
+   * ```
+   * console.error("Temperature is", E.getTemperature()); // same as console.log
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_error
@@ -9715,6 +11969,12 @@ interface consoleConstructor {
   error(...text: any[]): void;
 
   /**
+   * ```
+   * function hello() {
+   *   console.trace("Here"); // print "Here" and the call stack
+   * }
+   * hello();
+   * ```
    *
    * @param {any} text - One or more arguments to print
    * @url https://www.espruino.com/Reference#l_console_trace
@@ -9740,6 +12000,10 @@ interface JSONConstructor {
    * * The `replacer` argument is ignored
    * * Typed arrays like `new Uint8Array(5)` will be dumped as if they were arrays,
    *   not as if they were objects (since it is more compact)
+   * ```
+   * JSON.stringify({a:1, b:[1,2]}) // returns '{"a":1,"b":[1,2]}'
+   * JSON.stringify(new Uint8Array([1,2])) // returns '[1,2]'
+   * ```
    *
    * @param {any} data - The data to be converted to a JSON string
    * @param {any} [replacer] - [optional] This value is ignored
@@ -9751,6 +12015,12 @@ interface JSONConstructor {
 
   /**
    * Parse the given JSON string into a JavaScript object
+   * ```
+   * var o = JSON.parse('{"a":1,"b":[1,2]}');
+   * o.b[1] // returns 2
+   * ```
+   * **Note:** Espruino's `JSON.parse` does not implement the second `reviver`
+   * argument. It will be silently ignored.
    *
    * @param {any} string - A JSON string
    * @returns {any} The JavaScript object created by parsing the data string
@@ -9771,54 +12041,81 @@ declare const JSON: JSONConstructor
 
 interface MathConstructor {
   /**
+   * ```
+   * Math.E // returns 2.718
+   * ```
    * @returns {number} The value of E - 2.718281828459045
    * @url https://www.espruino.com/Reference#l_Math_E
    */
   E: number;
 
   /**
+   * ```
+   * Math.PI // returns 3.1416
+   * ```
    * @returns {number} The value of PI - 3.141592653589793
    * @url https://www.espruino.com/Reference#l_Math_PI
    */
   PI: number;
 
   /**
+   * ```
+   * Math.LN2 // returns 0.6931
+   * ```
    * @returns {number} The natural logarithm of 2 - 0.6931471805599453
    * @url https://www.espruino.com/Reference#l_Math_LN2
    */
   LN2: number;
 
   /**
+   * ```
+   * Math.LN10 // returns 2.3026
+   * ```
    * @returns {number} The natural logarithm of 10 - 2.302585092994046
    * @url https://www.espruino.com/Reference#l_Math_LN10
    */
   LN10: number;
 
   /**
+   * ```
+   * Math.LOG2E // returns 1.4427
+   * ```
    * @returns {number} The base 2 logarithm of e - 1.4426950408889634
    * @url https://www.espruino.com/Reference#l_Math_LOG2E
    */
   LOG2E: number;
 
   /**
+   * ```
+   * Math.LOG10E // returns 0.4343
+   * ```
    * @returns {number} The base 10 logarithm of e - 0.4342944819032518
    * @url https://www.espruino.com/Reference#l_Math_LOG10E
    */
   LOG10E: number;
 
   /**
+   * ```
+   * Math.SQRT2 // returns 1.4142
+   * ```
    * @returns {number} The square root of 2 - 1.4142135623730951
    * @url https://www.espruino.com/Reference#l_Math_SQRT2
    */
   SQRT2: number;
 
   /**
+   * ```
+   * Math.SQRT1_2 // returns 0.7071
+   * ```
    * @returns {number} The square root of 1/2 - 0.7071067811865476
    * @url https://www.espruino.com/Reference#l_Math_SQRT1_2
    */
   SQRT1_2: number;
 
   /**
+   * ```
+   * Math.abs(-5) // returns 5
+   * ```
    *
    * @param {number} x - A floating point value
    * @returns {number} The absolute value of x (eg, ```Math.abs(2)==2```, but also ```Math.abs(-2)==2```)
@@ -9827,6 +12124,10 @@ interface MathConstructor {
   abs(x: number): number;
 
   /**
+   * ```
+   * Math.acos(0) // returns 1.5708 (PI/2)
+   * Math.acos(1) // returns 0
+   * ```
    *
    * @param {number} x - The value to get the arc cosine of
    * @returns {number} The arc cosine of x, between 0 and PI
@@ -9835,6 +12136,10 @@ interface MathConstructor {
   acos(x: number): number;
 
   /**
+   * ```
+   * Math.asin(1) // returns 1.5708 (PI/2)
+   * Math.asin(0) // returns 0
+   * ```
    *
    * @param {number} x - The value to get the arc sine of
    * @returns {number} The arc sine of x, between -PI/2 and PI/2
@@ -9843,6 +12148,9 @@ interface MathConstructor {
   asin(x: number): number;
 
   /**
+   * ```
+   * Math.atan(1) // returns 0.7854 (PI/4)
+   * ```
    *
    * @param {number} x - The value to get the arc tangent of
    * @returns {number} The arc tangent of x, between -PI/2 and PI/2
@@ -9851,6 +12159,10 @@ interface MathConstructor {
   atan(x: number): number;
 
   /**
+   * ```
+   * Math.atan2(1, 1) // returns 0.7854 (PI/4)
+   * Math.atan2(1, 0)*180/Math.PI // returns 90
+   * ```
    *
    * @param {number} y - The Y-part of the angle to get the arc tangent of
    * @param {number} x - The X-part of the angle to get the arc tangent of
@@ -9860,6 +12172,10 @@ interface MathConstructor {
   atan2(y: number, x: number): number;
 
   /**
+   * ```
+   * Math.cos(0) // returns 1
+   * Math.cos(Math.PI) // returns -1
+   * ```
    *
    * @param {number} theta - The angle to get the cosine of
    * @returns {number} The cosine of theta
@@ -9868,6 +12184,10 @@ interface MathConstructor {
   cos(theta: number): number;
 
   /**
+   * ```
+   * Math.pow(2, 8) // returns 256
+   * Math.pow(9, 0.5) // returns 3
+   * ```
    *
    * @param {number} x - The value to raise to the power
    * @param {number} y - The power x should be raised to
@@ -9877,6 +12197,10 @@ interface MathConstructor {
   pow(x: number, y: number): number;
 
   /**
+   * ```
+   * Math.random() // returns a number between 0 (inclusive) and 1 (exclusive)
+   * Math.floor(Math.random()*6)+1 // a random integer from 1 to 6
+   * ```
    * @returns {number} A random number X, where `0 <= X < 1`
    * @url https://www.espruino.com/Reference#l_Math_random
    */
@@ -9888,6 +12212,9 @@ interface MathConstructor {
    * the values produced will be less randomly distributed, and no values above `0x7FFFFFFF` will ever be returned.
    * If `val==undefined` or `val<=0` a **32 bit** random number will be returned as an int (`-2147483648` .. `2147483647`).
    * **Note:** this is not part of the JS spec, but is included in Espruino as it makes a lot of sense on embedded targets
+   * ```
+   * Math.randInt(6)+1 // returns a random integer from 1 to 6
+   * ```
    *
    * @param {number} range - How big a random number do we want
    * @returns {number} A random integer
@@ -9896,6 +12223,11 @@ interface MathConstructor {
   randInt(range: number): number;
 
   /**
+   * ```
+   * Math.round(2.4) // returns 2
+   * Math.round(2.5) // returns 3
+   * Math.round(-2.5) // returns -2
+   * ```
    *
    * @param {number} x - The value to round
    * @returns {any} x, rounded to the nearest integer
@@ -9904,6 +12236,10 @@ interface MathConstructor {
   round(x: number): any;
 
   /**
+   * ```
+   * Math.sin(Math.PI/2) // returns 1
+   * Math.sin(30*Math.PI/180) // returns 0.5 - convert degrees to radians first
+   * ```
    *
    * @param {number} theta - The angle to get the sine of
    * @returns {number} The sine of theta
@@ -9912,6 +12248,9 @@ interface MathConstructor {
   sin(theta: number): number;
 
   /**
+   * ```
+   * Math.tan(Math.PI/4) // returns 1
+   * ```
    *
    * @param {number} theta - The angle to get the tangent of
    * @returns {number} The tangent of theta
@@ -9920,6 +12259,9 @@ interface MathConstructor {
   tan(theta: number): number;
 
   /**
+   * ```
+   * Math.sqrt(16) // returns 4
+   * ```
    *
    * @param {number} x - The value to take the square root of
    * @returns {number} The square root of x
@@ -9928,6 +12270,10 @@ interface MathConstructor {
   sqrt(x: number): number;
 
   /**
+   * ```
+   * Math.ceil(1.2) // returns 2
+   * Math.ceil(-1.2) // returns -1
+   * ```
    *
    * @param {number} x - The value to round up
    * @returns {number} x, rounded upwards to the nearest integer
@@ -9936,6 +12282,10 @@ interface MathConstructor {
   ceil(x: number): number;
 
   /**
+   * ```
+   * Math.floor(1.8) // returns 1
+   * Math.floor(-1.2) // returns -2
+   * ```
    *
    * @param {number} x - The value to round down
    * @returns {number} x, rounded downwards to the nearest integer
@@ -9944,6 +12294,10 @@ interface MathConstructor {
   floor(x: number): number;
 
   /**
+   * ```
+   * Math.exp(1) // returns 2.71828 (Math.E)
+   * Math.exp(0) // returns 1
+   * ```
    *
    * @param {number} x - The value raise E to the power of
    * @returns {number} E^x
@@ -9952,6 +12306,10 @@ interface MathConstructor {
   exp(x: number): number;
 
   /**
+   * ```
+   * Math.log(Math.E) // returns 1
+   * Math.log(100)/Math.LN10 // returns 2 - log base 10
+   * ```
    *
    * @param {number} x - The value to take the logarithm (base E) root of
    * @returns {number} The log (base E) of x
@@ -9962,6 +12320,10 @@ interface MathConstructor {
   /**
    * DEPRECATED - Please use `E.clip()` instead. Clip a number to be between min and
    * max (inclusive)
+   * ```
+   * // Deprecated - use E.clip
+   * Math.clip(5, 0, 3) // returns 3
+   * ```
    *
    * @param {number} x - A floating point value to clip
    * @param {number} min - The smallest the value should be
@@ -9974,17 +12336,27 @@ interface MathConstructor {
   /**
    * DEPRECATED - This is not part of standard JavaScript libraries
    * Wrap a number around if it is less than 0 or greater than or equal to max. For
-   * instance you might do: ```Math.wrap(angleInDegrees, 360)```
+   * instance you might do: `Math.wrap(angleInDegrees, 360)`
+   * ```
+   * Math.wrap(1, 5); // returns 1
+   * Math.wrap(7.5, 5); // returns 2.5
+   * Math.wrap(-5.5, 5); // returns 4.5
+   * Math.wrap(1, 0.3); // returns 0.1
+   * ```
    *
    * @param {number} x - A floating point value to wrap
    * @param {number} max - The largest the value should be
-   * @returns {number} The value of x, wrapped so as not to be below min or above max.
+   * @returns {number} The value of x, wrapped so as not to be below 0 or above max.
    * @url https://www.espruino.com/Reference#l_Math_wrap
    */
   wrap(x: number, max: number): number;
 
   /**
    * Find the minimum of a series of numbers
+   * ```
+   * Math.min(3, 1, 2) // returns 1
+   * Math.min.apply(null, [3,1,2]) // returns 1
+   * ```
    *
    * @param {any} args - Floating point values to clip
    * @returns {number} The minimum of the supplied values
@@ -9994,6 +12366,10 @@ interface MathConstructor {
 
   /**
    * Find the maximum of a series of numbers
+   * ```
+   * Math.max(3, 1, 2) // returns 3
+   * Math.max.apply(null, [3,1,2]) // returns 3
+   * ```
    *
    * @param {any} args - Floating point values to clip
    * @returns {number} The maximum of the supplied values
@@ -10002,6 +12378,11 @@ interface MathConstructor {
   max(...args: any[]): number;
 
   /**
+   * ```
+   * Math.sign(-5) // returns -1
+   * Math.sign(0) // returns 0
+   * Math.sign(3) // returns 1
+   * ```
    *
    * @param {number} x - The value to get the sign from
    * @returns {number} sign on x - -1, 1, or 0
@@ -10027,6 +12408,10 @@ declare const Math: MathConstructor
 declare class Modules {
   /**
    * Return an array of module names that have been cached
+   * ```
+   * Modules.addCached("myModule", "exports.hello = 42;");
+   * Modules.getCached() // returns ["myModule"]
+   * ```
    * @returns {any} An array of module names
    * @url https://www.espruino.com/Reference#l_Modules_getCached
    */
@@ -10034,12 +12419,23 @@ declare class Modules {
 
   /**
    * Remove all cached modules
+   * ```
+   * Modules.addCached("myModule", "exports.hello = 42;");
+   * Modules.removeAllCached();
+   * Modules.getCached() // returns []
+   * ```
    * @url https://www.espruino.com/Reference#l_Modules_removeAllCached
    */
   static removeAllCached(): void;
 
   /**
    * Add the given module to the cache
+   * ```
+   * Modules.addCached("myModule", function() {
+   *   exports.hello = function(name) { return "Hello "+name; };
+   * });
+   * require("myModule").hello("World") // returns "Hello World"
+   * ```
    *
    * @param {any} id - The module name to add
    * @param {any} sourcecode - The module's sourcecode
@@ -10052,30 +12448,47 @@ declare class Modules {
 
 interface NumberConstructor {
   /**
+   * ```
+   * isNaN(Number.NaN) // returns true
+   * ```
    * @returns {number} Not a  Number
    * @url https://www.espruino.com/Reference#l_Number_NaN
    */
   NaN: number;
 
   /**
+   * ```
+   * Number.MAX_VALUE // returns 1.7976931348623157e+308
+   * ```
    * @returns {number} Maximum representable value
    * @url https://www.espruino.com/Reference#l_Number_MAX_VALUE
    */
   MAX_VALUE: number;
 
   /**
+   * ```
+   * Number.MIN_VALUE // returns 2.2250738585e-308
+   * ```
+   * **Note:** Espruino returns the smallest *normalised* double (C's `DBL_MIN`),
+   * whereas standard JavaScript returns the smallest denormalised value (`5e-324`)
    * @returns {number} Smallest representable value
    * @url https://www.espruino.com/Reference#l_Number_MIN_VALUE
    */
   MIN_VALUE: number;
 
   /**
+   * ```
+   * Number.NEGATIVE_INFINITY // returns -Infinity
+   * ```
    * @returns {number} Negative Infinity (-1/0)
    * @url https://www.espruino.com/Reference#l_Number_NEGATIVE_INFINITY
    */
   NEGATIVE_INFINITY: number;
 
   /**
+   * ```
+   * Number.POSITIVE_INFINITY // returns Infinity
+   * ```
    * @returns {number} Positive Infinity (1/0)
    * @url https://www.espruino.com/Reference#l_Number_POSITIVE_INFINITY
    */
@@ -10083,6 +12496,11 @@ interface NumberConstructor {
 
   /**
    * Creates a number
+   * ```
+   * Number("42") // returns 42
+   * Number("0x10") // returns 16
+   * Number("hello") // returns NaN
+   * ```
    * @constructor
    *
    * @param {any} value - A single value to be converted to a number
@@ -10096,6 +12514,10 @@ interface NumberConstructor {
 interface Number {
   /**
    * Format the number as a fixed point number
+   * ```
+   * (3.14159).toFixed(2) // returns "3.14"
+   * (10).toFixed(1) // returns "10.0"
+   * ```
    *
    * @param {number} decimalPlaces - A number between 0 and 20 specifying the number of decimal digits after the decimal point
    * @returns {any} A string
@@ -10113,6 +12535,9 @@ declare const Number: NumberConstructor
 interface ObjectConstructor {
   /**
    * Return all enumerable keys of the given object
+   * ```
+   * Object.keys({a:1, b:2}) // returns ["a","b"]
+   * ```
    *
    * @param {any} object - The object to return keys for
    * @returns {any} An array of strings - one for each key on the given object
@@ -10123,6 +12548,9 @@ interface ObjectConstructor {
   /**
    * Returns an array of all properties (enumerable or not) found directly on a given
    * object.
+   * ```
+   * Object.getOwnPropertyNames([5,6]) // returns ["0","1","length"]
+   * ```
    *
    * @param {any} object - The Object to return a list of property names for
    * @returns {any} An array of the Object's own properties
@@ -10132,6 +12560,9 @@ interface ObjectConstructor {
 
   /**
    * Return all enumerable values of the given object
+   * ```
+   * Object.values({a:1, b:2}) // returns [1,2]
+   * ```
    *
    * @param {any} object - The object to return values for
    * @returns {any} An array of values - one for each key on the given object
@@ -10141,6 +12572,9 @@ interface ObjectConstructor {
 
   /**
    * Return all enumerable keys and values of the given object
+   * ```
+   * Object.entries({a:1, b:2}) // returns [["a",1],["b",2]]
+   * ```
    *
    * @param {any} object - The object to return values for
    * @returns {any} An array of `[key,value]` pairs - one for each key on the given object
@@ -10150,6 +12584,9 @@ interface ObjectConstructor {
 
   /**
    * Transforms an array of key-value pairs into an object
+   * ```
+   * Object.fromEntries([["a",1], ["b",2]]) // returns {a:1, b:2}
+   * ```
    *
    * @param {any} entries - An array of `[key,value]` pairs to be used to create an object
    * @returns {any} An object containing all the specified pairs
@@ -10160,6 +12597,12 @@ interface ObjectConstructor {
   /**
    * Creates a new object with the specified prototype object and properties.
    * properties are currently unsupported.
+   * ```
+   * var animal = { speak : function() { return this.name+" makes a noise"; } };
+   * var dog = Object.create(animal);
+   * dog.name = "Rex";
+   * dog.speak() // returns "Rex makes a noise"
+   * ```
    *
    * @param {any} proto - A prototype object
    * @param {any} propertiesObject - An object containing properties. NOT IMPLEMENTED
@@ -10170,6 +12613,10 @@ interface ObjectConstructor {
 
   /**
    * Get information on the given property in the object, or undefined
+   * ```
+   * Object.getOwnPropertyDescriptor({a:1}, "a")
+   * // returns {writable:true, enumerable:true, configurable:true, value:1}
+   * ```
    *
    * @param {any} obj - The object
    * @param {any} name - The name of the property
@@ -10180,6 +12627,10 @@ interface ObjectConstructor {
 
   /**
    * Get information on all properties in the object (from `Object.getOwnPropertyDescriptor`), or just `{}` if no properties
+   * ```
+   * Object.getOwnPropertyDescriptors({a:1})
+   * // returns {a:{writable:true, enumerable:true, configurable:true, value:1}}
+   * ```
    *
    * @param {any} obj - The object
    * @returns {any} An object containing all the property descriptors of an object
@@ -10202,6 +12653,11 @@ interface ObjectConstructor {
    *   supported on some platforms)
    * **Note:** `configurable`, `enumerable` and `writable` are not implemented and
    * will be ignored.
+   * ```
+   * var o = {};
+   * Object.defineProperty(o, "answer", { get : function() { return 42; } });
+   * o.answer // returns 42
+   * ```
    *
    * @param {any} obj - An object
    * @param {any} name - The name of the property
@@ -10214,6 +12670,11 @@ interface ObjectConstructor {
   /**
    * Adds new properties to the Object. See `Object.defineProperty` for more
    * information
+   * ```
+   * var o = {};
+   * Object.defineProperties(o, { a : {value:1}, b : {value:2} });
+   * o.a + o.b // returns 3
+   * ```
    *
    * @param {any} obj - An object
    * @param {any} props - An object whose fields represent property names, and whose values are property descriptors.
@@ -10225,6 +12686,11 @@ interface ObjectConstructor {
   /**
    * Get the prototype of the given object - this is like writing `object.__proto__`
    * but is the 'proper' ES6 way of doing it
+   * ```
+   * var proto = {};
+   * var o = Object.create(proto);
+   * Object.getPrototypeOf(o)===proto // returns true
+   * ```
    *
    * @param {any} object - An object
    * @returns {any} The prototype
@@ -10235,6 +12701,12 @@ interface ObjectConstructor {
   /**
    * Set the prototype of the given object - this is like writing `object.__proto__ =
    * prototype` but is the 'proper' ES6 way of doing it
+   * ```
+   * var animal = { speak : function() { return this.name+" makes a noise"; } };
+   * var o = { name : "Rex" };
+   * Object.setPrototypeOf(o, animal);
+   * o.speak() // returns "Rex makes a noise"
+   * ```
    *
    * @param {any} object - An object
    * @param {any} prototype - The prototype to set on the object
@@ -10247,6 +12719,9 @@ interface ObjectConstructor {
    * Appends all keys and values in any subsequent objects to the first object
    * **Note:** Unlike the standard ES6 `Object.assign`, this will throw an exception
    * if given raw strings, bools or numbers rather than objects.
+   * ```
+   * Object.assign({a:1}, {b:2}, {a:3}) // returns {a:3, b:2}
+   * ```
    *
    * @param {any} args - The target object, then any items objects to use as sources of keys
    * @returns {any} The target object
@@ -10256,6 +12731,10 @@ interface ObjectConstructor {
 
   /**
    * Creates an Object from the supplied argument
+   * ```
+   * new Object() // returns {}
+   * Object({a:1}) // returns {a:1}
+   * ```
    * @constructor
    *
    * @param {any} value - A single value to be converted to an object
@@ -10268,6 +12747,11 @@ interface ObjectConstructor {
 interface Object {
   /**
    * Find the length of the object
+   * ```
+   * [1,2,3].length // returns 3
+   * "Hello".length // returns 5
+   * new Uint8Array(4).length // returns 4
+   * ```
    * @returns {any} The length of the object
    * @url https://www.espruino.com/Reference#l_Object_length
    */
@@ -10275,6 +12759,9 @@ interface Object {
 
   /**
    * Returns the primitive value of this object.
+   * ```
+   * new Number(5).valueOf() // returns 5
+   * ```
    * @returns {any} The primitive value of this object
    * @url https://www.espruino.com/Reference#l_Object_valueOf
    */
@@ -10282,6 +12769,12 @@ interface Object {
 
   /**
    * Convert the Object to a string
+   * ```
+   * (255).toString(16) // returns "ff"
+   * (5).toString(2) // returns "101"
+   * [1,2,3].toString() // returns "1,2,3"
+   * ({a:1}).toString() // returns "[object Object]"
+   * ```
    *
    * @param {any} [radix] - [optional] If the object is an integer, the radix (between 2 and 36) to use. NOTE: Setting a radix does not work on floating point numbers.
    * @returns {any} A String representing the object
@@ -10306,6 +12799,11 @@ interface Object {
    * Return true if the object (not its prototype) has the given property.
    * NOTE: This currently returns false-positives for built-in functions in
    * prototypes
+   * ```
+   * var o = {a:1};
+   * o.hasOwnProperty("a") // returns true
+   * o.hasOwnProperty("toString") // returns false (it is inherited)
+   * ```
    *
    * @param {any} name - The name of the property to search for
    * @returns {boolean} True if it exists, false if it doesn't
@@ -10359,6 +12857,11 @@ interface Object {
   /**
    * Register an event listener for this object, for instance `Serial1.addListener('data', function(d) {...})`.
    * An alias for `Object.on`
+   * ```
+   * var o = {};
+   * o.addListener("data", function(d) { print("Got", d); });
+   * o.emit("data", 42); // prints "Got 42"
+   * ```
    *
    * @param {any} event - The name of the event, for instance 'data'
    * @param {any} listener - The listener to call when this event is received
@@ -10369,6 +12872,12 @@ interface Object {
   /**
    * Register an event listener for this object, for instance `Serial1.addListener('data', function(d) {...})`.
    * An alias for `Object.on`
+   * ```
+   * var o = {};
+   * o.on("data", function(d) { print("Second"); });
+   * o.prependListener("data", function(d) { print("First"); });
+   * o.emit("data"); // prints "First" then "Second"
+   * ```
    *
    * @param {any} event - The name of the event, for instance 'data'
    * @param {any} listener - The listener to call when this event is received
@@ -10380,6 +12889,15 @@ interface Object {
    * Call any event listeners that were added to this object with `Object.on`, for
    * instance `obj.emit('data', 'Foo')`.
    * For more information see `Object.on`
+   * ```
+   * var o = {};
+   * o.on("data", function(d) { print("Got", d); });
+   * o.emit("data", 42);
+   * print("After emit");
+   * // prints "After emit" then "Got 42"
+   * ```
+   * **Note:** Event listeners are called asynchronously (after the currently
+   * executing code has finished), not from within `emit` itself.
    *
    * @param {any} event - The name of the event, for instance 'data'
    * @param {any} args - Optional arguments
@@ -10429,6 +12947,10 @@ declare const Object: ObjectConstructor
 interface FunctionConstructor {
   /**
    * Creates a function
+   * ```
+   * var add = new Function("a", "b", "return a+b;");
+   * add(1, 2) // returns 3
+   * ```
    * @constructor
    *
    * @param {any} args - Zero or more arguments (as strings), followed by a string representing the code to run
@@ -10443,6 +12965,12 @@ interface Function {
    * This replaces the function with the one in the argument - while keeping the old
    * function's scope. This allows inner functions to be edited, and is used when
    * edit() is called on an inner function.
+   * ```
+   * function hello() { return "Hello"; }
+   * var fn = hello;
+   * hello.replaceWith(function() { return "Hi"; });
+   * fn() // returns "Hi" - all references to the function are updated
+   * ```
    *
    * @param {any} newFunc - The new function to replace this function with
    * @url https://www.espruino.com/Reference#l_Function_replaceWith
@@ -10451,6 +12979,10 @@ interface Function {
 
   /**
    * This executes the function with the supplied 'this' argument and parameters
+   * ```
+   * function greet(greeting) { return greeting+" "+this.name; }
+   * greet.call({name:"Bob"}, "Hello") // returns "Hello Bob"
+   * ```
    *
    * @param {any} thisArg - The value to use as the 'this' argument when executing the function
    * @param {any} params - Optional Parameters
@@ -10461,6 +12993,11 @@ interface Function {
 
   /**
    * This executes the function with the supplied 'this' argument and parameters
+   * ```
+   * function add(a, b) { return this.x + a + b; }
+   * add.apply({x:1}, [2, 3]) // returns 6
+   * Math.max.apply(null, [1,5,3]) // returns 5
+   * ```
    *
    * @param {any} thisArg - The value to use as the 'this' argument when executing the function
    * @param {any} args - Optional Array of Arguments
@@ -10471,6 +13008,11 @@ interface Function {
 
   /**
    * This executes the function with the supplied 'this' argument and parameters
+   * ```
+   * function add(a, b) { return this.x + a + b; }
+   * var addTen = add.bind({x:10}, 1);
+   * addTen(2) // returns 13
+   * ```
    *
    * @param {any} thisArg - The value to use as the 'this' argument when executing the function
    * @param {any} params - Optional Default parameters that are prepended to the call
@@ -10500,6 +13042,13 @@ declare const Function: FunctionConstructor
 declare class OneWire {
   /**
    * Create a software OneWire implementation on the given pin
+   * ```
+   * var ow = new OneWire(A1);
+   * var sensor = require("DS18B20").connect(ow);
+   * sensor.getTemp(function(temp) {
+   *   print("Temp is "+temp+"C");
+   * });
+   * ```
    * @constructor
    *
    * @param {Pin} pin - The pin to implement OneWire on
@@ -10510,6 +13059,15 @@ declare class OneWire {
 
   /**
    * Perform a reset cycle
+   * ```
+   * var ow = new OneWire(A1);
+   * var device = ow.search()[0]; // search returns an array of device IDs
+   * if (device===undefined) print("No OneWire devices found");
+   * ow.reset();
+   * ow.select(device);
+   * ow.write(0x44, true); // send a command, leaving power on
+   * var result = ow.read(); // read a byte back
+   * ```
    * @returns {boolean} True is a device was present (it held the bus low)
    * @url https://www.espruino.com/Reference#l_OneWire_reset
    */
@@ -10517,6 +13075,15 @@ declare class OneWire {
 
   /**
    * Select a ROM - always performs a reset first
+   * ```
+   * var ow = new OneWire(A1);
+   * var device = ow.search()[0]; // search returns an array of device IDs
+   * if (device===undefined) print("No OneWire devices found");
+   * ow.reset();
+   * ow.select(device);
+   * ow.write(0x44, true); // send a command, leaving power on
+   * var result = ow.read(); // read a byte back
+   * ```
    *
    * @param {any} rom - The device to select (get this using `OneWire.search()`)
    * @url https://www.espruino.com/Reference#l_OneWire_select
@@ -10525,12 +13092,27 @@ declare class OneWire {
 
   /**
    * Skip a ROM
+   * ```
+   * var ow = new OneWire(A1);
+   * ow.reset();
+   * ow.skip(); // address all devices on the bus at once
+   * ow.write(0x44, true); // eg. tell all DS18B20s to start a conversion
+   * ```
    * @url https://www.espruino.com/Reference#l_OneWire_skip
    */
   skip(): void;
 
   /**
    * Write one or more bytes
+   * ```
+   * var ow = new OneWire(A1);
+   * var device = ow.search()[0]; // search returns an array of device IDs
+   * if (device===undefined) print("No OneWire devices found");
+   * ow.reset();
+   * ow.select(device);
+   * ow.write(0x44, true); // send a command, leaving power on
+   * var result = ow.read(); // read a byte back
+   * ```
    *
    * @param {any} data - A byte (or array of bytes) to write
    * @param {boolean} power - Whether to leave power on after write (default is false)
@@ -10540,6 +13122,15 @@ declare class OneWire {
 
   /**
    * Read a byte
+   * ```
+   * var ow = new OneWire(A1);
+   * var device = ow.search()[0]; // search returns an array of device IDs
+   * if (device===undefined) print("No OneWire devices found");
+   * ow.reset();
+   * ow.select(device);
+   * ow.write(0x44, true); // send a command, leaving power on
+   * var result = ow.read(); // read a byte back
+   * ```
    *
    * @param {any} [count] - [optional] The amount of bytes to read
    * @returns {any} The byte that was read, or a `Uint8Array` if count was specified and >=0
@@ -10549,6 +13140,12 @@ declare class OneWire {
 
   /**
    * Search for devices
+   * ```
+   * var ow = new OneWire(A1);
+   * var sensors = ow.search().map(function(device) {
+   *   return require("DS18B20").connect(ow, device);
+   * });
+   * ```
    *
    * @param {number} command - (Optional) command byte. If not specified (or zero), this defaults to 0xF0. This can could be set to 0xEC to perform a DS18B20 'Alarm Search Command'
    * @returns {any} An array of devices that were found
@@ -10566,6 +13163,10 @@ declare class OneWire {
 declare class Pin {
   /**
    * Creates a pin from the given argument (or returns undefined if no argument)
+   * ```
+   * Pin("D5") // returns D5
+   * Pin(5) // returns D5 (on boards where pins are numbered D0, D1, ...)
+   * ```
    * @constructor
    *
    * @param {any} value - A value to be converted to a pin. Can be a number, pin, or String.
@@ -10578,6 +13179,9 @@ declare class Pin {
    * Returns the input state of the pin as a boolean.
    *  **Note:** if you didn't call `pinMode` beforehand then this function will also
    *  reset the pin's state to `"input"`
+   * ```
+   * if (BTN.read()) print("Button pressed");
+   * ```
    * @returns {boolean} Whether pin is a logical 1 or 0
    * @url https://www.espruino.com/Reference#l_Pin_read
    */
@@ -10587,6 +13191,9 @@ declare class Pin {
    * Sets the output state of the pin to a 1
    *  **Note:** if you didn't call `pinMode` beforehand then this function will also
    *  reset the pin's state to `"output"`
+   * ```
+   * LED1.set(); // turn LED1 on
+   * ```
    * @url https://www.espruino.com/Reference#l_Pin_set
    */
   set(): void;
@@ -10595,6 +13202,9 @@ declare class Pin {
    * Sets the output state of the pin to a 0
    *  **Note:** if you didn't call `pinMode` beforehand then this function will also
    *  reset the pin's state to `"output"`
+   * ```
+   * LED1.reset(); // turn LED1 off
+   * ```
    * @url https://www.espruino.com/Reference#l_Pin_reset
    */
   reset(): void;
@@ -10603,6 +13213,11 @@ declare class Pin {
    * Sets the output state of the pin to the parameter given
    *  **Note:** if you didn't call `pinMode` beforehand then this function will also
    *  reset the pin's state to `"output"`
+   * ```
+   * LED1.write(1); // on
+   * LED1.write(false); // off
+   * LED1.write(BTN.read()); // copy the state of the button to the LED
+   * ```
    *
    * @param {boolean} value - Whether to set output high (true/1) or low (false/0)
    * @url https://www.espruino.com/Reference#l_Pin_write
@@ -10611,6 +13226,10 @@ declare class Pin {
 
   /**
    * Return the current mode of the given pin. See `pinMode` for more information.
+   * ```
+   * D14.mode("output");
+   * D14.getMode() // returns "output"
+   * ```
    * @returns {any} The pin mode, as a string
    * @url https://www.espruino.com/Reference#l_Pin_getMode
    */
@@ -10619,6 +13238,12 @@ declare class Pin {
   /**
    * Set the mode of the given pin. See [`pinMode`](#l__global_pinMode) for more
    * information on pin modes.
+   * ```
+   * D14.mode("output");
+   * D25.mode("input_pullup");
+   * D14.set(); // set D14 high
+   * print(D25.read());
+   * ```
    *
    * @param {any} mode - The mode - a string that is either 'analog', 'input', 'input_pullup', 'input_pulldown', 'output', 'opendrain', 'af_output' or 'af_opendrain'. Do not include this argument if you want to revert to automatic pin mode setting.
    * @url https://www.espruino.com/Reference#l_Pin_mode
@@ -10630,6 +13255,11 @@ declare class Pin {
    * **Note:** This method doesn't currently work on the ESP8266 port of Espruino.
    * **Note:** if you didn't call `pinMode` beforehand then this function will also
    * reset the pin's state to `"output"`
+   * ```
+   * setInterval(function() {
+   *   LED1.toggle(); // flash LED1 on and off
+   * }, 500);
+   * ```
    * @returns {boolean} True if the pin is high after calling the function
    * @url https://www.espruino.com/Reference#l_Pin_toggle
    */
@@ -10651,6 +13281,10 @@ declare class Pin {
 
   /**
    * (Added in 2v20) Get the analogue value of the given pin. See `analogRead` for more information.
+   * ```
+   * var light = A5.analog(); // value between 0 and 1
+   * print("Voltage is", A5.analog() * E.getAnalogVRef());
+   * ```
    * @returns {number} The analog value of the `Pin` between 0(GND) and 1(VCC)
    * @url https://www.espruino.com/Reference#l_Pin_analog
    */
@@ -10729,6 +13363,9 @@ interface processConstructor {
 
   /**
    * Returns the version of Espruino as a String
+   * ```
+   * process.version // e.g. returns "2v29"
+   * ```
    * @returns {any} The version of Espruino
    * @url https://www.espruino.com/Reference#l_process_version
    */
@@ -10765,6 +13402,10 @@ interface processConstructor {
    * **Note:** `process.env` is not writeable - so as not to waste RAM, the contents
    * are generated on demand. If you need to be able to change them, use `process.env=process.env;`
    * first to ensure the values stay allocated.
+   * ```
+   * process.env.VERSION // e.g. returns "2v29"
+   * process.env.BOARD // e.g. returns "PUCKJS"
+   * ```
    * @returns {any} An object
    * @url https://www.espruino.com/Reference#l_process_env
    */
@@ -10807,6 +13448,11 @@ interface processConstructor {
    * (depending on your device). The actual size is available in `blocksize`. See
    * https://www.espruino.com/Performance for more information.
    * **Note:** To find free areas of flash memory, see `require('Flash').getFree()`
+   * ```
+   * var m = process.memory();
+   * print("Using "+m.usage+" of "+m.total+" vars");
+   * // prints "Using 134 of 4096 vars" (for example)
+   * ```
    *
    * @param {any} [gc] - [optional] A boolean. If `undefined` or `true` Garbage collection is performed, if `false` it is not
    * @returns {any} Information about memory usage
@@ -10829,6 +13475,15 @@ interface PromiseConstructor {
   /**
    * Return a new promise that is resolved when all promises in the supplied array
    * are resolved.
+   * ```
+   * Promise.all([
+   *   Promise.resolve(1),
+   *   2,
+   *   new Promise(function(resolve) { setTimeout(function() { resolve(3); }, 100); })
+   * ]).then(function(values) {
+   *   print(values); // prints "[ 1, 2, 3 ]"
+   * });
+   * ```
    *
    * @param {any} promises - An array of promises
    * @returns {any} A new Promise
@@ -10838,6 +13493,11 @@ interface PromiseConstructor {
 
   /**
    * Return a new promise that is already resolved (at idle it'll call `.then`)
+   * ```
+   * Promise.resolve(42).then(function(v) {
+   *   print(v); // prints "42"
+   * });
+   * ```
    *
    * @param {any} promises - Data to pass to the `.then` handler
    * @returns {any} A new Promise
@@ -10847,6 +13507,11 @@ interface PromiseConstructor {
 
   /**
    * Return a new promise that is already rejected (at idle it'll call `.catch`)
+   * ```
+   * Promise.reject(new Error("Oops")).catch(function(e) {
+   *   print(e.message); // prints "Oops"
+   * });
+   * ```
    *
    * @param {any} promises - Data to pass to the `.catch` handler
    * @returns {any} A new Promise
@@ -10857,6 +13522,14 @@ interface PromiseConstructor {
   /**
    * Create a new Promise. The executor function is executed immediately (before the
    * constructor even returns) and
+   * ```
+   * var p = new Promise(function(resolve, reject) {
+   *   setTimeout(function() { resolve("Done"); }, 1000);
+   * });
+   * p.then(function(value) {
+   *   print(value); // prints "Done" after 1 second
+   * });
+   * ```
    * @constructor
    *
    * @param {any} executor - A function of the form `function (resolve, reject)`
@@ -10868,6 +13541,13 @@ interface PromiseConstructor {
 
 interface Promise<T> {
   /**
+   * ```
+   * Promise.resolve(1).then(function(v) {
+   *   return v+1; // the value returned is passed to the next 'then'
+   * }).then(function(v) {
+   *   print(v); // prints "2"
+   * });
+   * ```
    *
    * @param {any} onFulfilled - A callback that is called when this promise is resolved
    * @param {any} [onRejected] - [optional] A callback that is called when this promise is rejected (or nothing)
@@ -10877,6 +13557,13 @@ interface Promise<T> {
   then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | Promise<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | Promise<TResult2>) | undefined | null): Promise<TResult1 | TResult2>;
 
   /**
+   * ```
+   * Promise.resolve().then(function() {
+   *   throw new Error("Oops");
+   * }).catch(function(e) {
+   *   print("Caught", e.message); // prints "Caught Oops"
+   * });
+   * ```
    *
    * @param {any} onRejected - A callback that is called when this promise is rejected
    * @returns {any} The original Promise
@@ -10894,6 +13581,11 @@ declare const Promise: PromiseConstructor
 interface RegExpConstructor {
   /**
    * Creates a RegExp object, for handling Regular Expressions
+   * ```
+   * var re = new RegExp("h(.)llo", "i");
+   * re.test("HELLO") // returns true
+   * re.exec("Hello")[1] // returns "e"
+   * ```
    * @constructor
    *
    * @param {any} regex - A regular expression as a string
@@ -10935,6 +13627,10 @@ interface RegExp {
   /**
    * Test this regex on a string - returns `true` on a successful match, or `false`
    * otherwise
+   * ```
+   * /^\d+$/.test("123") // returns true
+   * /^\d+$/.test("12a") // returns false
+   * ```
    *
    * @param {any} str - A string to match on
    * @returns {boolean} true for a match, or false
@@ -10967,6 +13663,12 @@ declare class Serial {
    * The `data` event is called when data is received. If a handler is defined with
    * `X.on('data', function(data) { ... })` then it will be called, otherwise data
    * will be stored in an internal buffer, where it can be retrieved with `X.read()`
+   * ```
+   * Serial1.setup(9600, { rx: B7, tx: B6 });
+   * Serial1.on("data", function(data) {
+   *   print("Received:", JSON.stringify(data));
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(data: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `data` A string containing one or more characters of received data
@@ -10984,6 +13686,12 @@ declare class Serial {
    * passed to the `data` handler.
    * **Note:** This only works on STM32 and NRF52 based devices (e.g. all official
    * Espruino boards)
+   * ```
+   * Serial1.setup(9600, { errors: true }); // errors:true is needed for this event
+   * Serial1.on("framing", function() {
+   *   print("Framing error!");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Serial_framing
@@ -10999,6 +13707,12 @@ declare class Serial {
    * passed to the `data` handler.
    * **Note:** This only works on STM32 and NRF52 based devices (e.g. all official
    * Espruino boards)
+   * ```
+   * Serial1.setup(9600, { parity: "e", errors: true }); // even parity
+   * Serial1.on("parity", function() {
+   *   print("Parity error!");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Serial_parity
@@ -11009,6 +13723,11 @@ declare class Serial {
    * Create a software Serial port. This has limited functionality (only low baud
    * rates), but it can work on any pins.
    * Use `Serial.setup` to configure this port.
+   * ```
+   * var s = new Serial(); // software serial
+   * s.setup(9600, { rx: B6, tx: B7 });
+   * s.print("Hello");
+   * ```
    * @constructor
    * @returns {any} A Serial object
    * @url https://www.espruino.com/Reference#l_Serial_Serial
@@ -11020,6 +13739,12 @@ declare class Serial {
    * Unless `force` is set to true, changes in the connection state of the board (for
    * instance plugging in USB) will cause the console to change.
    * See `E.setConsole` for a more flexible version of this function.
+   * ```
+   * // Move the console to USB on startup, so Serial1 can be used for something else
+   * E.on("init", function() {
+   *   USB.setConsole();
+   * });
+   * ```
    *
    * @param {boolean} force - Whether to force the console to this port
    * @url https://www.espruino.com/Reference#l_Serial_setConsole
@@ -11086,14 +13811,25 @@ declare class Serial {
    * If the serial (or software serial) device was set up, uninitialise it.
    * If data was waiting to be transmitted, it will be cleared. If you
    * want to wait for transmission to finish, use `Serial.flush` first.
+   * ```
+   * Serial1.setup(9600, { rx: B7, tx: B6 });
+   * Serial1.print("Hello");
+   * Serial1.flush(); // wait for data to be sent
+   * Serial1.unsetup(); // release the pins
+   * ```
    * @url https://www.espruino.com/Reference#l_Serial_unsetup
    */
   unsetup(): void;
 
   /**
    * Print a string to the serial port - without a line feed
-   *  **Note:** This function replaces any occurrences of `\n` in the string with
-   *  `\r\n`. To avoid this, use `Serial.write`.
+   *  **Note:** This function converts data to a string first, e.g. `Serial.print([1,2,3])`
+   *  is equivalent to `Serial.print("1,2,3")`. If you'd like to write raw bytes, use
+   *  `Serial.write`.
+   * ```
+   * Serial1.print("Hello");
+   * Serial1.print(42); // sends "42"
+   * ```
    *
    * @param {any} string - A String to print
    * @url https://www.espruino.com/Reference#l_Serial_print
@@ -11105,6 +13841,10 @@ declare class Serial {
    *  **Note:** This function converts data to a string first, e.g.
    *  `Serial.print([1,2,3])` is equivalent to `Serial.print("1,2,3")`. If you'd like
    *  to write raw bytes, use `Serial.write`.
+   * ```
+   * Serial1.println("Hello"); // sends "Hello\r\n"
+   * Serial1.println([1,2,3]); // sends "1,2,3\r\n"
+   * ```
    *
    * @param {any} string - A String to print
    * @url https://www.espruino.com/Reference#l_Serial_println
@@ -11116,6 +13856,11 @@ declare class Serial {
    * This method writes unmodified data, e.g. `Serial.write([1,2,3])` is equivalent to
    * `Serial.write("\1\2\3")`. If you'd like data converted to a string first, use
    * `Serial.print`.
+   * ```
+   * Serial1.write("Hello");
+   * Serial1.write([1,2,3]); // sends bytes 1, 2 and 3
+   * Serial1.write(0x55, "A", [1,2]); // multiple items are sent one after the other
+   * ```
    *
    * @param {any} data - One or more items to write. May be ints, strings, arrays, or special objects (see `E.toUint8Array` for more info).
    * @url https://www.espruino.com/Reference#l_Serial_write
@@ -11141,6 +13886,13 @@ declare class Serial {
   /**
    * Return how many bytes are available to read. If there is already a listener for
    * data, this will always return 0.
+   * ```
+   * // with no 'data' handler, received data is buffered
+   * setInterval(function() {
+   *   if (Serial1.available())
+   *     print("Got", JSON.stringify(Serial1.read()));
+   * }, 1000);
+   * ```
    * @returns {number} How many bytes are available
    * @url https://www.espruino.com/Reference#l_Serial_available
    */
@@ -11148,6 +13900,12 @@ declare class Serial {
 
   /**
    * Return a string containing characters that have been received
+   * ```
+   * // with no 'data' handler, received data is buffered
+   * Serial1.available() // e.g. returns 5 if "Hello" was received
+   * Serial1.read(2) // returns "He"
+   * Serial1.read() // returns "llo" - everything that's left
+   * ```
    *
    * @param {number} chars - The number of characters to read, or undefined/0 for all available
    * @returns {any} A string containing the required bytes.
@@ -11157,6 +13915,10 @@ declare class Serial {
 
   /**
    * Pipe this USART to a stream (an object with a 'write' method)
+   * ```
+   * // Send everything received on Serial1 to Bluetooth
+   * Serial1.pipe(Bluetooth);
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -11170,6 +13932,10 @@ declare class Serial {
 
   /**
    * Flush this serial stream (pause execution until all data has been sent)
+   * ```
+   * Serial1.print("Hello World");
+   * Serial1.flush(); // wait until all the data has been sent
+   * ```
    * @url https://www.espruino.com/Reference#l_Serial_flush
    */
   flush(): void;
@@ -11179,6 +13945,10 @@ declare class Serial {
    * * USB/Bluetooth/Telnet/etc: Is this connected?
    * * Serial1/etc: Has the device been initialised?
    * * LoopbackA/LoopbackB/Terminal: always return true
+   * ```
+   * if (Bluetooth.isConnected())
+   *   Bluetooth.println("Hello");
+   * ```
    * @returns {boolean} `true` if connected/initialised, false otherwise
    * @url https://www.espruino.com/Reference#l_Serial_isConnected
    */
@@ -11195,6 +13965,11 @@ declare class SPI {
    * Create a software SPI port. This has limited functionality (no baud rate), but
    * it can work on any pins.
    * Use `SPI.setup` to configure this port.
+   * ```
+   * var spi = new SPI(); // software SPI
+   * spi.setup({ mosi: B5, miso: B4, sck: B3 });
+   * var d = spi.send([1,2,3,4], B6); // send data, using B6 as chip select
+   * ```
    * @constructor
    * @returns {any} A SPI object
    * @url https://www.espruino.com/Reference#l_SPI_SPI
@@ -11242,6 +14017,12 @@ declare class SPI {
    * significantly slower transmission speeds.
    * For maximum speeds, please pass either Strings or Typed Arrays as arguments.
    * Note that you can even pass arrays of arrays, like `[1,[2,3,4],5]`
+   * ```
+   * SPI1.setup({ mosi: B5, miso: B4, sck: B3 });
+   * var d = SPI1.send([0x9F,0,0,0], B6); // send 4 bytes with B6 as chip select
+   * // d is a Uint8Array of the 4 bytes received
+   * SPI1.send(0x9F) // sending a number returns a number
+   * ```
    *
    * @param {any} data - The data to send - either an Integer, Array, String, or Object of the form `{data: ..., count:#}`
    * @param {Pin} nss_pin - An nSS pin - this will be lowered before SPI output and raised afterwards (optional). There will be a small delay between when this is lowered and when sending starts, and also between sending finishing and it being raised.
@@ -11254,6 +14035,11 @@ declare class SPI {
    * Write a character or array of characters to SPI - without reading the result
    * back.
    * For maximum speeds, please pass either Strings or Typed Arrays as arguments.
+   * ```
+   * SPI1.setup({ mosi: B5, miso: B4, sck: B3 });
+   * SPI1.write([1,2,3,4]); // write 4 bytes, ignoring the result
+   * SPI1.write([1,2,3,4], B6); // the same, using B6 as chip select
+   * ```
    *
    * @param {any} data
    * One or more items to write. May be ints, strings, arrays, or special objects (see `E.toUint8Array` for more info).
@@ -11269,6 +14055,10 @@ declare class SPI {
    * transmitted end to end. Using multiple calls to send() will result in
    * significantly slower transmission speeds.
    * **Note:** This is deprecated. The main use of this was neopixels on STM32, and for that `require("neopixel").write(B15, leds);` is much cleaner.
+   * ```
+   * // each bit is sent as 4 bits: 0b0001 for a 0, 0b0011 for a 1
+   * SPI1.send4bit([0xAA, 0x55], 0b0001, 0b0011);
+   * ```
    *
    * @param {any} data - The data to send - either an integer, array, or string
    * @param {number} bit0 - The 4 bits to send for a 0 (MSB first)
@@ -11285,6 +14075,10 @@ declare class SPI {
    * transmitted end to end. Using multiple calls to send() will result in
    * significantly slower transmission speeds.
    * **Note:** This is deprecated. You can get a similar result using `tmp=new Uint8Array(data.length*8);E.mapInPlace(data,tmp,[bit0,bit1],1);spi.write(tmp);`
+   * ```
+   * // each bit is sent as 8 bits: 0b00000011 for a 0, 0b00111111 for a 1
+   * SPI1.send8bit([0xAA, 0x55], 0b00000011, 0b00111111);
+   * ```
    *
    * @param {any} data - The data to send - either an integer, array, or string
    * @param {number} bit0 - The 8 bits to send for a 0 (MSB first)
@@ -11307,6 +14101,11 @@ declare class I2C {
    * Create a software I2C port. This has limited functionality (no baud rate), but
    * it can work on any pins.
    * Use `I2C.setup` to configure this port.
+   * ```
+   * var i2c = new I2C(); // software I2C
+   * i2c.setup({ scl: B6, sda: B7 });
+   * var d = i2c.readFrom(0x52, 6); // read 6 bytes from address 0x52
+   * ```
    * @constructor
    * @returns {any} An I2C object
    * @url https://www.espruino.com/Reference#l_I2C_I2C
@@ -11317,6 +14116,10 @@ declare class I2C {
    * Set up this I2C port
    * If not specified in options, the default pins are used (usually the lowest
    * numbered pins on the lowest port that supports this peripheral)
+   * ```
+   * I2C1.setup({ scl: B6, sda: B7, bitrate: 400000 });
+   * var mag = require("MAG3110").connect(I2C1);
+   * ```
    *
    * @param {any} [options]
    * [optional] A structure containing extra information on initialising the I2C port
@@ -11329,6 +14132,11 @@ declare class I2C {
   /**
    * Transmit to the slave device with the given address. This is like Arduino's
    * beginTransmission, write, and endTransmission rolled up into one.
+   * ```
+   * I2C1.setup({ scl: B6, sda: B7 });
+   * I2C1.writeTo(0x52, 0); // write a single byte (0) to address 0x52
+   * I2C1.writeTo(0x52, [0x10, 0xFF]); // write two bytes
+   * ```
    *
    * @param {any} address - The 7 bit address of the device to transmit to, or an object of the form `{address:12, stop:false}` to send this data without a STOP signal.
    * @param {any} data - One or more items to write. May be ints, strings, arrays, or special objects (see `E.toUint8Array` for more info).
@@ -11340,6 +14148,12 @@ declare class I2C {
    * Request bytes from the given slave device, and return them as a `Uint8Array`
    * (packed array of bytes). This is like using Arduino Wire's requestFrom,
    * available and read functions. Sends a STOP unless `{address:X, stop:false}` is used.
+   * ```
+   * I2C1.setup({ scl: B6, sda: B7 });
+   * // write the register address without a STOP, then read 2 bytes from it
+   * I2C1.writeTo({ address: 0x52, stop: false }, 0x0F);
+   * var d = I2C1.readFrom(0x52, 2); // returns a Uint8Array
+   * ```
    *
    * @param {any} address - The 7 bit address of the device to request bytes from, or an object of the form `{address:12, stop:false}` to send this data without a STOP signal.
    * @param {number} quantity - The number of bytes to request
@@ -11433,6 +14247,13 @@ declare class Stepper {
   /**
    * Stop a stepper motor that is currently running.
    * You can specify `.stop({turnOff:true})` to force the stepper motor to turn off.
+   * ```
+   * var s = new Stepper({pins:[D1,D0,D2,D3], freq:200});
+   * s.moveTo(1000);
+   * setTimeout(function() {
+   *   s.stop({turnOff:true}); // stop early, and turn the motor off
+   * }, 1000);
+   * ```
    *
    * @param {any} options - Optional options struct
    * @url https://www.espruino.com/Reference#l_Stepper_stop
@@ -11441,6 +14262,12 @@ declare class Stepper {
 
   /**
    * Get the current position of the stepper motor in steps
+   * ```
+   * var s = new Stepper({pins:[D1,D0,D2,D3], freq:200});
+   * setWatch(function() {
+   *   s.moveTo(s.getPosition()+100); // move 100 steps on each button press
+   * }, BTN, {repeat:true, edge:"rising", debounce:50});
+   * ```
    * @returns {number} The current position of the stepper motor in steps
    * @url https://www.espruino.com/Reference#l_Stepper_getPosition
    */
@@ -11497,6 +14324,14 @@ declare class StorageFile {
    * bytes.
    * If the end of the file is reached, the String may be smaller than the amount of
    * bytes requested, or if the file is already at the end, `undefined` is returned.
+   * ```
+   * var f = require("Storage").open("log.txt", "w");
+   * f.write("Hello World");
+   * f = require("Storage").open("log.txt", "r");
+   * f.read(5) // returns "Hello"
+   * f.read(100) // returns " World"
+   * f.read(5) // returns undefined
+   * ```
    *
    * @param {number} len - How many bytes to read
    * @returns {any} A String, or undefined
@@ -11506,6 +14341,14 @@ declare class StorageFile {
 
   /**
    * Read a line of data from the file (up to and including `"\n"`)
+   * ```
+   * var f = require("Storage").open("log.txt", "w");
+   * f.write("Line 1\nLine 2\n");
+   * f = require("Storage").open("log.txt", "r");
+   * f.readLine() // returns "Line 1\n"
+   * f.readLine() // returns "Line 2\n"
+   * f.readLine() // returns undefined
+   * ```
    * @returns {any} A line of data
    * @url https://www.espruino.com/Reference#l_StorageFile_readLine
    */
@@ -11515,6 +14358,12 @@ declare class StorageFile {
    * Return the length of the current file.
    * This requires Espruino to read the file from scratch, which is not a fast
    * operation.
+   * ```
+   * var f = require("Storage").open("log.txt", "w");
+   * f.write("Hello\n");
+   * f.write("World\n");
+   * f.getLength() // returns 12
+   * ```
    * @returns {number} The current length in bytes of the file
    * @url https://www.espruino.com/Reference#l_StorageFile_getLength
    */
@@ -11523,6 +14372,11 @@ declare class StorageFile {
   /**
    * Append the given data to a file. You should not attempt to append `"\xFF"`
    * (character code 255).
+   * ```
+   * var f = require("Storage").open("log.txt", "a");
+   * f.write("Line 1\n");
+   * f.write(getTime()+"\n");
+   * ```
    *
    * @param {any} data - The data to write. This should not include `'\xFF'` (character code 255)
    * @url https://www.espruino.com/Reference#l_StorageFile_write
@@ -11533,12 +14387,22 @@ declare class StorageFile {
    * Erase this `StorageFile` - after being called this file can no longer be written to.
    * **Note:** You shouldn't call `require("Storage").erase(...)` on a `StorageFile`, but should
    * instead open the StorageFile and call `.erase` on the returned file: `require("Storage").open(..., "r").erase()`
+   * ```
+   * require("Storage").open("log.txt", "w").write("Hello");
+   * require("Storage").open("log.txt", "r").erase();
+   * require("Storage").list(/^log/) // returns []
+   * ```
    * @url https://www.espruino.com/Reference#l_StorageFile_erase
    */
   erase(): void;
 
   /**
    * Pipe this file to a stream (an object with a 'write' method)
+   * ```
+   * require("Storage").open("log.txt","w").write("Hello World\n");
+   * var f = require("Storage").open("log.txt","r");
+   * f.pipe(Bluetooth, {complete: function() { print("Done"); }});
+   * ```
    *
    * @param {any} destination - The destination file/stream that will receive content from the source.
    * @param {any} [options]
@@ -11554,6 +14418,9 @@ declare class StorageFile {
 interface StringConstructor {
   /**
    * Return the character(s) represented by the given character code(s).
+   * ```
+   * String.fromCharCode(72, 105) // returns "Hi"
+   * ```
    *
    * @param {any} code - One or more character codes to create a string from (range 0-255).
    * @returns {any} The character
@@ -11563,6 +14430,10 @@ interface StringConstructor {
 
   /**
    * Create a new String
+   * ```
+   * String(42) // returns "42"
+   * String([1,2]) // returns "1,2"
+   * ```
    * @constructor
    *
    * @param {any} str - A value to turn into a string. If undefined or not supplied, an empty String is created.
@@ -11576,6 +14447,9 @@ interface StringConstructor {
 interface String {
   /**
    * Find the length of the string
+   * ```
+   * "Hello".length // returns 5
+   * ```
    * @returns {any} The value of the string
    * @url https://www.espruino.com/Reference#l_String_length
    */
@@ -11583,6 +14457,9 @@ interface String {
 
   /**
    * Return a single character at the given position in the String.
+   * ```
+   * "Hello".charAt(1) // returns "e"
+   * ```
    *
    * @param {number} pos - The character number in the string. Negative values return characters from end of string (-1 = last char)
    * @returns {any} The character in the string
@@ -11593,6 +14470,9 @@ interface String {
   /**
    * Return the integer value of a single character at the given position in the
    * String.
+   * ```
+   * "Hello".charCodeAt(1) // returns 101
+   * ```
    *
    * @param {number} pos - The character number in the string. Negative values return characters from end of string (-1 = last char)
    * @returns {any} The integer value of a character in the string, or `NaN` if out of bounds
@@ -11602,6 +14482,10 @@ interface String {
 
   /**
    * Return the index of substring in this string, or -1 if not found
+   * ```
+   * "Hello".indexOf("l") // returns 2
+   * "Hello".indexOf("z") // returns -1
+   * ```
    *
    * @param {any} substring - The string to search for
    * @param {any} [fromIndex] - [optional] Index to search from
@@ -11612,6 +14496,9 @@ interface String {
 
   /**
    * Return the last index of substring in this string, or -1 if not found
+   * ```
+   * "Hello".lastIndexOf("l") // returns 3
+   * ```
    *
    * @param {any} substring - The string to search for
    * @param {any} [fromIndex] - [optional] Index to search from
@@ -11651,6 +14538,10 @@ interface String {
   /**
    * Search and replace ONE occurrence of `subStr` with `newSubStr` and return the
    * result. This doesn't alter the original string.
+   * ```
+   * "a-b-c".replace("-", "+") // returns "a+b-c"
+   * "a-b-c".replace(/-/g, "+") // returns "a+b+c"
+   * ```
    *
    * @param {any} subStr - The string (or Regular Expression) to search for
    * @param {any} newSubStr - The string to replace it with. Replacer functions are supported, but only when subStr is a `RegExp`
@@ -11662,6 +14553,9 @@ interface String {
   /**
    * Search and replace ALL occurrences of `subStr` with `newSubStr` and return the
    * result. This doesn't alter the original string.
+   * ```
+   * "a-b-c".replaceAll("-", "+") // returns "a+b+c"
+   * ```
    *
    * @param {any} subStr - The string (or Regular Expression) to search for
    * @param {any} newSubStr - The string to replace it with. Replacer functions are supported, but only when subStr is a `RegExp`
@@ -11671,6 +14565,9 @@ interface String {
   replaceAll(subStr: any, newSubStr: any): any;
 
   /**
+   * ```
+   * "Hello".substring(1, 3) // returns "el"
+   * ```
    *
    * @param {number} start - The start character index (inclusive)
    * @param {any} [end] - [optional] The end character index (exclusive)
@@ -11680,6 +14577,9 @@ interface String {
   substring(start: number, end?: any): any;
 
   /**
+   * ```
+   * "Hello".substr(1, 3) // returns "ell"
+   * ```
    *
    * @param {number} start - The start character index
    * @param {any} [len] - [optional] The number of characters
@@ -11689,6 +14589,10 @@ interface String {
   substr(start: number, len?: any): any;
 
   /**
+   * ```
+   * "Hello".slice(1, 3) // returns "el"
+   * "Hello".slice(-3) // returns "llo"
+   * ```
    *
    * @param {number} start - The start character index, if negative it is from the end of the string
    * @param {any} [end] - [optional] The end character index, if negative it is from the end of the string, and if omitted it is the end of the string
@@ -11710,6 +14614,9 @@ interface String {
   split(separator: any): any;
 
   /**
+   * ```
+   * "Hello".toLowerCase() // returns "hello"
+   * ```
    *
    * @returns {any} The lowercase version of this string
    * @url https://www.espruino.com/Reference#l_String_toLowerCase
@@ -11717,6 +14624,9 @@ interface String {
   toLowerCase(): any;
 
   /**
+   * ```
+   * "Hello".toUpperCase() // returns "HELLO"
+   * ```
    *
    * @returns {any} The uppercase version of this string
    * @url https://www.espruino.com/Reference#l_String_toUpperCase
@@ -11735,6 +14645,9 @@ interface String {
   /**
    * Return a new string with any whitespace (tabs, space, form feed, newline,
    * carriage return, etc) removed from the beginning and end.
+   * ```
+   * "  Hello  ".trim() // returns "Hello"
+   * ```
    * @returns {any} A String with Whitespace removed from the beginning and end
    * @url https://www.espruino.com/Reference#l_String_trim
    */
@@ -11743,6 +14656,9 @@ interface String {
   /**
    * Append all arguments to this `String` and return the result. Does not modify the
    * original `String`.
+   * ```
+   * "Hello".concat(" ", "World") // returns "Hello World"
+   * ```
    *
    * @param {any} args - Strings to append
    * @returns {any} The result of appending all arguments to this string
@@ -11751,6 +14667,9 @@ interface String {
   concat(...args: any[]): any;
 
   /**
+   * ```
+   * "Hello".startsWith("He") // returns true
+   * ```
    *
    * @param {any} searchString - The string to search for
    * @param {number} [position] - [optional] The start character index (or 0 if not defined)
@@ -11760,6 +14679,9 @@ interface String {
   startsWith(searchString: any, position?: number): boolean;
 
   /**
+   * ```
+   * "Hello".endsWith("lo") // returns true
+   * ```
    *
    * @param {any} searchString - The string to search for
    * @param {any} [length] - [optional] The 'end' of the string - if left off the actual length of the string is used
@@ -11769,6 +14691,9 @@ interface String {
   endsWith(searchString: any, length?: any): boolean;
 
   /**
+   * ```
+   * "Hello".includes("ell") // returns true
+   * ```
    *
    * @param {any} substring - The string to search for
    * @param {any} [fromIndex] - [optional] The start character index (or 0 if not defined)
@@ -11779,6 +14704,9 @@ interface String {
 
   /**
    * Repeat this string the given number of times.
+   * ```
+   * "ab".repeat(3) // returns "ababab"
+   * ```
    *
    * @param {number} count - An integer with the amount of times to repeat this String
    * @returns {any} A string containing repetitions of this string
@@ -11831,6 +14759,13 @@ declare const String: StringConstructor
 declare class Waveform {
   /**
    * Event emitted when playback has finished
+   * ```
+   * var w = new Waveform(128);
+   * w.on("finish", function(buf) {
+   *   print("Recorded", buf.length, "samples");
+   * });
+   * w.startInput(A0, 2000, {repeat:false}); // record 128 samples at 2kHz
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(buffer: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `buffer` the last played buffer
@@ -11840,6 +14775,13 @@ declare class Waveform {
 
   /**
    * When in double-buffered mode, this event is emitted when the `Waveform` class swaps to playing a new buffer - so you should then fill this current buffer up with new data.
+   * ```
+   * var w = new Waveform(128, {doubleBuffer:true});
+   * w.on("buffer", function(buf) {
+   *   print("Average", E.sum(buf)/buf.length); // a new buffer of samples is ready
+   * });
+   * w.startInput(A0, 2000, {repeat:true});
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(buffer: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `buffer` the last played buffer (which now needs to be filled ready for playback)
@@ -11912,6 +14854,13 @@ declare class Waveform {
   /**
    * Will start inputting the waveform on the given pin that supports analog. If not
    * repeating, it'll emit a `finish` event when it is done.
+   * ```
+   * var w = new Waveform(128);
+   * w.on("finish", function(buf) {
+   *   print(buf); // the samples
+   * });
+   * w.startInput(A0, 2000, {repeat:false}); // record 128 samples at 2kHz
+   * ```
    *
    * @param {Pin} output - The pin to output on
    * @param {number} freq - The frequency to output each sample at
@@ -11922,6 +14871,13 @@ declare class Waveform {
 
   /**
    * Stop a waveform that is currently outputting
+   * ```
+   * var w = new Waveform(128);
+   * for (var i=0;i<128;i++) w.buffer[i] = 128+Math.sin(i*Math.PI/64)*127;
+   * analogWrite(A0, 0.5, {freq:80000}); // PWM above human hearing
+   * w.startOutput(A0, 4000, {repeat:true});
+   * setTimeout(function() { w.stop(); }, 4000); // stop after 4 seconds
+   * ```
    * @url https://www.espruino.com/Reference#l_Waveform_stop
    */
   stop(): void;
@@ -11939,6 +14895,10 @@ declare class ESP32 {
    * * 1 - measurable input voltage range is 100 mV ~ 1250 mV (ADC_ATTEN_DB_2_5).
    * * 2 - measurable input voltage range is 150 mV ~ 1750 mV (ADC_ATTEN_DB_6).
    * * 3 - measurable input voltage range is 150 mV ~ 2450 mV (ADC_ATTEN_DB_12).
+   * ```
+   * ESP32.setAtten(D34, 3); // measure up to ~2.45v on D34
+   * print(analogRead(D34));
+   * ```
    *
    * @param {Pin} pin - Pin for Analog read
    * @param {number} atten - Attenuate factor
@@ -11948,6 +14908,9 @@ declare class ESP32 {
 
   /**
    * Perform a hardware reset/reboot of the ESP32.
+   * ```
+   * ESP32.reboot(); // hardware reset
+   * ```
    * @url https://www.espruino.com/Reference#l_ESP32_reboot
    */
   static reboot(): void;
@@ -11981,6 +14944,9 @@ declare class ESP32 {
    * Put device in deepsleep state until interrupted by pin "pin".
    * On ESP32-C3, valid wakeup pins are GPIO 0–5 (e.g. `D3` for the power button).
    * On other ESP32 variants, pins must be [RTC GPIOs](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html#gpio-summary).
+   * ```
+   * ESP32.deepSleepExt0(D0, 0); // sleep until D0 is pulled low (eg. a button)
+   * ```
    *
    * @param {Pin} pin - Pin to trigger wakeup
    * @param {number} level - Logic level to trigger
@@ -11996,6 +14962,9 @@ declare class ESP32 {
    * * `1: ESP_EXT1_WAKEUP_ANY_HIGH` - any of nominated pins set HIGH will trigger wakeup
    * On ESP32-C3, valid wakeup pins are GPIO 0–5.
    * On other ESP32 variants, pins must be [RTC GPIOs](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html#gpio-summary).
+   * ```
+   * ESP32.deepSleepExt1([D32, D33], 1); // sleep until D32 or D33 goes high
+   * ```
    *
    * @param {any} pinVar - Array of Pins to trigger wakeup
    * @param {number} mode - Trigger mode
@@ -12014,6 +14983,9 @@ declare class ESP32 {
    * * `6: ESP_SLEEP_WAKEUP_ULP` - Wakeup caused by ULP program
    * * `7: ESP_SLEEP_WAKEUP_GPIO` - Wakeup caused by GPIO (light sleep only)
    * * `8: ESP_SLEEP_WAKEUP_UART` - Wakeup caused by UART (light sleep only)
+   * ```
+   * if (ESP32.getWakeupCause() == 2) print("Woken by a pin (EXT0)");
+   * ```
    * @returns {number} The cause of the ESP32's wakeup from sleep
    * @url https://www.espruino.com/Reference#l_ESP32_getWakeupCause
    */
@@ -12021,6 +14993,10 @@ declare class ESP32 {
 
   /**
    * Returns the pin responsible for the wakeup, or `undefined` if none.
+   * ```
+   * var pin = ESP32.getWakeupPin();
+   * if (pin) print("Woken up by", pin);
+   * ```
    * @returns {Pin} The Pin that caused the ESP32's wakeup from sleep, or undefined
    * @url https://www.espruino.com/Reference#l_ESP32_getWakeupPin
    */
@@ -12034,6 +15010,11 @@ declare class ESP32 {
    * chip on connect (DTR toggle) if you need to verify RAM was preserved.
    * Stopping WiFi/BLE with `ESP32.enableWifi(false)` and `ESP32.enableBLE(false)`
    * before sleeping reduces power draw significantly.
+   * ```
+   * print("Sleeping...");
+   * ESP32.lightSleep(5000); // sleep for 5 seconds - JS state is kept
+   * print("Awake again");
+   * ```
    *
    * @param {number} ms - Sleep time in milliseconds
    * @url https://www.espruino.com/Reference#l_ESP32_lightSleep
@@ -12055,6 +15036,10 @@ declare class ESP32 {
    * * `flashSize` - Total physical flash chip capacity in bytes
    * * `embeddedFlash` - True if flash memory is embedded within the SoC die
    * * `largestBlock` - Maximum block size that can be allocated (due to fragmentation)
+   * ```
+   * var s = ESP32.getState();
+   * print("Free heap", s.freeHeap, "bytes, SDK", s.sdkVersion);
+   * ```
    * @returns {any} The state of the ESP32
    * @url https://www.espruino.com/Reference#l_ESP32_getState
    */
@@ -12070,6 +15055,9 @@ declare class ESP32 {
   /**
    * Switches Bluetooth off/on, removes saved code from Flash, resets the board, and
    * on restart creates jsVars depending on available heap (actual additional 1800)
+   * ```
+   * ESP32.enableBLE(false); // turn Bluetooth off for more memory (resets the board)
+   * ```
    *
    * @param {boolean} enable - switches Bluetooth on or off
    * @url https://www.espruino.com/Reference#l_ESP32_enableBLE
@@ -12079,6 +15067,9 @@ declare class ESP32 {
   /**
    * Switches Wifi off/on, removes saved code from Flash, resets the board, and on
    * restart creates jsVars depending on available heap (actual additional 3900)
+   * ```
+   * ESP32.enableWifi(false); // turn WiFi off for more memory (resets the board)
+   * ```
    *
    * @param {boolean} enable - switches Wifi on or off
    * @url https://www.espruino.com/Reference#l_ESP32_enableWifi
@@ -12093,6 +15084,9 @@ declare class ESP32 {
    *  * If set as valid, Espruino will continue running, and the fact that everything is ok is written to flash
    *  * If set as invalid (false) Espruino will mark itself as not working properly and will reboot. The ESP32 bootloader
    *  will then start and will load any other partition it can find that is marked as ok.
+   * ```
+   * ESP32.setOTAValid(true); // mark this OTA firmware as working
+   * ```
    *
    * @param {boolean} isValid - Set whether this app is valid or not. If `isValid==false` the device will reboot.
    * @url https://www.espruino.com/Reference#l_ESP32_setOTAValid
@@ -12323,25 +15317,13 @@ declare class Nucleo {
 
 }
 
-
-declare class BluetoothGATTServer {
-  /**
-   * This event is fired whenever the RSSI of the connection is changed. `BluetoothDevice.rssi` is also updated
-   * **This is not part of the Web Bluetooth Specification.** It has been added
-   * specifically for Espruino.
-   * @param {string} event - The event to listen to.
-   * @param {(rssi: number) => void} callback - A function that is executed when the event occurs. Its arguments are:
-   * * `rssi` The current RSSI value for this connection
-   * @url https://www.espruino.com/Reference#l_BluetoothGATTServer_rssi
-   */
-  static on(event: "rssi", callback: (rssi: number) => void): void;
-
-
-}
-
 interface BooleanConstructor {
   /**
    * Creates a boolean
+   * ```
+   * Boolean(0) // returns false
+   * Boolean("Hello") // returns true
+   * ```
    * @constructor
    *
    * @param {any} value - A single value to be converted to a number
@@ -12487,6 +15469,10 @@ declare function show(image: any): void;
  * board
  * Get the current acceleration of the micro:bit from the on-board accelerometer
  * **This is deprecated.** Please use `Microbit.accel` instead.
+ * ```
+ * // Deprecated - use Microbit.accel()
+ * var a = acceleration(); // {x,y,z}
+ * ```
  * @returns {any} An object with x, y, and z fields in it
  * @url https://www.espruino.com/Reference#l__global_acceleration
  */
@@ -12498,6 +15484,10 @@ declare function acceleration(): any;
  * Get the current compass position for the micro:bit from the on-board
  * magnetometer
  * **This is deprecated.** Please use `Microbit.mag` instead.
+ * ```
+ * // Deprecated - use Microbit.mag()
+ * var c = compass(); // {x,y,z}
+ * ```
  * @returns {any} An object with x, y, and z fields in it
  * @url https://www.espruino.com/Reference#l__global_compass
  */
@@ -12539,6 +15529,10 @@ declare const SWDCON: Serial;
  * If `load` has been called with a filename (eg `load("myfile.js")`) then
  * `__FILE__` is set to that filename. Otherwise (eg `load()`) or immediately
  * after booting, `__FILE__` is not set.
+ * ```
+ * // in a file loaded with load("myapp.js")
+ * print("Running", __FILE__); // prints "Running myapp.js"
+ * ```
  * @returns {any} The filename of the JavaScript that is currently executing
  * @url https://www.espruino.com/Reference#l__global___FILE__
  */
@@ -12635,6 +15629,9 @@ declare const global: {
 /**
  * A reference to the global scope, where everything is defined.
  * This is identical to `global` but was introduced in the ECMAScript spec.
+ * ```
+ * globalThis === global // returns true
+ * ```
  * @returns {any} The global scope
  * @url https://www.espruino.com/Reference#l__global_globalThis
  */
@@ -12662,6 +15659,9 @@ declare const arguments: any;
 
 /**
  * Evaluate a string containing JavaScript code
+ * ```
+ * eval("1+2") // returns 3
+ * ```
  *
  * @param {any} code
  * @returns {any} The result of evaluating the string
@@ -12671,6 +15671,12 @@ declare function eval(code: any): any;
 
 /**
  * Convert a string representing a number into an integer
+ * ```
+ * parseInt("42px") // returns 42
+ * parseInt("ff", 16) // returns 255
+ * parseInt("0x1F") // returns 31
+ * parseInt("hello") // returns NaN
+ * ```
  *
  * @param {any} string
  * @param {any} [radix] - [optional] The Radix of the string
@@ -12681,6 +15687,10 @@ declare function parseInt(string: any, radix?: any): any;
 
 /**
  * Convert a string representing a number into an float
+ * ```
+ * parseFloat("3.14abc") // returns 3.14
+ * parseFloat("1e3") // returns 1000
+ * ```
  *
  * @param {any} string
  * @returns {number} The value of the string
@@ -12691,6 +15701,11 @@ declare function parseFloat(string: any): number;
 /**
  * Is the parameter a finite number or not? If needed, the parameter is first
  * converted to a number.
+ * ```
+ * isFinite(42) // returns true
+ * isFinite("42") // returns true
+ * isFinite(1/0) // returns false
+ * ```
  *
  * @param {any} x
  * @returns {boolean} True is the value is a Finite number, false if not.
@@ -12700,6 +15715,11 @@ declare function isFinite(x: any): boolean;
 
 /**
  * Whether the x is NaN (Not a Number) or not
+ * ```
+ * isNaN("hello") // returns true
+ * isNaN("42") // returns false
+ * isNaN(NaN) // returns true
+ * ```
  *
  * @param {any} x
  * @returns {boolean} True is the value is NaN, false if not.
@@ -12709,6 +15729,9 @@ declare function isNaN(x: any): boolean;
 
 /**
  * Encode the supplied string (or array) into a base64 string
+ * ```
+ * btoa("Hello") // returns "SGVsbG8="
+ * ```
  *
  * @param {any} binaryData - A string of data to encode
  * @returns {any} A base64 encoded string
@@ -12718,6 +15741,9 @@ declare function btoa(binaryData: any): any;
 
 /**
  * Decode the supplied base64 string into a normal string
+ * ```
+ * atob("SGVsbG8=") // returns "Hello"
+ * ```
  *
  * @param {any} base64Data - A string of base64 data to decode
  * @returns {any} A string containing the decoded data
@@ -12728,6 +15754,9 @@ declare function atob(base64Data: any): any;
 /**
  * Convert a string with any character not alphanumeric or `- _ . ! ~ * ' ( )`
  * converted to the form `%XY` where `XY` is its hexadecimal representation
+ * ```
+ * encodeURIComponent("a b&c=d") // returns "a%20b%26c%3Dd"
+ * ```
  *
  * @param {any} str - A string to encode as a URI
  * @returns {any} A string containing the encoded data
@@ -12738,6 +15767,9 @@ declare function encodeURIComponent(str: any): any;
 /**
  * Convert any groups of characters of the form '%ZZ', into characters with hex
  * code '0xZZ'
+ * ```
+ * decodeURIComponent("a%20b%26c") // returns "a b&c"
+ * ```
  *
  * @param {any} str - A string to decode from a URI
  * @returns {any} A string containing the decoded data
@@ -12749,6 +15781,10 @@ declare function decodeURIComponent(str: any): any;
  * Output debugging information
  * Note: This is not included on boards with low amounts of flash memory, or the
  * Espruino board.
+ * ```
+ * var a = {b:1};
+ * trace(a); // print internal details of the variable 'a'
+ * ```
  *
  * @param {any} root - The symbol to output (optional). If nothing is specified, everything will be output
  * @url https://www.espruino.com/Reference#l__global_trace
@@ -12761,6 +15797,9 @@ declare function trace(root: any): void;
  *  **you are not running a terminal app** then when you print data Espruino may
  *  pause execution and wait until the computer requests the data it is trying to
  *  print.
+ * ```
+ * print("Hello", 42, [1,2]); // prints "Hello 42 [ 1, 2 ]"
+ * ```
  *
  * @param {any} text
  * @url https://www.espruino.com/Reference#l__global_print
@@ -12770,6 +15809,10 @@ declare function print(...text: any[]): void;
 /**
  * When Espruino is busy, set the pin specified here high. Set this to undefined to
  * disable the feature.
+ * ```
+ * setBusyIndicator(LED1); // LED1 lights while Espruino is busy executing code
+ * setBusyIndicator(); // turn it off again
+ * ```
  *
  * @param {any} pin
  * @url https://www.espruino.com/Reference#l__global_setBusyIndicator
@@ -12780,6 +15823,10 @@ declare function setBusyIndicator(pin: any): void;
  * When Espruino is asleep, set the pin specified here low (when it's awake, set it
  * high). Set this to undefined to disable the feature.
  * Please see https://www.espruino.com/Power+Consumption for more details on this.
+ * ```
+ * setSleepIndicator(LED2); // LED2 lights while Espruino is awake
+ * setDeepSleep(1); // allow Espruino to enter deep sleep
+ * ```
  *
  * @param {any} pin
  * @url https://www.espruino.com/Reference#l__global_setSleepIndicator
@@ -12791,6 +15838,12 @@ declare function setSleepIndicator(pin: any): void;
  * around 100uA. This only works on STM32 Espruino Boards (nRF52 boards sleep
  * automatically).
  * Please see https://www.espruino.com/Power+Consumption for more details on this.
+ * ```
+ * setInterval(function() {
+ *   digitalPulse(LED1, 1, 20); // flash the LED once a minute
+ * }, 60000);
+ * setDeepSleep(1); // and sleep in between, using very little power
+ * ```
  *
  * @param {boolean} sleep
  * @url https://www.espruino.com/Reference#l__global_setDeepSleep
@@ -12806,6 +15859,14 @@ declare function setDeepSleep(sleep: ShortBoolean): void;
  * with E.setBootCode" and dumps that too.
  * **Note:** 'Internal' functions are currently not handled correctly. You will
  * need to recreate these in the `onInit` function.
+ * ```
+ * var x = 5;
+ * function hello(a) { return "Hi "+a; }
+ * dump();
+ * // prints:
+ * // var x = 5;
+ * // function hello(a) {return "Hi "+a;}
+ * ```
  * @url https://www.espruino.com/Reference#l__global_dump
  */
 declare function dump(): void;
@@ -12884,6 +15945,9 @@ declare function reset(clearFlash: ShortBoolean): void;
  * Fill the console with the contents of the given function, so you can edit it.
  * NOTE: This is a convenience function - it will not edit 'inner functions'. For
  * that, you must edit the 'outer function' and re-execute it.
+ * ```
+ * edit("myFunction"); // or edit(myFunction)
+ * ```
  *
  * @param {any} funcName - The name of the function to edit (either a string or just the unquoted name)
  * @url https://www.espruino.com/Reference#l__global_edit
@@ -12894,6 +15958,11 @@ declare function edit(funcName: any): void;
  * Should Espruino echo what you type back to you? true = yes (Default), false =
  * no. When echo is off, the result of executing a command is not returned.
  * Instead, you must use 'print' to send output.
+ * ```
+ * echo(0); // when talking to Espruino from another program, turn off echo
+ * print(analogRead(A0)); // so only print output is sent back
+ * echo(1); // turn echo back on afterwards
+ * ```
  *
  * @param {boolean} echoOn
  * @url https://www.espruino.com/Reference#l__global_echo
@@ -12902,6 +15971,11 @@ declare function echo(echoOn: ShortBoolean): void;
 
 /**
  * Return the current system time in Seconds (as a floating point number)
+ * ```
+ * var t = getTime();
+ * // ... do something ...
+ * print("Took "+(getTime()-t)+" seconds");
+ * ```
  * @returns {number}
  * @url https://www.espruino.com/Reference#l__global_getTime
  */
@@ -12925,6 +15999,9 @@ declare function setTime(time: number): void;
 
 /**
  * Get the serial number of this board
+ * ```
+ * getSerial() // e.g. returns "33ffd605-41573033-15720843"
+ * ```
  * @returns {any} The board's serial number
  * @url https://www.espruino.com/Reference#l__global_getSerial
  */
@@ -13040,6 +16117,12 @@ declare function changeInterval(id: IntervalId, time: number): void;
 
 /**
  * Read 8 bits of memory at the given location - DANGEROUS!
+ * ```
+ * var s = E.toFlatString("Hello");
+ * var addr = E.getAddressOf(s, true); // address of the string's data
+ * peek8(addr) // returns 72 ('H')
+ * peek8(addr, 5) // returns new Uint8Array([72,101,108,108,111])
+ * ```
  *
  * @param {number} addr - The address in memory to read
  * @param {number} [count] - [optional] the number of items to read. If >1 a `Uint8Array` will be returned.
@@ -13051,6 +16134,11 @@ declare function peek8(addr: number, count: number): Uint8Array;
 
 /**
  * Write 8 bits of memory at the given location - VERY DANGEROUS!
+ * ```
+ * var s = E.toFlatString("Hello");
+ * poke8(E.getAddressOf(s, true), 74); // 74 = 'J'
+ * s // returns "Jello"
+ * ```
  *
  * @param {number} addr - The address in memory to write
  * @param {any} value - The value to write, or an array of values
@@ -13060,6 +16148,11 @@ declare function poke8(addr: number, value: number | number[]): void;
 
 /**
  * Read 16 bits of memory at the given location - DANGEROUS!
+ * ```
+ * // eg on STM32: read the counter of hardware timer TIM2
+ * var CNT = 0x40000024;
+ * print(peek16(CNT));
+ * ```
  *
  * @param {number} addr - The address in memory to read
  * @param {number} [count] - [optional] the number of items to read. If >1 a `Uint16Array` will be returned.
@@ -13071,6 +16164,11 @@ declare function peek16(addr: number, count: number): Uint8Array;
 
 /**
  * Write 16 bits of memory at the given location - VERY DANGEROUS!
+ * ```
+ * // eg on STM32: set bits in a 16 bit register while leaving others alone
+ * var SMCR = 0x40000008; // TIM2 slave mode control register
+ * poke16(SMCR, (peek16(SMCR) & ~0b1110111) | 0b1010111);
+ * ```
  *
  * @param {number} addr - The address in memory to write
  * @param {any} value - The value to write, or an array of values
@@ -13080,6 +16178,11 @@ declare function poke16(addr: number, value: number | number[]): void;
 
 /**
  * Read 32 bits of memory at the given location - DANGEROUS!
+ * ```
+ * // eg on nRF52: read the 64 bit device ID from the FICR
+ * var id = peek32(0x10000060, 2); // returns a Uint32Array of 2 values
+ * print(id[0].toString(16), id[1].toString(16));
+ * ```
  *
  * @param {number} addr - The address in memory to read
  * @param {number} [count] - [optional] the number of items to read. If >1 a `Uint32Array` will be returned.
@@ -13091,6 +16194,11 @@ declare function peek32(addr: number, count: number): Uint8Array;
 
 /**
  * Write 32 bits of memory at the given location - VERY DANGEROUS!
+ * ```
+ * // eg on nRF52: set and clear GPIO pin 17 directly using the OUTSET/OUTCLR registers
+ * poke32(0x50000508, 1<<17); // on
+ * poke32(0x5000050C, 1<<17); // off
+ * ```
  *
  * @param {number} addr - The address in memory to write
  * @param {any} value - The value to write, or an array of values
@@ -13110,6 +16218,12 @@ declare function poke32(addr: number, value: number | number[]): void;
  * **Note:** [Jolt.js](https://www.espruino.com/Jolt.js) motor driver pins with
  * analog inputs are scaled with a potential divider, and so those pins return a
  * number which is the actual voltage.
+ * ```
+ * var light = analogRead(A5); // value between 0 and 1
+ * print("Light level is", light);
+ * // convert to a voltage
+ * print("Voltage is", analogRead(A5) * E.getAnalogVRef());
+ * ```
  *
  * @param {Pin} pin
  * The pin to use
@@ -13155,6 +16269,12 @@ declare function analogWrite(pin: Pin, value: number, options?: { freq?: number,
  *  reset pin's state to `"output"`
  * digitalPulse is for SHORT pulses that need to be very accurate. If you're doing
  * anything over a few milliseconds, use setTimeout instead.
+ * ```
+ * digitalPulse(LED1, 1, 100); // pulse LED1 on for 100ms
+ * digitalPulse(A1, 1, 1.5); // 1.5ms pulse, eg. to center a servo motor
+ * digitalPulse(LED1, 1, [100,200,100]); // on 100ms, off 200ms, on 100ms
+ * digitalPulse(LED1, 1, 0); // wait until the pulses have finished
+ * ```
  *
  * @param {Pin} pin - The pin to use
  * @param {boolean} value - Whether to pulse high (true) or low (false)
@@ -13200,6 +16320,10 @@ declare function digitalWrite(pin: Pin, value: boolean): void;
  * example if `A0=A1=1` and `A2=0`, `digitalRead([A2,A1,A0]) == 0b011`
  * If the pin argument is an object with a `read` method, the `read` method will be
  * called and the integer value it returns passed back.
+ * ```
+ * if (digitalRead(BTN)) print("Button pressed");
+ * digitalRead([A2,A1,A0]) // e.g. returns 0b011 if A1 and A0 are high
+ * ```
  *
  * @param {any} pin - The pin to use
  * @returns {number} The digital Value of the Pin
@@ -13229,6 +16353,12 @@ declare function digitalRead(pin: Pin): number;
  * with no mode argument (`pinMode(pin)`), `auto` as the argument (`pinMode(pin,
  * "auto")`), or with the 3rd 'automatic' argument set to true (`pinMode(pin,
  * "output", true)`).
+ * ```
+ * pinMode(B1, "input_pullup"); // input with a pull-up resistor (eg. for a button to GND)
+ * setWatch(function() {
+ *   print("Pressed!");
+ * }, B1, { repeat: true, edge: "falling", debounce: 50 });
+ * ```
  *
  * @param {Pin} pin - The pin to set pin mode for
  * @param {any} mode - The mode - a string that is either 'analog', 'input', 'input_pullup', 'input_pulldown', 'output', 'opendrain', 'af_output' or 'af_opendrain'. Do not include this argument or use 'auto' if you want to revert to automatic pin mode setting.
@@ -13240,6 +16370,10 @@ declare function pinMode(pin: Pin, mode?: PinMode | "auto", automatic?: boolean)
 /**
  * Return the current mode of the given pin. See `pinMode` for more information on
  * returned values.
+ * ```
+ * pinMode(B1, "input_pullup");
+ * getPinMode(B1) // returns "input_pullup"
+ * ```
  *
  * @param {Pin} pin - The pin to check
  * @returns {any} The pin mode, as a string
@@ -13350,6 +16484,14 @@ declare function setWatch(func: ((arg: { state: boolean, time: number, lastTime:
 /**
  * Clear the Watch that was created with setWatch. If no parameter is supplied, all watches will be removed.
  * To avoid accidentally deleting all Watches, if a parameter is supplied but is `undefined` then an Exception will be thrown.
+ * ```
+ * var id = setWatch(function() {
+ *   print("Pressed!");
+ * }, BTN, { repeat: true, edge: "rising", debounce: 50 });
+ * // later...
+ * clearWatch(id); // remove just that watch
+ * clearWatch(); // or remove all watches
+ * ```
  *
  * @param {any} id - The id returned by a previous call to setWatch. **Only one argument is allowed.** (or pass nothing to clear all watches)
  * @url https://www.espruino.com/Reference#l__global_clearWatch
@@ -13378,12 +16520,20 @@ declare function require(moduleName: "timer"): typeof import("timer");
 declare function require(moduleName: string): any;
 
 /**
+ * ```
+ * isNaN(NaN) // returns true
+ * NaN == NaN // returns false - use isNaN to check
+ * ```
  * @returns {number} Not a  Number
  * @url https://www.espruino.com/Reference#l__global_NaN
  */
 declare const NaN: number;
 
 /**
+ * ```
+ * 1/0 // returns Infinity
+ * -1/0 // returns -Infinity
+ * ```
  * @returns {number} Positive Infinity (1/0)
  * @url https://www.espruino.com/Reference#l__global_Infinity
  */
@@ -13518,6 +16668,11 @@ declare module "heatshrink" {
    * (whether it is a `String`/`Uint8Array` or even `Uint16Array`), so the result of
    * decompressing any compressed data will always be an `ArrayBuffer`.
    * If you'd like a way to perform compression/decompression on desktop, check out https://github.com/espruino/EspruinoWebTools#heatshrinkjs
+   * ```
+   * var c = require("heatshrink").compress("Hello Hello Hello Hello Hello");
+   * // c = new Uint8Array([164, 89, 109, 150, 203, 124, 128, 10, 176]).buffer
+   * c.byteLength // returns 9 - from 29 bytes
+   * ```
    *
    * @param {any} data - The data to compress
    * @returns {any} Returns the result as an `ArrayBuffer`
@@ -13529,6 +16684,11 @@ declare module "heatshrink" {
    * Decompress the heatshrink-encoded data supplied as input, and return it as an `ArrayBuffer`.
    * To get the result as a String, wrap `require("heatshrink").decompress` in `E.toString`: `E.toString(require("heatshrink").decompress(...))`
    * If you'd like a way to perform compression/decompression on desktop, check out https://github.com/espruino/EspruinoWebTools#heatshrinkjs
+   * ```
+   * var c = require("heatshrink").compress("Hello Hello Hello Hello Hello");
+   * // c = new Uint8Array([164, 89, 109, 150, 203, 124, 128, 10, 176]).buffer
+   * E.toString(require("heatshrink").decompress(c)) // returns "Hello Hello Hello Hello Hello"
+   * ```
    *
    * @param {any} data - The data to decompress
    * @returns {any} Returns the result as an `ArrayBuffer`
@@ -13557,6 +16717,10 @@ declare module "crypto" {
    * **Note:** On some boards (currently only Espruino Original) there isn't space
    * for a fully unrolled SHA1 implementation so a slower all-JS implementation is
    * used instead.
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * toHex(require("crypto").SHA1("Hello")) // returns "f7ff9e8b7bb2e09b70935a5d785e0cc5d9d0abf0"
+   * ```
    *
    * @param {any} message - The message to apply the hash to
    * @returns {any} Returns a 20 byte ArrayBuffer
@@ -13566,50 +16730,75 @@ declare module "crypto" {
 
   /**
    * Performs a SHA224 hash and returns the result as a 28 byte ArrayBuffer
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * toHex(require("crypto").SHA224("Hello")) // returns "4149da18aa8bfc2b1e382c6c26556d01a92c261b6436dad5e3be3fcc"
+   * ```
    *
    * @param {any} message - The message to apply the hash to
-   * @returns {any} Returns a 20 byte ArrayBuffer
+   * @returns {any} Returns a 28 byte ArrayBuffer
    * @url https://www.espruino.com/Reference#l_crypto_SHA224
    */
   function SHA224(message: any): ArrayBuffer;
 
   /**
    * Performs a SHA256 hash and returns the result as a 32 byte ArrayBuffer
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * toHex(require("crypto").SHA256("Hello")) // returns "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
+   * ```
    *
    * @param {any} message - The message to apply the hash to
-   * @returns {any} Returns a 20 byte ArrayBuffer
+   * @returns {any} Returns a 32 byte ArrayBuffer
    * @url https://www.espruino.com/Reference#l_crypto_SHA256
    */
   function SHA256(message: any): ArrayBuffer;
 
   /**
    * Performs a SHA384 hash and returns the result as a 48 byte ArrayBuffer
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * require("crypto").SHA384("Hello").byteLength // returns 48
+   * toHex(require("crypto").SHA384("Hello")).substr(0,16) // returns "3519fe5ad2c596ef"
+   * ```
    *
    * @param {any} message - The message to apply the hash to
-   * @returns {any} Returns a 20 byte ArrayBuffer
+   * @returns {any} Returns a 48 byte ArrayBuffer
    * @url https://www.espruino.com/Reference#l_crypto_SHA384
    */
   function SHA384(message: any): ArrayBuffer;
 
   /**
    * Performs a SHA512 hash and returns the result as a 64 byte ArrayBuffer
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * require("crypto").SHA512("Hello").byteLength // returns 64
+   * toHex(require("crypto").SHA512("Hello")).substr(0,16) // returns "3615f80c9d293ed7"
+   * ```
    *
    * @param {any} message - The message to apply the hash to
-   * @returns {any} Returns a 32 byte ArrayBuffer
+   * @returns {any} Returns a 64 byte ArrayBuffer
    * @url https://www.espruino.com/Reference#l_crypto_SHA512
    */
   function SHA512(message: any): ArrayBuffer;
 
   /**
-   * Password-Based Key Derivation Function 2 algorithm, using SHA512
+   * Password-Based Key Derivation Function 2 algorithm. By default this creates a 128 bit
+   * key using a single iteration of SHA1 - use the `options` argument to change this.
+   * ```
+   * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
+   * var key = require("crypto").PBKDF2("Secret Passphrase", "salt", {keySize:8, iterations:1000, hasher:"SHA256"});
+   * key.byteLength // returns 32 (8 x 32 bit words)
+   * toHex(key) // returns "28e7deb1f11e34cbb398e60695205f17d98d400e7f47f91388ede01a4486e409"
+   * ```
    *
    * @param {any} passphrase - Passphrase
    * @param {any} salt - Salt for turning passphrase into a key
-   * @param {any} options - Object of Options, `{ keySize: 8 (in 32 bit words), iterations: 10, hasher: 'SHA1'/'SHA224'/'SHA256'/'SHA384'/'SHA512' }`
+   * @param {any} [options] - [optional] Object of Options, `{ keySize: 4 (in 32 bit words, default 4 = 128 bits), iterations: 1 (default 1), hasher: 'SHA1' (default)/'SHA224'/'SHA256'/'SHA384'/'SHA512' }`
    * @returns {any} Returns an `ArrayBuffer`
    * @url https://www.espruino.com/Reference#l_crypto_PBKDF2
    */
-  function PBKDF2(passphrase: any, salt: any, options: any): ArrayBuffer;
+  function PBKDF2(passphrase: any, salt: any, options?: any): ArrayBuffer;
 }
 
 /**
@@ -13631,18 +16820,28 @@ declare module "fs" {
    * List all files in the supplied directory, returning them as an array of strings.
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello");
+   * require("fs").readdir() // e.g. returns ["hello.txt"]
+   * require("fs").readdir().includes("hello.txt") // returns true
+   * ```
    *
    * @param {any} path - The path of the directory to list. If it is not supplied, '' is assumed, which will list the root directory
-   * @returns {any} An array of filename strings (or undefined if the directory couldn't be listed)
+   * @returns {any} An array of filename strings. If the directory can't be listed an exception is thrown (Linux builds return `undefined` instead)
    * @url https://www.espruino.com/Reference#l_fs_readdir
    */
   function readdir(path: any): any;
 
   /**
    * List all files in the supplied directory, returning them as an array of strings.
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello");
+   * require("fs").readdirSync() // e.g. returns ["hello.txt"]
+   * require("fs").readdirSync().includes("hello.txt") // returns true
+   * ```
    *
    * @param {any} path - The path of the directory to list. If it is not supplied, '' is assumed, which will list the root directory
-   * @returns {any} An array of filename strings (or undefined if the directory couldn't be listed)
+   * @returns {any} An array of filename strings. If the directory can't be listed an exception is thrown (Linux builds return `undefined` instead)
    * @url https://www.espruino.com/Reference#l_fs_readdirSync
    */
   function readdirSync(path: any): any;
@@ -13651,20 +16850,28 @@ declare module "fs" {
    * Write the data to the given file
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * require("fs").writeFile("hello.txt", "Hello World") // returns true
+   * require("fs").readFileSync("hello.txt") // returns "Hello World"
+   * ```
    *
    * @param {any} path - The path of the file to write
    * @param {any} data - The data to write to the file
-   * @returns {boolean} True on success, false on failure
+   * @returns {boolean} True on success, or false if no data was written. An exception is thrown if the file can't be opened
    * @url https://www.espruino.com/Reference#l_fs_writeFile
    */
   function writeFile(path: any, data: any): boolean;
 
   /**
    * Write the data to the given file
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello World") // returns true
+   * require("fs").readFileSync("hello.txt") // returns "Hello World"
+   * ```
    *
    * @param {any} path - The path of the file to write
    * @param {any} data - The data to write to the file
-   * @returns {boolean} True on success, false on failure
+   * @returns {boolean} True on success, or false if no data was written. An exception is thrown if the file can't be opened
    * @url https://www.espruino.com/Reference#l_fs_writeFileSync
    */
   function writeFileSync(path: any, data: any): boolean;
@@ -13673,20 +16880,30 @@ declare module "fs" {
    * Append the data to the given file, created a new file if it doesn't exist
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * require("fs").writeFileSync("log.txt", "Line 1\n");
+   * require("fs").appendFile("log.txt", "Line 2\n");
+   * require("fs").readFileSync("log.txt") // returns "Line 1\nLine 2\n"
+   * ```
    *
    * @param {any} path - The path of the file to write
    * @param {any} data - The data to write to the file
-   * @returns {boolean} True on success, false on failure
+   * @returns {boolean} True on success, or false if no data was written. An exception is thrown if the file can't be opened
    * @url https://www.espruino.com/Reference#l_fs_appendFile
    */
   function appendFile(path: any, data: any): boolean;
 
   /**
    * Append the data to the given file, created a new file if it doesn't exist
+   * ```
+   * require("fs").writeFileSync("log.txt", "Line 1\n");
+   * require("fs").appendFileSync("log.txt", "Line 2\n");
+   * require("fs").readFileSync("log.txt") // returns "Line 1\nLine 2\n"
+   * ```
    *
    * @param {any} path - The path of the file to write
    * @param {any} data - The data to write to the file
-   * @returns {boolean} True on success, false on failure
+   * @returns {boolean} True on success, or false if no data was written. An exception is thrown if the file can't be opened
    * @url https://www.espruino.com/Reference#l_fs_appendFileSync
    */
   function appendFileSync(path: any, data: any): boolean;
@@ -13695,9 +16912,13 @@ declare module "fs" {
    * Read all data from a file and return as a string
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello World");
+   * require("fs").readFile("hello.txt") // returns "Hello World"
+   * ```
    *
    * @param {any} path - The path of the file to read
-   * @returns {any} A string containing the contents of the file (or undefined if the file doesn't exist)
+   * @returns {any} A string containing the contents of the file. An exception is thrown if the file can't be read (e.g. if it doesn't exist)
    * @url https://www.espruino.com/Reference#l_fs_readFile
    */
   function readFile(path: any): any;
@@ -13706,9 +16927,13 @@ declare module "fs" {
    * Read all data from a file and return as a string.
    * **Note:** The size of files you can load using this method is limited by the
    * amount of available RAM. To read files a bit at a time, see the `File` class.
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello World");
+   * require("fs").readFileSync("hello.txt") // returns "Hello World"
+   * ```
    *
    * @param {any} path - The path of the file to read
-   * @returns {any} A string containing the contents of the file (or undefined if the file doesn't exist)
+   * @returns {any} A string containing the contents of the file. An exception is thrown if the file can't be read (e.g. if it doesn't exist)
    * @url https://www.espruino.com/Reference#l_fs_readFileSync
    */
   function readFileSync(path: any): any;
@@ -13717,18 +16942,28 @@ declare module "fs" {
    * Delete the given file
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello");
+   * require("fs").unlink("hello.txt") // returns true
+   * require("fs").statSync("hello.txt") // returns undefined - the file no longer exists
+   * ```
    *
    * @param {any} path - The path of the file to delete
-   * @returns {boolean} True on success, or false on failure
+   * @returns {boolean} True on success. An exception is thrown on failure (e.g. if the file doesn't exist)
    * @url https://www.espruino.com/Reference#l_fs_unlink
    */
   function unlink(path: any): boolean;
 
   /**
    * Delete the given file
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello");
+   * require("fs").unlinkSync("hello.txt") // returns true
+   * require("fs").statSync("hello.txt") // returns undefined - the file no longer exists
+   * ```
    *
    * @param {any} path - The path of the file to delete
-   * @returns {boolean} True on success, or false on failure
+   * @returns {boolean} True on success. An exception is thrown on failure (e.g. if the file doesn't exist)
    * @url https://www.espruino.com/Reference#l_fs_unlinkSync
    */
   function unlinkSync(path: any): boolean;
@@ -13738,6 +16973,13 @@ declare module "fs" {
    * fields:
    * size: size in bytes dir: a boolean specifying if the file is a directory or not
    * mtime: A Date structure specifying the time the file was last modified
+   * ```
+   * require("fs").writeFileSync("hello.txt", "Hello World");
+   * var s = require("fs").statSync("hello.txt");
+   * s.size // returns 11
+   * s.dir // returns false
+   * s.mtime instanceof Date // returns true
+   * ```
    *
    * @param {any} path - The path of the file to get information on
    * @returns {any} An object describing the file, or undefined on failure
@@ -13763,31 +17005,48 @@ declare module "fs" {
    * Create the directory
    * NOTE: Espruino does not yet support Async file IO, so this function behaves like
    * the 'Sync' version.
+   * ```
+   * var fs = require("fs");
+   * fs.mkdir("logs") // returns true
+   * fs.writeFileSync("logs/today.txt", "Hello");
+   * fs.statSync("logs").dir // returns true
+   * ```
    *
    * @param {any} path - The name of the directory to create
-   * @returns {boolean} True on success, or false on failure
+   * @returns {boolean} True on success. An exception is thrown on failure (e.g. if the directory already exists)
    * @url https://www.espruino.com/Reference#l_fs_mkdir
    */
   function mkdir(path: any): boolean;
 
   /**
    * Create the directory
+   * ```
+   * var fs = require("fs");
+   * fs.mkdirSync("logs") // returns true
+   * fs.writeFileSync("logs/today.txt", "Hello");
+   * fs.statSync("logs").dir // returns true
+   * ```
    *
    * @param {any} path - The name of the directory to create
-   * @returns {boolean} True on success, or false on failure
+   * @returns {boolean} True on success. An exception is thrown on failure (e.g. if the directory already exists)
    * @url https://www.espruino.com/Reference#l_fs_mkdirSync
    */
   function mkdirSync(path: any): boolean;
 
   /**
    * Reformat the connected media to a FAT filesystem
-   * @returns {boolean} True on success, or false on failure
+   * @returns {boolean} True on success. An exception is thrown if formatting fails
    * @url https://www.espruino.com/Reference#l_fs_mkfs
    */
   function mkfs(): boolean;
 
   /**
    * Pipe this file to a destination stream (object which has a `.write(data)` method).
+   * ```
+   * require("fs").writeFileSync("log.txt", "Hello World");
+   * require("fs").pipe(E.openFile("log.txt","r"), {write:print}, {chunkSize:6});
+   * // prints "Hello " then "World"
+   * ```
    *
    * @param {any} source - The source file/stream that will send content.
    * @param {any} destination - The destination file/stream that will receive content from the source.
@@ -13891,6 +17150,13 @@ declare module "http" {
    * When a request to the server is made, the callback is called. In the callback
    * you can use the methods on the response (`httpSRs`) to send data. You can also
    * add `request.on('data',function() { ... })` to listen for POSTed data
+   * ```
+   * require("http").createServer(function (req, res) {
+   *   res.writeHead(200, {"Content-Type": "text/plain"});
+   *   res.end("Hello World");
+   * }).listen(8080);
+   * // visiting http://<device ip>:8080 shows "Hello World"
+   * ```
    *
    * @param {any} callback - A function(request,response) that will be called when a connection is made
    * @returns {any} Returns a new httpSrv object
@@ -14018,6 +17284,14 @@ declare module "net" {
    * When a request to the server is made, the callback is called. In the callback
    * you can use the methods on the connection to send data. You can also add
    * `connection.on('data',function() { ... })` to listen for received data
+   * ```
+   * var server = require("net").createServer(function(socket) {
+   *   socket.on("data", function(data) {
+   *     socket.end("You said: "+data); // reply, then close the connection
+   *   });
+   * });
+   * server.listen(1234);
+   * ```
    *
    * @param {any} callback - A `function(connection)` that will be called when a connection is made
    * @returns {any} Returns a new Server Object
@@ -14027,6 +17301,14 @@ declare module "net" {
 
   /**
    * Create a TCP socket connection
+   * ```
+   * require("net").connect({host:"192.168.1.50", port:1234}, function(socket) {
+   *   socket.on("data", function(data) { print("Got", data); });
+   *   socket.on("close", function() { print("Closed"); });
+   *   socket.write("Hello");
+   * });
+   * // prints "Got You said: Hello" then "Closed" (for the server in `net.createServer`)
+   * ```
    *
    * @param {any} options - An object containing host,port fields
    * @param {any} callback - A `function(sckt)` that will be called  with the socket when a connection is made. You can then call `sckt.write(...)` to send data, and `sckt.on('data', function(data) { ... })` and `sckt.on('close', function() { ... })` to deal with the response.
@@ -14047,6 +17329,19 @@ declare module "net" {
 declare module "dgram" {
   /**
    * Create a UDP socket
+   * ```
+   * var dgram = require("dgram");
+   * // receive messages
+   * var server = dgram.createSocket("udp4");
+   * server.on("message", function(msg, info) {
+   *   print("Got", msg, "from", info.address);
+   * });
+   * server.bind(1234);
+   * // send a message
+   * var client = dgram.createSocket("udp4");
+   * client.send("Hello", 1234, "192.168.1.50");
+   * // prints "Got Hello from 192.168.1.42" on the receiving device
+   * ```
    *
    * @param {any} type - Socket type to create e.g. 'udp4'. Or options object { type: 'udp4', reuseAddr: true, recvBufferSize: 1024 }
    * @param {any} callback - A `function(sckt)` that will be called  with the socket when a connection is made. You can then call `sckt.send(...)` to send data, and `sckt.on('message', function(data) { ... })` and `sckt.on('close', function() { ... })` to deal with the response.
@@ -14070,7 +17365,7 @@ declare module "tls" {
    * Options can have `ca`, `key` and `cert` fields, which should be the decoded
    * content of the certificate.
    * ```
-   * var options = url.parse("localhost:1234");
+   * var options = url.parse("https://localhost:1234");
    * options.key = atob("MIIJKQ ... OZs08C");
    * options.cert = atob("MIIFi ... Uf93rN+");
    * options.ca = atob("MIIFgDCC ... GosQML4sc=");
@@ -14132,6 +17427,12 @@ declare module "Wifi" {
    * * ssid - The SSID of the access point to which the association was established
    * * mac - The BSSID/mac address of the access point
    * * channel - The wifi channel used (an integer, 1..14)
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.on('associated', function(details) {
+   *   print("Associated with", details.ssid, "on channel", details.channel);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14146,6 +17447,12 @@ declare module "Wifi" {
    * * ssid - The SSID of the access point from which the association was lost
    * * mac - The BSSID/mac address of the access point
    * * reason - The reason for the disconnection (string)
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.on('disconnected', function(details) {
+   *   print("Disconnected from WiFi:", details.reason);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14158,6 +17465,11 @@ declare module "Wifi" {
    * associated access point changes. The details include:
    * * oldMode - The old auth mode (string: open, wep, wpa, wpa2, wpa_wpa2)
    * * newMode - The new auth mode (string: open, wep, wpa, wpa2, wpa_wpa2)
+   * ```
+   * require("Wifi").on('auth_change', function(details) {
+   *   print("Auth mode changed from", details.oldMode, "to", details.newMode);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14168,6 +17480,11 @@ declare module "Wifi" {
   /**
    * The 'dhcp_timeout' event is called when a DHCP request to the connected access
    * point fails and thus no IP address could be acquired (or renewed).
+   * ```
+   * require("Wifi").on('dhcp_timeout', function() {
+   *   print("Couldn't get an IP address");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_Wifi_dhcp_timeout
@@ -14184,6 +17501,12 @@ declare module "Wifi" {
    * * ip - The IP address obtained as string
    * * netmask - The network's IP range mask as string
    * * gw - The network's default gateway as string
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.on('connected', function(details) {
+   *   print("We have an IP address:", wifi.getIP().ip);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14195,6 +17518,11 @@ declare module "Wifi" {
    * The 'sta_joined' event is called when a station establishes an association (i.e.
    * connects) with the esp8266's access point. The details include:
    * * mac - The MAC address of the station in string format (00:00:00:00:00:00)
+   * ```
+   * require("Wifi").on('sta_joined', function(details) {
+   *   print("Device", details.mac, "connected to our access point");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14206,6 +17534,11 @@ declare module "Wifi" {
    * The 'sta_left' event is called when a station disconnects from the esp8266's
    * access point (or its association times out?). The details include:
    * * mac - The MAC address of the station in string format (00:00:00:00:00:00)
+   * ```
+   * require("Wifi").on('sta_left', function(details) {
+   *   print("Device", details.mac, "left our access point");
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14218,6 +17551,11 @@ declare module "Wifi" {
    * station by the esp8266's access point. The details include:
    * * mac - The MAC address of the station in string format (00:00:00:00:00:00)
    * * rssi - The signal strength in dB of the probe request
+   * ```
+   * require("Wifi").on('probe_recv', function(details) {
+   *   print("Probe from", details.mac, "RSSI", details.rssi);
+   * });
+   * ```
    * @param {string} event - The event to listen to.
    * @param {(details: any) => void} callback - A function that is executed when the event occurs. Its arguments are:
    * * `details` An object with event details
@@ -14230,6 +17568,11 @@ declare module "Wifi" {
    * It is OK to call `disconnect` to turn off station mode even if no connection
    * exists (for example, connection attempts may be failing). Station mode can be
    * re-enabled by calling `connect` or `scan`.
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.disconnect(); // stop being a station...
+   * wifi.startAP("my-ssid", {password:"my-password", authMode:"wpa_wpa2"}); // ...and be an access point
+   * ```
    *
    * @param {any} [callback] - [optional] An `callback()` function to be called back on disconnection. The callback function receives no argument.
    * @url https://www.espruino.com/Reference#l_Wifi_disconnect
@@ -14239,6 +17582,13 @@ declare module "Wifi" {
   /**
    * Stop being an access point and disable the AP operation mode. AP mode can be
    * re-enabled by calling `startAP`.
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.stopAP(); // don't act as an access point - just connect to one
+   * wifi.connect("my-ssid", {password:"my-password"}, function(err) {
+   *   print("connected? err=", err, "info=", wifi.getIP());
+   * });
+   * ```
    *
    * @param {any} [callback] - [optional] An `callback()` function to be called back on successful stop. The callback function receives no argument.
    * @url https://www.espruino.com/Reference#l_Wifi_stopAP
@@ -14274,6 +17624,13 @@ declare module "Wifi" {
    *   use its own timeout and the `getDetails().status` field.
    * * the `connect` call automatically enabled station mode, it can be disabled
    *   again by calling `disconnect`.
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.connect("my-ssid", {password:"my-password"}, function(err) {
+   *   if (err) return print("Connection error:", err);
+   *   print("Connected! IP address is", wifi.getIP().ip);
+   * });
+   * ```
    *
    * @param {any} ssid - The access point network id.
    * @param {any} [options] - [optional] Connection options.
@@ -14296,6 +17653,19 @@ declare module "Wifi" {
    * * in order to perform the scan the station mode is turned on and remains on, use
    *   Wifi.disconnect() to turn it off again, if desired.
    * * only one scan can be in progress at a time.
+   * * on ESP32 and ESP8266 the callback is called with just the list of access
+   *   points, `callback(ap_list)`, rather than `callback(err, ap_list)`.
+   * ```
+   * // ESP32 / ESP8266
+   * require("Wifi").scan(function(aps) {
+   *   aps.forEach(function(ap) { print(ap.ssid, ap.rssi); });
+   * });
+   * // Espruino WiFi
+   * require("Wifi").scan(function(err, aps) {
+   *   if (err) return print("Error:", err);
+   *   aps.forEach(function(ap) { print(ap.ssid, ap.rssi); });
+   * });
+   * ```
    *
    * @param {any} callback - A `callback(err, ap_list)` function to be called back on completion. `err==null` and `ap_list` is an array on success, or `err` is an error string and `ap_list` is undefined on failure.
    * @param {any} options - [2v30+ ESP32] Optional options for scanning `{ passive: bool }`
@@ -14324,6 +17694,13 @@ declare module "Wifi" {
    *   netmask, this is a future enhancement.
    * * the `startAP` call automatically enables AP mode. It can be disabled again by
    *   calling `stopAP`.
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.startAP("my-ssid", {password:"my-password", authMode:"wpa2"}, function(err) {
+   *   if (err) return print("Error:", err);
+   *   print("Access point started at", wifi.getAPIP().ip); // eg. 192.168.4.1
+   * });
+   * ```
    *
    * @param {any} ssid - The network id.
    * @param {any} [options] - [optional] Configuration options.
@@ -14351,6 +17728,10 @@ declare module "Wifi" {
    *   no power saving is possible.
    * * `savedMode` - The saved operation mode which will be applied at boot time:
    *   `off`, `sta`, `ap`, `sta+ap`.
+   * ```
+   * var s = require("Wifi").getStatus();
+   * print("Station:", s.station, "Access point:", s.ap);
+   * ```
    *
    * @param {any} callback - Optional `callback(status)` function to be called back with the current Wifi status, i.e. the same object as returned directly.
    * @returns {any} An object representing the current WiFi status, if available immediately.
@@ -14372,6 +17753,9 @@ declare module "Wifi" {
    * Note: esp8266 SDK programmers may be missing an `"opmode"` option to set the
    * sta/ap/sta+ap operation mode. Please use connect/scan/disconnect/startAP/stopAP,
    * which all set the esp8266 `opmode` indirectly.
+   * ```
+   * require("Wifi").setConfig({powersave : "ps-poll"}); // save power when connected
+   * ```
    *
    * @param {any} settings - An object with the configuration settings to change.
    * @url https://www.espruino.com/Reference#l_Wifi_setConfig
@@ -14395,6 +17779,10 @@ declare module "Wifi" {
    * * `authMode` - the authentication used: `open`, `wpa`, `wpa2`, `wpa_wpa2` (not
    *   currently supported).
    * * `savedSsid` - the SSID to connect to automatically at boot time, null if none.
+   * ```
+   * var d = require("Wifi").getDetails();
+   * if (d.status == "connected") print("Connected to", d.ssid, "RSSI", d.rssi);
+   * ```
    *
    * @param {any} [callback] - [optional] An `callback(details)` function to be called back with the wifi details, i.e. the same object as returned directly.
    * @returns {any} An object representing the wifi station details, if available immediately.
@@ -14417,6 +17805,10 @@ declare module "Wifi" {
    * * `maxConn` - Max number of station connections supported.
    * * `savedSsid` - the SSID to broadcast automatically at boot time, null if the
    *   access point is to be disabled at boot.
+   * ```
+   * var d = require("Wifi").getAPDetails();
+   * print(d.stations.length, "devices are connected to our access point");
+   * ```
    *
    * @param {any} [callback] - [optional] A `callback(details)` function to be called back with the current access point details, i.e. the same object as returned directly.
    * @returns {any} An object representing the current access point details, if available immediately.
@@ -14436,6 +17828,12 @@ declare module "Wifi" {
    * * phy (11b/g/n)
    * * powersave setting
    * * DHCP hostname
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.connect("my-ssid", {password:"my-password"}, function(err) {
+   *   if (!err) wifi.save(); // reconnect automatically after a reboot
+   * });
+   * ```
    *
    * @param {any} what - An optional parameter to specify what to save, on the esp8266 the two supported values are `clear` and `sta+ap`. The default is `sta+ap`
    * @url https://www.espruino.com/Reference#l_Wifi_save
@@ -14444,6 +17842,9 @@ declare module "Wifi" {
 
   /**
    * Restores the saved Wifi configuration from flash. See `Wifi.save()`.
+   * ```
+   * require("Wifi").restore(); // apply the configuration saved with Wifi.save()
+   * ```
    * @url https://www.espruino.com/Reference#l_Wifi_restore
    */
   function restore(): void;
@@ -14455,6 +17856,11 @@ declare module "Wifi" {
    * * gw - The network gateway as string (ESP8266/ESP32 only)
    * * mac - The MAC address as string of the form 00:00:00:00:00:00
    * Note that the `ip`, `netmask`, and `gw` fields are omitted if no connection is established:
+   * ```
+   * var wifi = require("Wifi");
+   * print("IP address is", wifi.getIP().ip);
+   * print("MAC address is", wifi.getIP().mac);
+   * ```
    *
    * @param {any} [callback] - [optional] A `callback(err, ipinfo)` function to be called back with the IP information.
    * @returns {any} An object representing the station IP information, if available immediately (**ONLY** on ESP8266/ESP32).
@@ -14468,6 +17874,9 @@ declare module "Wifi" {
    * * netmask - The interface netmask as string
    * * gw - The network gateway as string
    * * mac - The MAC address as string of the form 00:00:00:00:00:00
+   * ```
+   * print("Access point IP is", require("Wifi").getAPIP().ip); // eg. 192.168.4.1
+   * ```
    *
    * @param {any} [callback] - [optional] A `callback(err, ipinfo)` function to be called back with the the IP information.
    * @returns {any} An object representing the esp8266's Access Point IP information, if available immediately (**ONLY** on ESP8266/ESP32).
@@ -14480,6 +17889,11 @@ declare module "Wifi" {
    * argument. If the lookup fails, the callback is invoked with a null argument.
    * **Note:** only a single hostname lookup can be made at a time, concurrent
    * lookups are not supported.
+   * ```
+   * require("Wifi").getHostByName("www.espruino.com", function(ip) {
+   *   print(ip); // the IP address as an integer, or null on failure
+   * });
+   * ```
    *
    * @param {any} hostname - The hostname to lookup.
    * @param {any} callback - The `callback(ip)` to invoke when the IP is returned. `ip==null` on failure.
@@ -14490,6 +17904,9 @@ declare module "Wifi" {
   /**
    * Returns the hostname announced to the DHCP server and broadcast via mDNS when
    * connecting to an access point.
+   * ```
+   * require("Wifi").getHostname() // e.g. returns "espruino"
+   * ```
    *
    * @param {any} [callback] - [optional] A `callback(hostname)` function to be called back with the hostname.
    * @returns {any} The currently configured hostname, if available immediately.
@@ -14504,6 +17921,11 @@ declare module "Wifi" {
    * currently exists changing the hostname will cause a disconnect and reconnect in
    * order to transmit the change to the DHCP server. The mDNS announcement also
    * includes an announcement for the "espruino" service.
+   * ```
+   * var wifi = require("Wifi");
+   * wifi.setHostname("mydevice"); // the device may be visible as mydevice.local
+   * wifi.connect("my-ssid", {password:"my-password"});
+   * ```
    *
    * @param {any} hostname - The new hostname.
    * @param {any} [callback] - [optional] A `callback()` function to be called back when the hostname is set
@@ -14518,6 +17940,9 @@ declare module "Wifi" {
    * determines how often the time server is queried and Espruino's time is
    * synchronized. The initial synchronization occurs asynchronously after setSNTP
    * returns.
+   * ```
+   * require("Wifi").setSNTP("us.pool.ntp.org", 0); // keep the clock in sync, UTC
+   * ```
    *
    * @param {any} server - The NTP server to query, for example, `us.pool.ntp.org`
    * @param {any} tz_offset - Local time zone offset in the range -11..13.
@@ -14530,6 +17955,11 @@ declare module "Wifi" {
    * * `ip` IP address as string (e.g. "192.168.5.100")
    * * `gw` The network gateway as string (e.g. "192.168.5.1")
    * * `netmask` The interface netmask as string (e.g. "255.255.255.0")
+   * ```
+   * require("Wifi").setIP({ip:"192.168.1.100", gw:"192.168.1.1", netmask:"255.255.255.0"}, function(err) {
+   *   if (err) print("Error:", err);
+   * });
+   * ```
    *
    * @param {any} settings - Configuration settings
    * @param {any} callback - A `callback(err)` function to invoke when ip is set. `err==null` on success, or a string on failure.
@@ -14542,6 +17972,11 @@ declare module "Wifi" {
    * * `ip` IP address as string (e.g. "192.168.5.100")
    * * `gw` The network gateway as string (e.g. "192.168.5.1")
    * * `netmask` The interface netmask as string (e.g. "255.255.255.0")
+   * ```
+   * require("Wifi").setAPIP({ip:"192.168.5.1", gw:"192.168.5.1", netmask:"255.255.255.0"}, function(err) {
+   *   if (err) print("Error:", err);
+   * });
+   * ```
    *
    * @param {any} settings - Configuration settings
    * @param {any} callback - A `callback(err)` function to invoke when ip is set. `err==null` on success, or a string on failure.
@@ -14552,6 +17987,11 @@ declare module "Wifi" {
   /**
    * Issues a ping to the given host, and calls a callback with the time when the
    * ping is received.
+   * ```
+   * require("Wifi").ping("192.168.1.1", function(time) {
+   *   print("Ping took", time, "ms");
+   * });
+   * ```
    *
    * @param {any} hostname - The host to ping
    * @param {any} callback - A `callback(time)` function to invoke when a ping is received
@@ -14565,6 +18005,12 @@ declare module "Wifi" {
    * * `false` = 115200
    * * `1843200` (or any number) = use a specific baud rate. * e.g.
    * `wifi.turbo(true,callback)` or `wifi.turbo(1843200,callback)`
+   * ```
+   * // Espruino WiFi: talk to the WiFi module at 921600 baud
+   * require("Wifi").turbo(true, function() {
+   *   print("Turbo mode on");
+   * });
+   * ```
    *
    * @param {any} enable - true (or a baud rate as a number) to enable, false to disable
    * @param {any} callback - A `callback()` function to invoke when turbo mode has been set
@@ -14610,6 +18056,15 @@ declare module "WIZnet" {
  */
 declare module "tensorflow" {
   /**
+   * ```
+   * // a TensorFlow Lite model that approximates Math.sin(x)
+   * // the model must be in RAM as a flat string, so copy it out of Storage
+   * var model = E.toFlatString(require("Storage").read("sine.tflite"));
+   * var tf = require("tensorflow").create(2048, model);
+   * tf.getInput()[0] = 1.5; // set the input
+   * tf.invoke(); // run the model
+   * tf.getOutput()[0] // returns 0.959 - close to Math.sin(1.5) (0.997)
+   * ```
    *
    * @param {number} arenaSize - The TensorFlow Arena size
    * @param {any} model - The model to use - this should be a flat array/string
@@ -14690,6 +18145,9 @@ declare module "tv" {
 declare module "Flash" {
   /**
    * Returns the start and length of the flash page containing the given address.
+   * ```
+   * require("Flash").getPage(0x08004000) // e.g. returns {addr:0x08004000, length:16384}
+   * ```
    *
    * @param {number} addr - An address in memory
    * @returns {any} An object of the form `{ addr : #, length : #}`, where `addr` is the start address of the page, and `length` is the length of it (in bytes). Returns undefined if no page at address
@@ -14704,6 +18162,10 @@ declare module "Flash" {
    * The memory areas returned are on page boundaries. This means that you can safely
    * erase the page containing any address here, and you won't risk deleting part of
    * the Espruino firmware.
+   * ```
+   * var free = require("Flash").getFree();
+   * // e.g. [ { addr: 0x08004000, length: 16384 }, ... ]
+   * ```
    * @returns {any} Array of objects with `addr` and `length` properties
    * @url https://www.espruino.com/Reference#l_Flash_getFree
    */
@@ -14711,6 +18173,13 @@ declare module "Flash" {
 
   /**
    * Erase a page of flash memory
+   * ```
+   * var f = require("Flash");
+   * var addr = f.getFree()[0].addr; // a page of flash that isn't used
+   * f.erasePage(addr);
+   * f.write("Hello World!", addr);
+   * E.toString(f.read(12, addr)) // returns "Hello World!"
+   * ```
    *
    * @param {any} addr - An address in the page that is to be erased
    * @url https://www.espruino.com/Reference#l_Flash_erasePage
@@ -14723,6 +18192,13 @@ declare module "Flash" {
    * you're writing data into an area that you have already written (so `read`
    * doesn't return all `0xFF`) you'll need to call `erasePage` to clear the entire
    * page.
+   * ```
+   * var f = require("Flash");
+   * var addr = f.getFree()[0].addr; // a page of flash that isn't used
+   * f.erasePage(addr);
+   * f.write("Hello World!", addr);
+   * E.toString(f.read(12, addr)) // returns "Hello World!"
+   * ```
    *
    * @param {any} data - The data to write
    * @param {number} addr - The address to start writing from
@@ -14732,6 +18208,13 @@ declare module "Flash" {
 
   /**
    * Read flash memory from the given address
+   * ```
+   * var f = require("Flash");
+   * var addr = f.getFree()[0].addr; // a page of flash that isn't used
+   * f.erasePage(addr);
+   * f.write("Hello World!", addr);
+   * E.toString(f.read(12, addr)) // returns "Hello World!"
+   * ```
    *
    * @param {number} length - The amount of data to read (in bytes)
    * @param {number} addr - The address to start reading from
@@ -14764,6 +18247,10 @@ declare module "Storage" {
    * Erase the flash storage area. This will remove all files created with
    * `require("Storage").write(...)` as well as any code saved with `save()` or
    * `E.setBootCode()`.
+   * ```
+   * require("Storage").eraseAll(); // delete ALL files
+   * require("Storage").list() // returns []
+   * ```
    * @url https://www.espruino.com/Reference#l_Storage_eraseAll
    */
   function eraseAll(): void;
@@ -14773,6 +18260,12 @@ declare module "Storage" {
    * **Note:** This function should be used with normal files, and not `StorageFile`s
    * created with `require("Storage").open(filename, ...)`. To erase those, use
    * `require("Storage").open(..., "r").erase()`.
+   * ```
+   * var s = require("Storage");
+   * s.write("test.txt", "Hello");
+   * s.erase("test.txt");
+   * s.read("test.txt") // returns undefined
+   * ```
    *
    * @param {any} name - The filename - max 28 characters (case sensitive)
    * @url https://www.espruino.com/Reference#l_Storage_erase
@@ -14790,6 +18283,13 @@ declare module "Storage" {
    * will keep their code stored in flash memory.
    * **Note:** This function should be used with normal files, and not `StorageFile`s
    * created with `require("Storage").open(filename, ...)`
+   * ```
+   * var s = require("Storage");
+   * s.write("test.txt", "Hello World");
+   * s.read("test.txt") // returns "Hello World"
+   * s.read("test.txt", 6, 5) // returns "World"
+   * s.read("missing.txt") // returns undefined
+   * ```
    *
    * @param {any} name - The filename - max 28 characters (case sensitive)
    * @param {number} [offset] - [optional] The offset in bytes to start from
@@ -14806,6 +18306,12 @@ declare module "Storage" {
    * an exception if the data in the file is not valid JSON.
    * **Note:** This function should be used with normal files, and not `StorageFile`s
    * created with `require("Storage").open(filename, ...)`
+   * ```
+   * var s = require("Storage");
+   * s.writeJSON("settings.json", {brightness:5, alarms:[7,8]});
+   * s.readJSON("settings.json").alarms // returns [7,8]
+   * s.readJSON("missing.json", true) // returns undefined
+   * ```
    *
    * @param {any} name - The filename - max 28 characters (case sensitive)
    * @param {boolean} noExceptions - If true and the JSON is not valid, just return `undefined` - otherwise an `Exception` is thrown
@@ -14825,6 +18331,13 @@ declare module "Storage" {
    *   Uint8Array(require("Storage").readArrayBuffer("x"))`
    * **Note:** This function should be used with normal files, and not `StorageFile`s
    * created with `require("Storage").open(filename, ...)`
+   * ```
+   * var s = require("Storage");
+   * s.write("data.bin", new Uint8Array([1,2,3,4]));
+   * var a = new Uint8Array(s.readArrayBuffer("data.bin"));
+   * a[2] // returns 3
+   * new DataView(s.readArrayBuffer("data.bin")).getUint16(0) // returns 0x0102
+   * ```
    *
    * @param {any} name - The filename - max 28 characters (case sensitive)
    * @returns {any} An ArrayBuffer containing data from the file, or undefined
@@ -14887,6 +18400,12 @@ declare module "Storage" {
    * string but contained characters in the UTF8 codepoint range, when saved it won't end up getting reloaded as a UTF8 string.
    * It does mean that you cannot parse the file with just `JSON.parse` as it's no longer standard JSON but is JS,
    * so you must use `Storage.readJSON`
+   * ```
+   * var s = require("Storage");
+   * s.writeJSON("settings.json", {brightness:5, name:"Bob"});
+   * s.read("settings.json") // returns '{brightness:5,name:"Bob"}' (compact, not strict JSON)
+   * s.readJSON("settings.json").name // returns "Bob"
+   * ```
    *
    * @param {any} name - The filename - max 28 characters (case sensitive)
    * @param {any} data - The JSON data to write
@@ -14953,6 +18472,12 @@ declare module "Storage" {
    * become garbled when compaction happens. To avoid this, call `eraseFiles` before
    * uploading data that you intend to reference to ensure that uploaded files are
    * right at the start of flash and cannot be compacted further.
+   * ```
+   * var s = require("Storage");
+   * s.getStats().trashBytes // e.g. returns 1024 - space used by deleted files
+   * s.compact();
+   * s.getStats().trashBytes // returns 0
+   * ```
    *
    * @param {boolean} [showMessage] - [optional] If true, an overlay message will be displayed on the screen while compaction is happening. Default is false.
    * @url https://www.espruino.com/Reference#l_Storage_compact
@@ -14962,6 +18487,9 @@ declare module "Storage" {
   /**
    * This writes information about all blocks in flash memory to the console - and is
    * only useful for debugging flash storage.
+   * ```
+   * require("Storage").debug(); // print details of every block in Storage
+   * ```
    * @url https://www.espruino.com/Reference#l_Storage_debug
    */
   function debug(): void;
@@ -14971,6 +18499,9 @@ declare module "Storage" {
    * may be more bytes available, but this represents the maximum size of file that
    * can be written.
    * **NOTE:** `checkInternalFlash` is only useful on DICKENS devices - other devices don't use two different flash banks
+   * ```
+   * require("Storage").getFree() // e.g. returns 3963904
+   * ```
    *
    * @param {boolean} checkInternalFlash - Check the internal flash (rather than external SPI flash).  Default false, so will check external storage
    * @returns {number} The amount of free bytes
@@ -15001,6 +18532,10 @@ declare module "Storage" {
   /**
    * Writes a lookup table for files into Bangle.js's storage. This allows any file
    * stored up to that point to be accessed quickly.
+   * ```
+   * // Bangle.js: speed up access to all the files currently in Storage
+   * require("Storage").optimise();
+   * ```
    * @url https://www.espruino.com/Reference#l_Storage_optimise
    */
   function optimise(): void;
@@ -15010,6 +18545,17 @@ declare module "Storage" {
    * (normal read/write operations only write the entire file).
    * Please see `StorageFile` for more information (and examples).
    * **Note:** These files write through immediately - they do not need closing.
+   * ```
+   * var f = require("Storage").open("log.csv", "a"); // append
+   * f.write(getTime()+","+E.getTemperature()+"\n");
+   * // later...
+   * var f = require("Storage").open("log.csv", "r");
+   * var l = f.readLine();
+   * while (l!==undefined) {
+   *   print(l);
+   *   l = f.readLine();
+   * }
+   * ```
    *
    * @param {any} name - The filename - max **27** characters (case sensitive)
    * @param {any} mode - The open mode - must be either `'r'` for read,`'w'` for write , or `'a'` for append
@@ -15031,6 +18577,11 @@ declare module "Storage" {
 declare module "timer" {
   /**
    * See `require("timer").get` for details of the fields in each timer.
+   * ```
+   * var timer = require("timer");
+   * var id = timer.add({type:"EXEC", fn:function(){}, time:10000});
+   * timer.list()[id].type // returns "EXEC"
+   * ```
    * @returns {any} Return a list of objects representing active timers
    * @url https://www.espruino.com/Reference#l_timer_list
    */
@@ -15113,6 +18664,12 @@ declare module "timer" {
   function add(timer: any): number;
 
   /**
+   * ```
+   * var timer = require("timer");
+   * var id = timer.add({type:"EXEC", fn:function(){}, time:10000});
+   * timer.remove(id) // returns true
+   * timer.remove(id) // returns false - already removed
+   * ```
    *
    * @param {number} timerID - The ID of the timer to remove
    * @returns {boolean} `true` on success or `false` if there was no timer with that ID
