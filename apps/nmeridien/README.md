@@ -1,8 +1,10 @@
 # Meridien by Norulab
 
-Meridien shows your local time and a second time zone on Bangle.js 2. A turquoise marker follows the second zone on the 24-hour scale. The lower time includes a day indicator when the two zones fall on different dates.
+Meridien shows your local time and a second time zone on both generations of Bangle.js. A turquoise marker follows the second zone on the 24-hour scale. The lower time includes a day indicator when the two zones fall on different dates.
 
 ![Meridien at 23:45 local time with the second zone at 05:30 the next day](screenshot.png)
+
+![Meridien on the 240 × 240 display of the original Bangle.js](screenshot-banglejs1.png)
 
 Open **Settings → Apps → Meridien → Second zone** to set the second zone’s offset from UTC. It starts at UTC and changes in 15-minute steps, from UTC−12 to UTC+14. Adjust the offset when the destination enters or leaves daylight saving time. The clock follows the watch’s 12- or 24-hour time setting.
 

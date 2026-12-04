@@ -2,13 +2,14 @@
   "id": "nmeridien",
   "name": "Meridien by Norulab",
   "shortName": "Meridien",
-  "version": "0.01",
+  "version": "0.02",
   "type": "clock",
   "icon": "app.png",
   "author": "Norulab",
   "description": "Local time and a second time zone with an adjustable UTC offset in quarter hours. A turquoise marker tracks the second zone on a 24-hour scale.",
   "tags": "clock",
   "supports": [
+    "BANGLEJS",
     "BANGLEJS2"
   ],
   "storage": [
@@ -35,6 +36,9 @@
   "screenshots": [
     {
       "url": "screenshot.png"
+    },
+    {
+      "url": "screenshot-banglejs1.png"
     }
   ]
 }
