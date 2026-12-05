@@ -1,0 +1,32 @@
+{
+  "app": "nmeridien",
+  "tests": [
+    {
+      "description": "Install the clock and open it by its launcher entry",
+      "steps": [
+        {"t":"assert", "js":"require('Storage').readJSON('nmeridien.info').src", "is":"equal", "to":"'nmeridien.app.js'"},
+        {"t":"assert", "js":"require('Storage').readJSON('nmeridien.info').type", "is":"equal", "to":"'clock'"},
+        {"t":"assert", "js":"g.imageMetrics(require('Storage').read('nmeridien.img')).width", "is":"equal", "to":48},
+        {"t":"load", "fn":"nmeridien.app.js"},
+        {"t":"assert", "js":"Bangle.CLOCK", "is":"truthy"}
+      ]
+    },
+    {
+      "description": "Apply the stored offset after restart, redraw on wake, and release the clock UI",
+      "steps": [
+        {"t":"cmd", "js":"E.showMenu = function(menu) { global.zoneMenu = menu; };"},
+        {"t":"cmd", "js":"eval(require('Storage').read('nmeridien.settings.js'))(function(){});"},
+        {"t":"cmd", "js":"zoneMenu['Second zone'].onchange(-210);"},
+        {"t":"assert", "js":"require('Storage').readJSON('nmeridien.json').offset", "is":"equal", "to":-210},
+        {"t":"jsonfile", "name":"setting.json", "json":{"12hour":false,"timezone":0}},
+        {"t":"load", "fn":"nmeridien.app.js"},
+        {"t":"cmd", "js":"E.setTimeZone(0); global.clockTime = new Date('2026-01-02T02:45:00Z'); var systemDate = Date; global.Date = function() { return clockTime; }; Date.parse = systemDate.parse; Date.now = systemDate.now;", "text":"Fix the instant used when the clock redraws after waking"},
+        {"t":"cmd", "js":"global.labels = []; var original = g.drawString; g.drawString = function(text,x,y) { labels.push(text); return original.call(g,text,x,y); };"},
+        {"t":"cmd", "js":"Bangle.emit('lcdPower', false); Bangle.emit('lcdPower', true);"},
+        {"t":"assert", "js":"labels.includes('02:45') && labels.includes('23:15') && labels.includes('UTC-03:30 -1d')", "is":"truthy"},
+        {"t":"cmd", "js":"Bangle.setUI(); labels = []; Bangle.emit('lcdPower', true);"},
+        {"t":"assert", "js":"labels.length", "is":"equal", "to":0}
+      ]
+    }
+  ]
+}
