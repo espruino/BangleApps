@@ -11,3 +11,7 @@ To try the clock in a browser, choose your watch model in the App Loader and sel
 Open **Settings → Apps → Meridien → Second zone** to set the second zone’s offset from UTC. It starts at UTC and changes in 15-minute steps, from UTC−12 to UTC+14. Adjust the offset when the destination enters or leaves daylight saving time. The clock follows the watch’s 12- or 24-hour time setting.
 
 Copyright (c) 2026 Norulab. [MIT license](https://github.com/espruino/BangleApps/blob/master/LICENSE)
+
+<a href="https://norulab.com/"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="56" height="56" alt="Norulab"></a>
+
+[Install Méridien with the Norulab guide](https://norulab.com/en/watch-faces/#meridien-banglejs2)
