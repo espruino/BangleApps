@@ -8,6 +8,7 @@
   "author": "Norulab",
   "description": "Local time and a second time zone with an adjustable UTC offset in quarter hours. A turquoise marker tracks the second zone on a 24-hour scale.",
   "tags": "clock",
+  "allow_emulator": true,
   "supports": [
     "BANGLEJS",
     "BANGLEJS2"

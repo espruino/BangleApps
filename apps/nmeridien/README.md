@@ -6,6 +6,8 @@ Meridien shows your local time and a second time zone on both generations of Ban
 
 ![Meridien on the 240 × 240 display of the original Bangle.js](screenshot-banglejs1.png)
 
+To try the clock in a browser, choose your watch model in the App Loader and select **Try in Emulator** on the Meridien listing. The clock runs in a separate window.
+
 Open **Settings → Apps → Meridien → Second zone** to set the second zone’s offset from UTC. It starts at UTC and changes in 15-minute steps, from UTC−12 to UTC+14. Adjust the offset when the destination enters or leaves daylight saving time. The clock follows the watch’s 12- or 24-hour time setting.
 
 Copyright (c) 2026 Norulab. [MIT license](https://github.com/espruino/BangleApps/blob/master/LICENSE)
