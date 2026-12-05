@@ -26,4 +26,5 @@ In the App Loader, connect the watch and open the app's interface (the download 
 ## Developers
 
 Other apps can use the picker: `require("workoutpick").pick().then(type => ...)` gives the chosen type, or
-`undefined` after Back. `require("workoutpick").name(type)` gives the type's display name.
+`undefined` after Back. `require("workoutpick").names([type, ...])` gives the display names, translated to the
+language chosen in the App Loader; the type itself stays English, for example `Running`.

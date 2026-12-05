@@ -7,33 +7,133 @@ const ICON_INDEX = "workoutpick.icons.json"; // {id: image number}
 const H = 40; // row height, as in E.showMenu
 const RECENT = 3; // recent types shown below the favourites
 
-// Names that splitting the CamelCase name doesn't spell right
-const NAMES = {
-  Activity: "Other",
-  AmericanFootball: "American football",
-  Atv: "ATV",
-  Badmington: "Badminton",
-  Bmx: "BMX",
-  EBike: "E-bike",
-  HackySack: "Hacky sack",
-  Hiit: "HIIT",
-  HipHop: "Hip-hop",
-  MixedMartialArts: "MMA",
-  MuayThai: "Muay Thai",
-  PullUps: "Pull-ups",
-  PushUps: "Push-ups",
-  Shot: "Shot put",
-  SitUps: "Sit-ups",
-  StandUpPaddleboarding: "Paddleboarding",
-  TaeBo: "Tae Bo",
-  Weiqi: "Go (weiqi)",
-  XcClassicSki: "Classic XC ski",
-};
+// Display names of the categories and types. The App Loader translates the /*LANG*/ strings when it uploads the
+// app; the keys stay English: they are stored, written in the track and sent to the phone. The object is built
+// only for a moment, in exports.names(), so it doesn't stay in RAM.
+function names() {
+  return {
+    // categories
+    Running: /*LANG*/"Running", Walking: /*LANG*/"Walking", Cycling: /*LANG*/"Cycling", Swimming: /*LANG*/"Swimming",
+    "Water sports": /*LANG*/"Water sports", Gym: /*LANG*/"Gym", Strength: /*LANG*/"Strength", Dance: /*LANG*/"Dance",
+    "Mind & body": /*LANG*/"Mind & body", "Martial arts": /*LANG*/"Martial arts", "Team sports": /*LANG*/"Team sports",
+    "Racket sports": /*LANG*/"Racket sports", Winter: /*LANG*/"Winter", Outdoor: /*LANG*/"Outdoor",
+    "Air & motor": /*LANG*/"Air & motor", Games: /*LANG*/"Games", Other: /*LANG*/"Other",
+    // Running
+    TrailRun: /*LANG*/"Trail run", Treadmill: /*LANG*/"Treadmill", IndoorTrack: /*LANG*/"Indoor track",
+    CrossCountryRunning: /*LANG*/"Cross country running", Orienteering: /*LANG*/"Orienteering",
+    ObstacleRace: /*LANG*/"Obstacle race", TrackAndField: /*LANG*/"Track and field", Athletics: /*LANG*/"Athletics",
+    // Walking
+    Hiking: /*LANG*/"Hiking", IndoorWalking: /*LANG*/"Indoor walking", Trekking: /*LANG*/"Trekking",
+    MountainHike: /*LANG*/"Mountain hike", Mountaineering: /*LANG*/"Mountaineering",
+    RaceWalking: /*LANG*/"Race walking", Snowshoe: /*LANG*/"Snowshoe", Stairs: /*LANG*/"Stairs",
+    // Cycling
+    IndoorCycling: /*LANG*/"Indoor cycling", Spinning: /*LANG*/"Spinning", EBike: /*LANG*/"E-bike",
+    BikeCommute: /*LANG*/"Bike commute", Bmx: /*LANG*/"BMX", DynamicCycle: /*LANG*/"Dynamic cycle",
+    Handcycling: /*LANG*/"Handcycling", HandcyclingIndoor: /*LANG*/"Handcycling indoor",
+    // Swimming
+    PoolSwim: /*LANG*/"Pool swim", OpenSwimming: /*LANG*/"Open swimming", Diving: /*LANG*/"Diving",
+    Snorkeling: /*LANG*/"Snorkeling", Finswimming: /*LANG*/"Finswimming", ArtisticSwimming: /*LANG*/"Artistic swimming",
+    WaterPolo: /*LANG*/"Water polo",
+    // Water sports
+    Rowing: /*LANG*/"Rowing", Kayaking: /*LANG*/"Kayaking", Canoeing: /*LANG*/"Canoeing", Paddling: /*LANG*/"Paddling",
+    StandUpPaddleboarding: /*LANG*/"Paddleboarding", Surfing: /*LANG*/"Surfing", Windsurfing: /*LANG*/"Windsurfing",
+    Kitesurfing: /*LANG*/"Kitesurfing", Sailing: /*LANG*/"Sailing", SailRace: /*LANG*/"Sail race",
+    SailExpedition: /*LANG*/"Sail expedition", Grinding: /*LANG*/"Grinding", Wakeboarding: /*LANG*/"Wakeboarding",
+    Wakesurfing: /*LANG*/"Wakesurfing", WaterSkiing: /*LANG*/"Water skiing", Rafting: /*LANG*/"Rafting",
+    DragonBoat: /*LANG*/"Dragon boat", WaterTubing: /*LANG*/"Water tubing", Flowriding: /*LANG*/"Flowriding",
+    JetSkiing: /*LANG*/"Jet skiing", WaterScooter: /*LANG*/"Water scooter", Powerboating: /*LANG*/"Powerboating",
+    Boating: /*LANG*/"Boating", Marine: /*LANG*/"Marine", OtherWaterSports: /*LANG*/"Other water sports",
+    // Gym
+    FreeTraining: /*LANG*/"Free training", Hiit: /*LANG*/"HIIT", Crossfit: /*LANG*/"Crossfit",
+    FunctionalTraining: /*LANG*/"Functional training", CrossTraining: /*LANG*/"Cross training",
+    CrossTrainer: /*LANG*/"Cross trainer", EllipticalTrainer: /*LANG*/"Elliptical trainer",
+    RowingMachine: /*LANG*/"Rowing machine", StairStepper: /*LANG*/"Stair stepper",
+    StairClimber: /*LANG*/"Stair climber", Stepper: /*LANG*/"Stepper", AirWalker: /*LANG*/"Air walker",
+    IndoorFitness: /*LANG*/"Indoor fitness", FitnessEquipment: /*LANG*/"Fitness equipment",
+    JumpRope: /*LANG*/"Jump rope", Trampoline: /*LANG*/"Trampoline", HulaHoop: /*LANG*/"Hula hoop",
+    PhysicalTraining: /*LANG*/"Physical training", FitnessExercises: /*LANG*/"Fitness exercises",
+    Cardio: /*LANG*/"Cardio", Training: /*LANG*/"Training", Cooldown: /*LANG*/"Cooldown", Rolling: /*LANG*/"Rolling",
+    // Strength
+    StrengthTraining: /*LANG*/"Strength training", CoreTraining: /*LANG*/"Core training",
+    Weightlifting: /*LANG*/"Weightlifting", Barbell: /*LANG*/"Barbell", Dumbbell: /*LANG*/"Dumbbell",
+    Deadlift: /*LANG*/"Deadlift", SmithMachine: /*LANG*/"Smith machine", UpperBody: /*LANG*/"Upper body",
+    LowerBody: /*LANG*/"Lower body", Abs: /*LANG*/"Abs", Back: /*LANG*/"Back muscles", PushUps: /*LANG*/"Push-ups",
+    PullUps: /*LANG*/"Pull-ups", SitUps: /*LANG*/"Sit-ups", Plank: /*LANG*/"Plank", Burpee: /*LANG*/"Burpee",
+    BattleRope: /*LANG*/"Battle rope", WallBall: /*LANG*/"Wall ball", HorizontalBar: /*LANG*/"Horizontal bar",
+    ParallelBars: /*LANG*/"Parallel bars",
+    // Dance
+    Aerobics: /*LANG*/"Aerobics", AerobicExercise: /*LANG*/"Aerobic exercise", AerobicCombo: /*LANG*/"Aerobic combo",
+    StepAerobics: /*LANG*/"Step aerobics", Zumba: /*LANG*/"Zumba", CardioCombat: /*LANG*/"Cardio combat",
+    BodyCombat: /*LANG*/"Body combat", Ballet: /*LANG*/"Ballet", BallroomDance: /*LANG*/"Ballroom dance",
+    BellyDance: /*LANG*/"Belly dance", Breaking: /*LANG*/"Breaking", FolkDance: /*LANG*/"Folk dance",
+    HipHop: /*LANG*/"Hip-hop", JazzDance: /*LANG*/"Jazz dance", LatinDance: /*LANG*/"Latin dance",
+    ModernDance: /*LANG*/"Modern dance", PoleDance: /*LANG*/"Pole dance", SquareDance: /*LANG*/"Square dance",
+    StreetDance: /*LANG*/"Street dance", PlazaDancing: /*LANG*/"Plaza dancing",
+    // Mind & body
+    Yoga: /*LANG*/"Yoga", Pilates: /*LANG*/"Pilates", Stretching: /*LANG*/"Stretching",
+    Flexibility: /*LANG*/"Flexibility", Breathwork: /*LANG*/"Breathwork", Meditation: /*LANG*/"Meditation",
+    TaiChi: /*LANG*/"Tai chi", MindAndBody: /*LANG*/"Mind and body", Gymnastics: /*LANG*/"Gymnastics",
+    MassGymnastics: /*LANG*/"Mass gymnastics",
+    // Martial arts
+    Boxing: /*LANG*/"Boxing", Kickboxing: /*LANG*/"Kickboxing", MartialArts: /*LANG*/"Martial arts",
+    MixedMartialArts: /*LANG*/"MMA", Karate: /*LANG*/"Karate", Judo: /*LANG*/"Judo", Jujitsu: /*LANG*/"Jujitsu",
+    Taekwondo: /*LANG*/"Taekwondo", TaeBo: /*LANG*/"Tae Bo", MuayThai: /*LANG*/"Muay Thai", Kendo: /*LANG*/"Kendo",
+    Fencing: /*LANG*/"Fencing", Wrestling: /*LANG*/"Wrestling", FreeSparring: /*LANG*/"Free sparring",
+    // Team sports
+    Soccer: /*LANG*/"Soccer", Futsal: /*LANG*/"Futsal", BeachSoccer: /*LANG*/"Beach soccer",
+    Basketball: /*LANG*/"Basketball", Volleyball: /*LANG*/"Volleyball", BeachVolleyball: /*LANG*/"Beach volleyball",
+    Handball: /*LANG*/"Handball", AmericanFootball: /*LANG*/"American football",
+    AustralianFootball: /*LANG*/"Australian football", Rugby: /*LANG*/"Rugby", Baseball: /*LANG*/"Baseball",
+    Softball: /*LANG*/"Softball", SoftballSlowPitch: /*LANG*/"Softball slow pitch", Cricket: /*LANG*/"Cricket",
+    Hockey: /*LANG*/"Hockey", Lacrosse: /*LANG*/"Lacrosse", UltimateDisc: /*LANG*/"Ultimate disc",
+    Dodgeball: /*LANG*/"Dodgeball", Kabaddi: /*LANG*/"Kabaddi", SepakTakraw: /*LANG*/"Sepak takraw",
+    Gateball: /*LANG*/"Gateball", TeamSport: /*LANG*/"Team sport",
+    // Racket sports
+    Tennis: /*LANG*/"Tennis", TableTennis: /*LANG*/"Table tennis", Badmington: /*LANG*/"Badminton",
+    Squash: /*LANG*/"Squash", Padel: /*LANG*/"Padel", Pickleball: /*LANG*/"Pickleball",
+    Racquetball: /*LANG*/"Racquetball", PlatformTennis: /*LANG*/"Platform tennis", JaiAlai: /*LANG*/"Jai alai",
+    Shuttlecock: /*LANG*/"Shuttlecock", Racket: /*LANG*/"Racket",
+    // Winter
+    Skiing: /*LANG*/"Skiing", CrossCountrySkiing: /*LANG*/"Cross country skiing",
+    XcClassicSki: /*LANG*/"Classic XC ski", Snowboarding: /*LANG*/"Snowboarding", IceSkating: /*LANG*/"Ice skating",
+    IndoorIceSkating: /*LANG*/"Indoor ice skating", IceHockey: /*LANG*/"Ice hockey", Curling: /*LANG*/"Curling",
+    Biathlon: /*LANG*/"Biathlon", Luge: /*LANG*/"Luge", Bobsleigh: /*LANG*/"Bobsleigh", Sledding: /*LANG*/"Sledding",
+    Snowmobiling: /*LANG*/"Snowmobiling", SnowSports: /*LANG*/"Snow sports", WinterSport: /*LANG*/"Winter sport",
+    OtherWinterSports: /*LANG*/"Other winter sports",
+    // Outdoor
+    RockClimbing: /*LANG*/"Rock climbing", ClimbIndoor: /*LANG*/"Climb indoor", Bouldering: /*LANG*/"Bouldering",
+    FloorClimbing: /*LANG*/"Floor climbing", InlineSkating: /*LANG*/"Inline skating",
+    RollerSkating: /*LANG*/"Roller skating", Skateboarding: /*LANG*/"Skateboarding", Skating: /*LANG*/"Skating",
+    Parkour: /*LANG*/"Parkour", HorseRiding: /*LANG*/"Horse riding", Equestrian: /*LANG*/"Equestrian",
+    Golf: /*LANG*/"Golf", DiscGolf: /*LANG*/"Disc golf", Frisbee: /*LANG*/"Frisbee", DiscSports: /*LANG*/"Disc sports",
+    Archery: /*LANG*/"Archery", Shooting: /*LANG*/"Shooting", Hunting: /*LANG*/"Hunting", Fishing: /*LANG*/"Fishing",
+    KiteFlying: /*LANG*/"Kite flying", Swing: /*LANG*/"Swing", Tactical: /*LANG*/"Tactical",
+    Jumpmaster: /*LANG*/"Jumpmaster",
+    // Air & motor
+    Flying: /*LANG*/"Flying", HangGliding: /*LANG*/"Hang gliding", Paragliding: /*LANG*/"Paragliding",
+    SkyDiving: /*LANG*/"Sky diving", Parachuting: /*LANG*/"Parachuting", BungeeJumping: /*LANG*/"Bungee jumping",
+    Motorcycling: /*LANG*/"Motorcycling", Driving: /*LANG*/"Driving", AutoRacing: /*LANG*/"Auto racing",
+    Karting: /*LANG*/"Karting", Atv: /*LANG*/"ATV",
+    // Games
+    Billiards: /*LANG*/"Billiards", Bowling: /*LANG*/"Bowling", Darts: /*LANG*/"Darts", Bocce: /*LANG*/"Bocce",
+    Shuffleboard: /*LANG*/"Shuffleboard", TableFootball: /*LANG*/"Table football", TugOfWar: /*LANG*/"Tug of war",
+    HackySack: /*LANG*/"Hacky sack", LaserTag: /*LANG*/"Laser tag", FitnessGaming: /*LANG*/"Fitness gaming",
+    SomatosensoryGame: /*LANG*/"Somatosensory game", VideoGaming: /*LANG*/"Video gaming", Esports: /*LANG*/"Esports",
+    Chess: /*LANG*/"Chess", Checkers: /*LANG*/"Checkers", Weiqi: /*LANG*/"Go (weiqi)", Bridge: /*LANG*/"Bridge",
+    BoardGame: /*LANG*/"Board game",
+    // Other
+    Multisport: /*LANG*/"Multisport", Triathlon: /*LANG*/"Triathlon", ParaSport: /*LANG*/"Para sport",
+    PushWalkSpeed: /*LANG*/"Push walk speed", IndoorPushWalkSpeed: /*LANG*/"Indoor push walk speed",
+    PushRunSpeed: /*LANG*/"Push run speed", IndoorPushRunSpeed: /*LANG*/"Indoor push run speed",
+    Exercise: /*LANG*/"Exercise", Activity: /*LANG*/"Other", LongJump: /*LANG*/"Long jump",
+    HighJump: /*LANG*/"High jump", Javelin: /*LANG*/"Javelin", Shot: /*LANG*/"Shot put",
+  };
+}
 
-exports.name = function(id) {
-  if (NAMES[id]) return NAMES[id];
-  let words = id.replace(/([a-z])([A-Z])/g, "$1 $2");
-  return words[0] + words.substr(1).toLowerCase();
+// The display names of the ids, for example ["Running", "Trail run"]
+exports.names = function(ids) {
+  let all = names();
+  return ids.map(id => all[id] || id);
 };
 
 exports.getSettings = function() {
@@ -146,8 +246,9 @@ exports.pick = function(options) {
     settings.recent.forEach(id => {
       if (!ids.includes(id) && ids.length < settings.fav.length + RECENT) ids.push(id);
     });
-    let rows = ids.map(id => ({
-      text: exports.name(id),
+    let texts = exports.names(ids);
+    let rows = ids.map((id, n) => ({
+      text: texts[n],
       mark: settings.fav.includes(id) ? "fav" : "",
       icon: getIcon(icons, id, "Activity")
     }));
@@ -160,18 +261,20 @@ exports.pick = function(options) {
 
   function showCategories() {
     if (!types) types = require("Storage").readJSON(TYPES, true) || [];
-    let rows = types.map(c => ({text: c.n, mark: "more", icon: getIcon(icons, c.n)}));
-    showList(/*LANG*/"All types", rows, idx => showCategory(idx), showMain);
+    let texts = exports.names(types.map(c => c.n));
+    let rows = types.map((c, n) => ({text: texts[n], mark: "more", icon: getIcon(icons, c.n)}));
+    showList(/*LANG*/"All types", rows, idx => showCategory(idx, texts[idx]), showMain);
   }
 
-  function showCategory(category) {
+  function showCategory(category, title) {
     let ids = types[category].i;
-    let rows = ids.map(id => ({
-      text: exports.name(id),
+    let texts = exports.names(ids);
+    let rows = ids.map((id, n) => ({
+      text: texts[n],
       mark: settings.fav.includes(id) ? "fav" : "nofav",
       icon: getIcon(icons, id, types[category].n)
     }));
-    let scroller = showList(types[category].n, rows, (idx, touch) => {
+    let scroller = showList(title, rows, (idx, touch) => {
       let id = ids[idx];
       if (touch.x < g.getWidth() - 44) return finish(id);
       // tap on the star: add to or remove from the favourites
