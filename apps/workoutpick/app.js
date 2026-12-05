@@ -15,18 +15,19 @@ function formatTime(seconds) {
   return text;
 }
 
-function drawWorkout(workout) {
+function drawWorkout(workout, title) {
   let R = Bangle.appRect;
   g.reset().clearRect(R);
-  let name = g.findFont(picker.name(workout.id), {w: R.w - 8, h: 40, wrap: 1, trim: 1});
+  let name = g.findFont(title, {w: R.w - 8, h: 40, wrap: 1, trim: 1});
   g.setFontAlign(0, 0).drawString(name.text, R.x + R.w / 2, R.y + 24);
   g.setFont("Vector", 40).drawString(formatTime(getTime() - workout.start), R.x + R.w / 2, R.y + R.h / 2 + 4);
   g.setFont("6x15").drawString(/*LANG*/"Button: stop", R.x + R.w / 2, R.y2 - 12);
 }
 
 function showWorkout(workout) {
-  drawWorkout(workout);
-  timer = setInterval(() => drawWorkout(workout), 1000);
+  let title = picker.names([workout.id])[0];
+  drawWorkout(workout, title);
+  timer = setInterval(() => drawWorkout(workout, title), 1000);
   Bangle.setUI({
     mode: "custom",
     btn: () => {
