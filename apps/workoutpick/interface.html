@@ -29,29 +29,8 @@
     <script>
       const SETTINGS = "workoutpick.json";
       const DEFAULT_FAV = ["Running", "Walking", "Cycling", "Hiking", "StrengthTraining", "Yoga"];
-      // Same names as exports.name() in lib.js
-      const NAMES = {
-        Activity: "Other",
-        AmericanFootball: "American football",
-        Atv: "ATV",
-        Back: "Back muscles",
-        Badmington: "Badminton",
-        Bmx: "BMX",
-        EBike: "E-bike",
-        HackySack: "Hacky sack",
-        Hiit: "HIIT",
-        HipHop: "Hip-hop",
-        MixedMartialArts: "MMA",
-        MuayThai: "Muay Thai",
-        PullUps: "Pull-ups",
-        PushUps: "Push-ups",
-        Shot: "Shot put",
-        SitUps: "Sit-ups",
-        StandUpPaddleboarding: "Paddleboarding",
-        TaeBo: "Tae Bo",
-        Weiqi: "Go (weiqi)",
-        XcClassicSki: "Classic XC ski",
-      };
+      // Display names from the /*LANG*/ table in lib.js (English, as the App Loader page is not translated)
+      let NAMES = {};
 
       let types = []; // [{n: category name, i: [type ids]}]
       let fav = [];
@@ -85,7 +64,7 @@
       function renderTypes() {
         let html = "";
         types.forEach(category => {
-          html += `<details><summary>${category.n} (${category.i.length})</summary>`;
+          html += `<details><summary>${name(category.n)} (${category.i.length})</summary>`;
           category.i.forEach(id => {
             html += `<label class="form-checkbox"><input type="checkbox" value="${id}" onchange="toggleFav('${id}')">
               <i class="form-icon"></i> ${name(id)}</label>`;
@@ -144,6 +123,18 @@
         });
       }
 
+      // lib.js is in this folder; without it the names come from the ids ("TrailRun" -> "Trail run")
+      function loadNames(callback) {
+        fetch("lib.js").then(response => response.text()).then(text => {
+          NAMES = {};
+          // Running: /*LANG*/"Running" or "Water sports": /*LANG*/"Water sports"
+          let pair = /(\w+|"[^"]*"): \/\*LANG\*\/"([^"]*)"/g;
+          let m;
+          while ((m = pair.exec(text)) !== null) NAMES[m[1].replace(/"/g, "")] = m[2];
+          callback();
+        }).catch(() => callback());
+      }
+
       function load() {
         Util.showModal("Loading...");
         clearRecent = false;
@@ -151,12 +142,12 @@
           let settings = data || {};
           fav = settings.fav || DEFAULT_FAV.slice();
           recent = settings.recent || [];
-          loadTypes(() => {
+          loadTypes(() => loadNames(() => {
             Util.hideModal();
             renderTypes();
             renderFavs();
             search(document.getElementById("search").value);
-          });
+          }));
         });
       }
 
