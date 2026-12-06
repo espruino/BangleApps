@@ -1,0 +1,178 @@
+<html>
+  <head>
+    <link rel="stylesheet" href="../../css/spectre.min.css">
+    <style>
+      #favs td { vertical-align: middle; }
+      details { margin-bottom: 0.4rem; }
+      summary { cursor: pointer; font-weight: bold; }
+      details label { display: inline-block; width: 14rem; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h4>Favourites</h4>
+      <p>They are shown first on the watch, in this order.</p>
+      <table class="table table-striped"><tbody id="favs"></tbody></table>
+      <p id="recent"></p>
+
+      <h4>All types</h4>
+      <input class="form-input" type="text" id="search" placeholder="Search">
+      <div id="types"></div>
+
+      <p>
+        <button class="btn btn-primary" id="save">Save to watch</button>
+        <button class="btn" id="reload">Reload</button>
+      </p>
+    </div>
+
+    <script src="../../core/lib/interface.js"></script>
+    <script>
+      const SETTINGS = "workoutpick.json";
+      const DEFAULT_FAV = ["Running", "Walking", "Cycling", "Hiking", "StrengthTraining", "Yoga"];
+      // Display names from the /*LANG*/ table in lib.js (English, as the App Loader page is not translated)
+      let NAMES = {};
+
+      let types = []; // [{n: category name, i: [type ids]}]
+      let fav = [];
+      let recent = [];
+      let clearRecent = false;
+
+      function name(id) {
+        if (NAMES[id]) return NAMES[id];
+        let words = id.replace(/([a-z])([A-Z])/g, "$1 $2");
+        return words[0] + words.substr(1).toLowerCase();
+      }
+
+      function renderFavs() {
+        let html = "";
+        fav.forEach((id, index) => {
+          html += `<tr><td>${name(id)}</td><td class="text-right">
+            <button class="btn btn-sm" onclick="moveFav(${index}, -1)">&uarr;</button>
+            <button class="btn btn-sm" onclick="moveFav(${index}, 1)">&darr;</button>
+            <button class="btn btn-sm btn-error" onclick="toggleFav('${id}')">Remove</button></td></tr>`;
+        });
+        if (!fav.length) html = "<tr><td>No favourites. Tick a type below.</td></tr>";
+        document.getElementById("favs").innerHTML = html;
+        // keep the ticks in the type list the same as the favourites
+        document.querySelectorAll("#types input").forEach(box => { box.checked = fav.includes(box.value); });
+
+        let text = "Recent: " + (recent.length ? recent.map(name).join(", ") : "none");
+        if (recent.length) text += ` <button class="btn btn-sm" onclick="onClearRecent()">Clear recent</button>`;
+        document.getElementById("recent").innerHTML = text;
+      }
+
+      function renderTypes() {
+        let html = "";
+        types.forEach(category => {
+          html += `<details><summary>${name(category.n)} (${category.i.length})</summary>`;
+          category.i.forEach(id => {
+            html += `<label class="form-checkbox"><input type="checkbox" value="${id}" onchange="toggleFav('${id}')">
+              <i class="form-icon"></i> ${name(id)}</label>`;
+          });
+          html += "</details>";
+        });
+        document.getElementById("types").innerHTML = html;
+      }
+
+      function moveFav(index, step) {
+        let other = index + step;
+        if (other < 0 || other >= fav.length) return;
+        let id = fav[index];
+        fav[index] = fav[other];
+        fav[other] = id;
+        renderFavs();
+      }
+
+      function toggleFav(id) {
+        if (fav.includes(id)) fav = fav.filter(f => f != id);
+        else fav.push(id);
+        renderFavs();
+      }
+
+      function onClearRecent() {
+        recent = [];
+        clearRecent = true;
+        renderFavs();
+      }
+
+      // Shows the types whose name contains the text, and opens their categories
+      function search(text) {
+        text = text.trim().toLowerCase();
+        document.querySelectorAll("#types details").forEach(details => {
+          let found = false;
+          details.querySelectorAll("label").forEach(label => {
+            let match = label.textContent.toLowerCase().includes(text);
+            label.style.display = match ? "" : "none";
+            if (match) found = true;
+          });
+          details.style.display = found ? "" : "none";
+          details.open = text != "" && found;
+        });
+      }
+
+      // types.json is in this folder; if it can't be fetched, read the copy on the watch
+      function loadTypes(callback) {
+        fetch("types.json").then(response => response.json()).then(data => {
+          types = data;
+          callback();
+        }).catch(() => {
+          Util.readStorageJSON("workoutpick.types.json", data => {
+            types = data || [];
+            callback();
+          });
+        });
+      }
+
+      // lib.js is in this folder; without it the names come from the ids ("TrailRun" -> "Trail run")
+      function loadNames(callback) {
+        fetch("lib.js").then(response => response.text()).then(text => {
+          NAMES = {};
+          // Running: /*LANG*/"Running" or "Water sports": /*LANG*/"Water sports"
+          let pair = /(\w+|"[^"]*"): \/\*LANG\*\/"([^"]*)"/g;
+          let m;
+          while ((m = pair.exec(text)) !== null) NAMES[m[1].replace(/"/g, "")] = m[2];
+          callback();
+        }).catch(() => callback());
+      }
+
+      function load() {
+        Util.showModal("Loading...");
+        clearRecent = false;
+        Util.readStorageJSON(SETTINGS, data => {
+          let settings = data || {};
+          fav = settings.fav || DEFAULT_FAV.slice();
+          recent = settings.recent || [];
+          loadTypes(() => loadNames(() => {
+            Util.hideModal();
+            renderTypes();
+            renderFavs();
+            search(document.getElementById("search").value);
+          }));
+        });
+      }
+
+      // Reads the file again so that a workout started meanwhile on the watch is kept
+      function save() {
+        Util.showModal("Saving...");
+        Util.readStorageJSON(SETTINGS, data => {
+          let settings = data || {};
+          settings.fav = fav;
+          if (clearRecent) settings.recent = [];
+          Util.writeStorage(SETTINGS, JSON.stringify(settings), () => {
+            clearRecent = false;
+            Util.hideModal();
+          });
+        });
+      }
+
+      document.getElementById("search").addEventListener("input", event => search(event.target.value));
+      document.getElementById("save").addEventListener("click", save);
+      document.getElementById("reload").addEventListener("click", load);
+
+      // Called when the page is ready and the watch is connected
+      function onInit() {
+        load();
+      }
+    </script>
+  </body>
+</html>
