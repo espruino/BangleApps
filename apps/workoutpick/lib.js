@@ -158,6 +158,17 @@ exports.record = function(id, options) {
   }
   let settings = exports.getSettings();
   settings.activity = {id: id};
+  // Indoor types: no GPS, it finds no fix and drains the battery; recorder.js turns it on again when the workout stops
+  const INDOOR = ["Treadmill", "IndoorTrack", "IndoorWalking", "Stairs", "IndoorCycling", "Spinning",
+    "HandcyclingIndoor", "PoolSwim", "EllipticalTrainer", "RowingMachine", "StairStepper", "StairClimber",
+    "IndoorFitness", "StrengthTraining", "Yoga", "Gymnastics", "IndoorIceSkating", "ClimbIndoor",
+    "FloorClimbing", "IndoorPushWalkSpeed", "IndoorPushRunSpeed"];
+  let gps = recorderSettings.record.indexOf("gps");
+  if (INDOOR.includes(id) && gps >= 0) {
+    recorderSettings.record.splice(gps, 1);
+    storage.writeJSON("recorder.json", recorderSettings);
+    settings.activity.gps = true;
+  }
   saveSettings(settings);
   return require("recorder").setRecording(true, options);
 };
