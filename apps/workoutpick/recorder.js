@@ -19,7 +19,17 @@
         }
         activity = picked && picked.file == file ? picked.id : "";
       },
-      stop: () => {}
+      stop: () => {
+        // the Recorder stops every column also when it only reloads; turn GPS on again only when recording stopped
+        let storage = require("Storage");
+        let settings = storage.readJSON("workoutpick.json", true) || {};
+        let recorderSettings = storage.readJSON("recorder.json", true) || {};
+        if (recorderSettings.recording || !settings.activity || !settings.activity.gps) return;
+        recorderSettings.record.push("gps");
+        storage.writeJSON("recorder.json", recorderSettings);
+        delete settings.activity.gps;
+        storage.writeJSON("workoutpick.json", settings);
+      }
     };
   };
 })

@@ -14,6 +14,9 @@ The type is saved in the `Activity` column of the Recorder CSV file, in every ro
 Amazfish and Gadgetbridge use (for example `Running`). The app turns this column on in the Recorder settings. The phone
 apps don't read it yet.
 
+Indoor types (for example Treadmill, Indoor cycling, Pool swim, or Yoga) record without GPS, to save the battery.
+GPS is turned on again in the Recorder settings when the workout stops.
+
 ## Edit the favourites on a computer
 
 In the App Loader, connect the watch and open the app's interface (the download button):
