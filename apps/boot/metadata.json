@@ -1,8 +1,8 @@
 {
   "id": "boot",
   "name": "Bootloader",
-  "version": "0.69",
-  "author": "ra100",
+  "version": "0.70",
+  "author": "gfwilliams",
   "description": "This is needed by Bangle.js to automatically load the clock, menu, widgets and settings",
   "icon": "bootloader.png",
   "type": "bootloader",

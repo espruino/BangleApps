@@ -4,7 +4,7 @@
   "shortName":"tinycmc",
   "icon": "icon.png",
   "version": "0.02",
-  "author": "Espruino",
+  "author": "23RoMax",
   "description": "TinyCMC is a bangle.js Coinmarketcap API client",
   "type": "app",
   "tags": "tools",

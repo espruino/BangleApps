@@ -2,7 +2,7 @@
   "name": "Barometer",
   "shortName":"Barometer",
   "version":"0.04",
-  "author": "Espruino",
+  "author": "fbedussi",
   "description": "A simple barometer that displays the current air pressure",
   "icon": "barometer.png",
   "tags": "tool,outdoors",

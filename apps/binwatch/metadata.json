@@ -7,7 +7,7 @@
   "supports": ["BANGLEJS2"],
   "readme": "README.md",
   "allow_emulator":true,
-  "author": "gfwilliams",
+  "author": "Vingelar",
   "description": "Famous binary watch",
   "tags": "clock",
   "type": "clock",

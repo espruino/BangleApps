@@ -3,7 +3,7 @@
   "name": "Pebble Clock",
   "shortName": "Pebble",
   "version": "0.11",
-  "author": "Espruino",
+  "author": "hughbarney",
   "description": "A pebble style clock to keep the rebellion going",
   "readme": "README.md",
   "icon": "pebble.png",

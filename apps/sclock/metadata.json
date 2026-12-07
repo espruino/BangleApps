@@ -2,7 +2,7 @@
   "id": "sclock",
   "name": "Simple Clock",
   "version": "0.07",
-  "author": "ra100",
+  "author": "MaBecker",
   "description": "A Simple Digital Clock",
   "icon": "clock-simple.png",
   "screenshots": [{"url":"screenshot_simplec.png"}],
