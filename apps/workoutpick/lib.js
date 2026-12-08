@@ -147,28 +147,49 @@ function saveSettings(settings) {
   require("Storage").writeJSON(SETTINGS, settings);
 }
 
-// Starts the Recorder for the type ID; recorder.js writes ID in the column "Activity" of every row
-exports.record = function(id, options) {
-  let storage = require("Storage");
-  let recorderSettings = storage.readJSON("recorder.json", true) || {};
-  if (!recorderSettings.record) recorderSettings.record = ["gps"]; // the Recorder's default
-  if (!recorderSettings.record.includes("workoutpick")) {
-    recorderSettings.record.push("workoutpick");
-    storage.writeJSON("recorder.json", recorderSettings);
-  }
+// Seconds between GPS fixes for the type ID: -1 = no GPS (indoor), 0 = every second (the GPS stays on).
+// workoutpick.json "gps" ({id: seconds}) overrides these defaults.
+exports.gpsInterval = function(id) {
   let settings = exports.getSettings();
-  settings.activity = {id: id};
-  // Indoor types: no GPS, it finds no fix and drains the battery; recorder.js turns it on again when the workout stops
+  if (settings.gps && settings.gps[id] !== undefined) return settings.gps[id];
+  // Indoor types: the GPS finds no fix and drains the battery
   const INDOOR = ["Treadmill", "IndoorTrack", "IndoorWalking", "Stairs", "IndoorCycling", "Spinning",
     "HandcyclingIndoor", "PoolSwim", "EllipticalTrainer", "RowingMachine", "StairStepper", "StairClimber",
     "IndoorFitness", "StrengthTraining", "Yoga", "Gymnastics", "IndoorIceSkating", "ClimbIndoor",
     "FloorClimbing", "IndoorPushWalkSpeed", "IndoorPushRunSpeed"];
-  let gps = recorderSettings.record.indexOf("gps");
-  if (INDOOR.includes(id) && gps >= 0) {
-    recorderSettings.record.splice(gps, 1);
-    storage.writeJSON("recorder.json", recorderSettings);
+  // Slow outdoor types: one fix a minute is enough for the track, and the GPS sleeps in between
+  const SLOW = ["Hiking", "Trekking", "MountainHike", "Mountaineering", "Snowshoe", "Fishing", "Hunting",
+    "SailExpedition", "Golf"];
+  if (INDOOR.includes(id)) return -1;
+  if (SLOW.includes(id)) return 60;
+  return 0;
+};
+
+// Starts the Recorder for the type ID; recorder.js writes ID in the column "Activity" of every row. While the workout
+// records, the column "workoutpickgps" (GPS with HDOP and satellites, and the GPS interval of the type) takes the
+// place of the Recorder's "gps"; recorder.js puts "gps" back when the workout stops.
+exports.record = function(id, options) {
+  let storage = require("Storage");
+  let recorderSettings = storage.readJSON("recorder.json", true) || {};
+  if (!recorderSettings.record) recorderSettings.record = ["gps"]; // the Recorder's default
+  let record = recorderSettings.record;
+  if (!record.includes("workoutpick")) record.push("workoutpick");
+  let settings = exports.getSettings();
+  settings.activity = {id: id};
+  // "gps" on in the Recorder means GPS for the workout; "workoutpickgps" is left by a workout that did not stop
+  // cleanly and means the same
+  ["gps", "workoutpickgps"].forEach(name => {
+    let i = record.indexOf(name);
+    if (i < 0) return;
+    record.splice(i, 1);
     settings.activity.gps = true;
+  });
+  let interval = exports.gpsInterval(id);
+  if (settings.activity.gps && interval >= 0) {
+    record.push("workoutpickgps");
+    settings.activity.gpsInterval = interval;
   }
+  storage.writeJSON("recorder.json", recorderSettings);
   saveSettings(settings);
   return require("recorder").setRecording(true, options);
 };

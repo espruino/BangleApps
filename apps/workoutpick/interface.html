@@ -19,6 +19,17 @@
       <input class="form-input" type="text" id="search" placeholder="Search">
       <div id="types"></div>
 
+      <h4>GPS</h4>
+      <p>Indoor types record without GPS, slow outdoor types (like Hiking) take one fix a minute, the others keep the
+        GPS on. Change it for a type here.</p>
+      <table class="table table-striped"><tbody id="gps"></tbody></table>
+      <div class="input-group">
+        <select class="form-select" id="gpsType"></select>
+        <select class="form-select" id="gpsMode"></select>
+        <button class="btn input-group-btn" id="gpsAdd">Set</button>
+      </div>
+      <p id="gpsDefault"></p>
+
       <p>
         <button class="btn btn-primary" id="save">Save to watch</button>
         <button class="btn" id="reload">Reload</button>
@@ -36,6 +47,12 @@
       let fav = [];
       let recent = [];
       let clearRecent = false;
+      let gps = {}; // {type id: seconds between fixes}, -1 = no GPS, 0 = always on
+      // the defaults, from the lists INDOOR and SLOW in lib.js gpsInterval()
+      let gpsIndoor = [];
+      let gpsSlow = [];
+      let gpsSlowSeconds = 60;
+      const GPS_MODES = [-1, 0, 30, 60, 120, 300];
 
       function name(id) {
         if (NAMES[id]) return NAMES[id];
@@ -72,6 +89,56 @@
           html += "</details>";
         });
         document.getElementById("types").innerHTML = html;
+      }
+
+      function gpsName(seconds) {
+        if (seconds < 0) return "No GPS";
+        if (seconds == 0) return "Always on";
+        return `One fix every ${seconds} s`;
+      }
+
+      function gpsDefault(id) {
+        if (gpsIndoor.includes(id)) return -1;
+        if (gpsSlow.includes(id)) return gpsSlowSeconds;
+        return 0;
+      }
+
+      function modeOptions(selected) {
+        return GPS_MODES.map(m => `<option value="${m}"${m == selected ? " selected" : ""}>${gpsName(m)}</option>`)
+          .join("");
+      }
+
+      function renderGps() {
+        let html = "";
+        Object.keys(gps).forEach(id => {
+          html += `<tr><td>${name(id)}</td><td>
+            <select class="form-select" onchange="setGps('${id}', this.value)">${modeOptions(gps[id])}</select></td>
+            <td class="text-right">default: ${gpsName(gpsDefault(id))}
+            <button class="btn btn-sm btn-error" onclick="setGps('${id}')">Remove</button></td></tr>`;
+        });
+        if (!html) html = "<tr><td>All types use the default.</td></tr>";
+        document.getElementById("gps").innerHTML = html;
+        let id = document.getElementById("gpsType").value;
+        document.getElementById("gpsDefault").textContent = id ? "Default for " + name(id) + ": " +
+          gpsName(gpsDefault(id)) : "";
+      }
+
+      function renderGpsPicker() {
+        let html = "";
+        types.forEach(category => {
+          html += `<optgroup label="${name(category.n)}">`;
+          category.i.forEach(id => { html += `<option value="${id}">${name(id)}</option>`; });
+          html += "</optgroup>";
+        });
+        document.getElementById("gpsType").innerHTML = html;
+        document.getElementById("gpsMode").innerHTML = modeOptions(gpsSlowSeconds);
+      }
+
+      // Without seconds, or with the default, the type uses the default again
+      function setGps(id, seconds) {
+        if (seconds === undefined || Number(seconds) == gpsDefault(id)) delete gps[id];
+        else gps[id] = Number(seconds);
+        renderGps();
       }
 
       function moveFav(index, step) {
@@ -131,6 +198,15 @@
           let pair = /(\w+|"[^"]*"): \/\*LANG\*\/"([^"]*)"/g;
           let m;
           while ((m = pair.exec(text)) !== null) NAMES[m[1].replace(/"/g, "")] = m[2];
+          // const INDOOR = ["Treadmill", ...]; const SLOW = [...]; if (SLOW.includes(id)) return 60;
+          let list = key => {
+            let found = new RegExp("const " + key + " = \\[([^\\]]*)\\]").exec(text);
+            return found ? JSON.parse("[" + found[1] + "]") : [];
+          };
+          gpsIndoor = list("INDOOR");
+          gpsSlow = list("SLOW");
+          let slow = /SLOW\.includes\(id\)\) return (\d+)/.exec(text);
+          if (slow) gpsSlowSeconds = Number(slow[1]);
           callback();
         }).catch(() => callback());
       }
@@ -142,10 +218,13 @@
           let settings = data || {};
           fav = settings.fav || DEFAULT_FAV.slice();
           recent = settings.recent || [];
+          gps = Object.assign({}, settings.gps);
           loadTypes(() => loadNames(() => {
             Util.hideModal();
             renderTypes();
             renderFavs();
+            renderGpsPicker();
+            renderGps();
             search(document.getElementById("search").value);
           }));
         });
@@ -158,6 +237,8 @@
           let settings = data || {};
           settings.fav = fav;
           if (clearRecent) settings.recent = [];
+          if (Object.keys(gps).length) settings.gps = gps;
+          else delete settings.gps;
           Util.writeStorage(SETTINGS, JSON.stringify(settings), () => {
             clearRecent = false;
             Util.hideModal();
@@ -166,6 +247,9 @@
       }
 
       document.getElementById("search").addEventListener("input", event => search(event.target.value));
+      document.getElementById("gpsType").addEventListener("change", renderGps);
+      document.getElementById("gpsAdd").addEventListener("click", () => setGps(document.getElementById("gpsType").value,
+        document.getElementById("gpsMode").value));
       document.getElementById("save").addEventListener("click", save);
       document.getElementById("reload").addEventListener("click", load);
 
