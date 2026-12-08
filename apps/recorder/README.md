@@ -15,6 +15,7 @@ You can record
 
 * **Time** The current time
 * **GPS** GPS Latitude, Longitude and Altitude
+* **GPS quality** HDOP (Horizontal Dilution of Precision, about 5 m per unit) and the number of satellites, averaged like the GPS position. Record it together with **GPS**: it doesn't turn the GPS on. Apps that read the track can use it to drop inaccurate positions
 * **HR** Heart rate and confidence
 * **BAT** Battery percentage and voltage
 * **Steps** Steps counted by the step counter

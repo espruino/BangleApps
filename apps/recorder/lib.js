@@ -60,6 +60,35 @@ exports.getRecorders = function() {
         draw : (x,y) => g.setColor(hasFix?"#0f0":"#f88").drawImage(atob("DAwBEAKARAKQE4DwHkPqPRGKAEAA"),x,y)
       };
     },
+    gpsq:function() {
+      // GPS quality, to filter out bad fixes later. Doesn't turn the GPS on: record it with "GPS"
+      var hdop = 0;
+      var satellites = 0;
+      var samples = 0;
+      function onGPS(f) {
+        if (!f.fix) return;
+        hdop += f.hdop;
+        satellites += f.satellites;
+        samples++;
+      }
+      return {
+        name : "GPS quality",
+        fields : ["HDOP","Satellites"],
+        getValues : () => {
+          var r = ["",""];
+          if (samples)
+            r = [(hdop/samples).toFixed(1),Math.round(satellites/samples)];
+          samples = 0; hdop = 0; satellites = 0;
+          return r;
+        },
+        start : () => {
+          Bangle.on('GPS', onGPS);
+        },
+        stop : () => {
+          Bangle.removeListener('GPS', onGPS);
+        }
+      };
+    },
     hrm:function() {
       const CONFIDENCE_THRESHOLD = 80;
       var avgBpm = 0, avgBpmConfidence = 0, src="", nAvgReadings=0, lowConfBpm=null, lowConfBpmConfidence=-1;
