@@ -1,2 +1,3 @@
 0.01: New App!
 0.02: Fix issue saving tide times offsets
+0.03: Fix Tide Height clockinfo graph being drawn backwards (time now runs left to right)

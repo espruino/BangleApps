@@ -26,7 +26,7 @@
           let b = Graphics.createArrayBuffer(24,24,1);
           b.transparent = 0;
           for (let x=0;x<24;x+=2) {
-            b.fillRect(x, 16-tides.getLevelAt(t-scale*(x-12))*12, x+1,17);
+            b.fillRect(x, 16-tides.getLevelAt(t+scale*(x-12))*12, x+1,17);
           }
           b.fillPoly([12,17, 9,23, 15,23])
           return {
