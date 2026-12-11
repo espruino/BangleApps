@@ -1,0 +1,63 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../css/spectre.min.css">
+  </head>
+  <body>
+    <h4>Who am I</h4>
+    <p>Change the details on the watch without reinstalling the app.
+       A line break (Enter) is shown as a new line on the watch.</p>
+    <div id="form"></div>
+    <p><button id="save" class="btn btn-primary">Save to watch</button></p>
+
+    <script src="../../core/lib/interface.js"></script>
+    <script>
+      var FIELDS = [
+        ["Owner", "Owner", "Jane Doe"],
+        ["Telephone", "Telephone", "+44\n7700\n900123"],
+        ["Email", "Email", "jane\n@example.com"],
+        ["Address", "Address", "1 Example Street\nExampletown\nUK"]
+      ];
+      var form = document.getElementById("form");
+      FIELDS.forEach(function(f) {
+        var d = document.createElement("div");
+        d.className = "form-group";
+        d.innerHTML = '<label class="form-label" for="f_' + f[0] + '">' + f[1] + '</label>' +
+          '<textarea class="form-input" rows="3" id="f_' + f[0] + '"></textarea>';
+        form.appendChild(d);
+        d.querySelector("textarea").placeholder = f[2];
+      });
+
+      function toJSON(o) {
+        return JSON.stringify(o).replace(/[\u007f-￿]/g, function(c) {
+          return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4);
+        });
+      }
+
+      // called by the App Loader once the watch is connected
+      function onInit() {
+        Util.showModal("Reading details from watch...");
+        Util.readStorageJSON("whoami.json", function(data) {
+          Util.hideModal();
+          data = data || {};
+          FIELDS.forEach(function(f) {
+            document.getElementById("f_" + f[0]).value = data[f[0]] || "";
+          });
+        });
+      }
+
+      document.getElementById("save").addEventListener("click", function() {
+        var settings = {};
+        FIELDS.forEach(function(f) {
+          settings[f[0]] = document.getElementById("f_" + f[0]).value.replace(/\r/g, "").trim();
+        });
+        localStorage.setItem("whoami-settings", JSON.stringify(settings));
+        Util.showModal("Saving...");
+        Util.writeStorage("whoami.json", toJSON(settings), function() {
+          Util.hideModal();
+          alert("Saved");
+        });
+      });
+    </script>
+  </body>
+</html>
