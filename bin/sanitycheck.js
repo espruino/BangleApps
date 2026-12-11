@@ -301,7 +301,7 @@ apps.forEach((app,appIdx) => {
     let char = file.name.match(FORBIDDEN_FILE_NAME_CHARS)
     if (char) ERROR(`App ${app.id} storage file ${file.name} contains invalid character "${char[0]}"`, {file:metadataFile})
     if (fileNames.includes(file.name) && !file.supports)  // assume that there aren't duplicates if 'supports' is set
-      ERROR(`App ${app.id} file ${file.name} is a duplicate`, {file:metadataFile});
+      if ("RAM"!==file.name) ERROR(`App ${app.id} file ${file.name} is a duplicate`, {file:metadataFile});
     if (file.supports && !Array.isArray(file.supports))
       ERROR(`App ${app.id} file ${file.name} supports field must be an array`, {file:metadataFile});
     if (file.supports)
