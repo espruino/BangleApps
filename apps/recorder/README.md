@@ -14,7 +14,7 @@ and you can start and stop recordings.
 You can record
 
 * **Time** The current time
-* **GPS** GPS Latitude, Longitude and Altitude
+* **GPS** GPS Latitude, Longitude, Altitude, HDOP and satellites
 * **HR** Heart rate and confidence
 * **BAT** Battery percentage and voltage
 * **Steps** Steps counted by the step counter

@@ -27,6 +27,8 @@ exports.getRecorders = function() {
       var lat = 0;
       var lon = 0;
       var alt = 0;
+      var hdop = 0;
+      var satellites = 0;
       var samples = 0;
       var hasFix = 0;
       function onGPS(f) {
@@ -35,16 +37,19 @@ exports.getRecorders = function() {
         lat += f.lat;
         lon += f.lon;
         alt += f.alt;
+        hdop += f.hdop;
+        satellites += f.satellites;
         samples++;
       }
       return {
         name : "GPS",
-        fields : ["Latitude","Longitude","Altitude"],
+        fields : ["Latitude","Longitude","Altitude","HDOP","Satellites"],
         getValues : () => {
-          var r = ["","",""];
+          var r = ["","","","",""];
           if (samples)
-            r = [(lat/samples).toFixed(6),(lon/samples).toFixed(6),Math.round(alt/samples)];
-          samples = 0; lat = 0; lon = 0; alt = 0;
+            r = [(lat/samples).toFixed(6),(lon/samples).toFixed(6),Math.round(alt/samples),
+                 (hdop/samples).toFixed(1),Math.round(satellites/samples)];
+          samples = 0; lat = 0; lon = 0; alt = 0; hdop = 0; satellites = 0;
           return r;
         },
         start : () => {
