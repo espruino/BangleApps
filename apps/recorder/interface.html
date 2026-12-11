@@ -524,6 +524,8 @@ function saveGPX(track, title) {
         <trkpt lat="${pt.Latitude}" lon="${pt.Longitude}">
           <ele>${pt.Altitude}</ele>
           <time>${pt.Time.toISOString()}</time>
+          ${pt.Satellites ? `<sat>${pt.Satellites}</sat>` : ''}
+          ${pt.HDOP ? `<hdop>${pt.HDOP}</hdop>` : ''}
           <extensions><gpxtpx:TrackPointExtension>
             ${pt.Heartrate ? `<gpxtpx:hr>${pt.Heartrate}</gpxtpx:hr>` : ''}
             ${cadence ? `<gpxtpx:cad>${cadence}</gpxtpx:cad>` : ''}

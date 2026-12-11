@@ -66,3 +66,4 @@
       reading. If none pass confidence threshold, fall back to highest low confidence reading.
 0.50: Add .remove to widget
 0.51: Add ability to add metadata to the CSV track via recorder.setRecording(true, { metadata:{activity:"Cycling"} });
+0.52: The GPS column also records HDOP and satellites
