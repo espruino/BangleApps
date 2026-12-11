@@ -488,7 +488,7 @@ declare class Bangle {
    * parameter
    * * `x/y/z` raw x,y,z magnetometer readings
    * * `dx/dy/dz` readings based on calibration since magnetometer turned on
-   * * `heading` in degrees based on calibrated readings (will be NaN if magnetometer
+   * * `heading` in degrees based on calibrated readings (will be `NaN` if magnetometer
    *   hasn't been rotated around 360 degrees).
    * **Note:** In 2v15 firmware and earlier the heading is inverted (360-heading). There's
    * a fix in the bootloader which will apply a fix for those headings, but old apps may
@@ -883,7 +883,7 @@ declare class Bangle {
    * * 0.9 = 40mA (switching overhead)
    * * 1 = 40mA
    * In 2v21 and earlier, this function would erroneously turn the LCD backlight on. 2v22 and later
-   * fix this, and if you want the backlight on your should use `Bangle.setLCDPowerBacklight()`
+   * fix this, and if you want the backlight on your should use `Bangle.setBacklight()`
    * ```
    * Bangle.setLCDBrightness(0.5); // half brightness, saving power
    * ```
@@ -1078,8 +1078,8 @@ declare class Bangle {
    * * `btnLoadTimeout` how many milliseconds does the home button have to be pressed
    * for before the clock is reloaded? 1500ms default, or 0 means never.
    * * `hapticTime` (2v30+) for haptic buzzes, how long should they last in ms? Default is 25ms - setting to 0 disables haptics entirely.
-   * * `beep` (2v30+) enable or disable whether 'Bangle.beep' does anything. Default is `true`.
-   * * `buzz` (2v30+) enable or disable whether 'Bangle.buzz' does anything. Default is `true`.
+   * * `beep` (2v30+) enable or disable whether `Bangle.beep` does anything. Default is `true`.
+   * * `buzz` (2v30+) enable or disable whether `Bangle.buzz` does anything. Default is `true`.
    * * `manualWatchdog` if set, this disables automatic kicking of the watchdog timer
    * from the interrupt (when the button isn't held). You will then have to manually
    * call `E.kickWatchdog()` from your code or the watch will reset after ~5 seconds.
@@ -1138,7 +1138,7 @@ declare class Bangle {
 
   /**
    * Also see the `Bangle.backlight` event
-   * You can use `Bangle.setLCDPowerBacklight` to turn on the LCD backlight.
+   * You can use `Bangle.setBacklight` to turn on the LCD backlight.
    * ```
    * Bangle.isBacklightOn() // e.g. returns true
    * ```
@@ -1372,7 +1372,7 @@ declare class Bangle {
    * Returns an `{x,y,z,dx,dy,dz,heading}` object
    * * `x/y/z` raw x,y,z magnetometer readings
    * * `dx/dy/dz` readings based on calibration since magnetometer turned on
-   * * `heading` in degrees based on calibrated readings (will be NaN if magnetometer
+   * * `heading` in degrees based on calibrated readings (will be `NaN` if magnetometer
    *   hasn't been rotated around 360 degrees).
    * **Note:** In 2v15 firmware and earlier the heading is inverted (360-heading). There's
    * a fix in the bootloader which will apply a fix for those headings, but old apps may
@@ -1573,7 +1573,7 @@ declare class Bangle {
    * a call to `Bangle.setOptions({ seaLevelPressure : 1013.25 })` - the Bangle.js Settings
    * app contains a tool to adjust it.
    * If there's no pressure device (for example, the emulator),
-   * this returns `undefined`, rather than a Promise.
+   * this returns `undefined`, rather than a `Promise`.
    * ```
    * Bangle.getPressure().then(d=>{
    *   console.log(d);
@@ -1689,7 +1689,7 @@ declare class Bangle {
   static getLogo(): string;
 
   /**
-   * Load all widgets from flash Storage. Call this once at the beginning of your
+   * Load all widgets from flash `Storage`. Call this once at the beginning of your
    * application if you want any on-screen widgets to be loaded.
    * They will be loaded into a global `WIDGETS` array, and can be rendered with
    * `Bangle.drawWidgets`.
@@ -1817,7 +1817,7 @@ declare class Bangle {
    * * `{mode:"custom", ...}` allows you to specify custom handlers for different
    *   interactions. See below.
    * * `undefined` removes all user interaction code
-   * While you could use setWatch/etc manually, the benefit here is that you don't
+   * While you could use `setWatch`/etc manually, the benefit here is that you don't
    * end up with multiple `setWatch` instances, and the actual input method (touch,
    * or buttons) is implemented dependent on the watch (Bangle.js 1 or 2)
    * ```
@@ -1827,7 +1827,7 @@ declare class Bangle {
    * });
    * ```
    * The first argument can also be an object, in which case more options can be
-   * specified`:
+   * specified:
    * ```
    * Bangle.setUI({
    *   mode : "custom", // can also be set to one of the other modes presented above in order to extend them.
@@ -2507,7 +2507,7 @@ declare class NRF {
    * * `/ble/advertise/ma:c_:_a:dd:re:ss/b` -> `2`
    * Note that **you only have 24 characters available for JSON**, so try to use the
    * shortest field names possible and avoid floating point values that can be very
-   * long when converted to a String.
+   * long when converted to a `String`.
    * #### Phy
    * On NRF52833/NRF52840 based devices you can specify `phy` (the physical connection type used) as:
    * * `phy:"1mbps""` - the default Bluetooth phy (compatible with everything)
@@ -2590,7 +2590,7 @@ declare class NRF {
    * });
    * ```
    * Or to allow the 3 LEDs to be controlled by writing numbers 0 to 7 to a
-   * characteristic, you can do the following. `evt.data` is an ArrayBuffer.
+   * characteristic, you can do the following. `evt.data` is an `ArrayBuffer`.
    * ```
    * NRF.setServices({
    *   0xBCDE : {
@@ -3117,7 +3117,7 @@ declare class NRF {
 
   /**
    * Get ANCS info for an app (app id is available via `NRF.ancsGetNotificationInfo`)
-   * Promise returns:
+   * `Promise` returns:
    * ```
    * {
    *   "uid" : int,
@@ -3786,7 +3786,7 @@ declare class BluetoothDevice {
    * @returns {any} A `BluetoothRemoteGATTServer` for this device
    * @url https://www.espruino.com/Reference#l_BluetoothDevice_gatt
    */
-  gatt: any;
+  gatt: BluetoothRemoteGATTServer;
 
   /**
    * This is set whenever the RSSI of the connection is changed. `BluetoothRemoteGATTServer.on("rssi", ...)` is also emitted.
@@ -3956,7 +3956,7 @@ declare class BluetoothRemoteGATTServer {
 
   /**
    * Start negotiating bonding (secure communications) with the connected device, and
-   * return a Promise that is completed on success or failure.
+   * return a `Promise` that is completed on success or failure.
    * ```
    * var gatt;
    * NRF.requestDevice({ filters: [{ name: 'Puck.js abcd' }] }).then(function(device) {
@@ -4143,7 +4143,7 @@ declare class BluetoothRemoteGATTCharacteristic {
    * The first argument is of the form `{target :
    * BluetoothRemoteGATTCharacteristic}`, and
    * `BluetoothRemoteGATTCharacteristic.value` will then contain the new value (as a
-   * DataView).
+   * `DataView`).
    * @param {string} event - The event to listen to.
    * @param {() => void} callback - A function that is executed when the event occurs.
    * @url https://www.espruino.com/Reference#l_BluetoothRemoteGATTCharacteristic_characteristicvaluechanged
@@ -5260,7 +5260,7 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * You can also use these forms, but they are not recommended:
    * * `g.setFont("Vector12")` - vector font 12px high
    * * `g.setFont("4x6",2)` - 4x6 bitmap font, doubled in size
-   * `g.getFont()` will return the current font as a String.
+   * `g.getFont()` will return the current font as a `String`.
    * For a list of available font names, you can use `g.getFonts()`.
    * ```
    * g.setFont("6x8").getFontHeight() // returns 8
@@ -5641,8 +5641,8 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
   setRotation(rotation: 0 | 1 | 2 | 3, reflect?: boolean): Graphics;
 
   /**
-   * Return the width and height in pixels of an image (either Graphics, Image
-   * Object, Image String or ArrayBuffer). Returns `undefined` if image couldn't be
+   * Return the width and height in pixels of an image (either `Graphics`, Image
+   * Object, Image String or `ArrayBuffer`). Returns `undefined` if image couldn't be
    * decoded.
    * `frames` is also included is the image contains more information than you'd
    * expect for a single bitmap. In this case the bitmap might be an animation with
@@ -5665,10 +5665,10 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    *   1), transparent (if defined) is the colour that will be treated as
    *   transparent, and palette is a color palette that each pixel will be looked up
    *   in first
-   * * A String where the the first few bytes are:
+   * * A `String` where the the first few bytes are:
    *   `width,height,bpp,[transparent,]image_bytes...`. If a transparent colour is
    *   specified the top bit of `bpp` should be set.
-   * * An ArrayBuffer `Graphics` object (if `bpp<8`, `msb:true` must be set) - this is
+   * * An `ArrayBuffer` `Graphics` object (if `bpp<8`, `msb:true` must be set) - this is
    *   disabled on devices without much flash memory available. If a `Graphics` object
    *   is supplied, it can also contain transparent/palette fields as if it were
    *   an image.
@@ -5677,7 +5677,7 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
    * Draw an image at the specified position.
    * * If the image is 1 bit, the graphics foreground/background colours will be
    *   used.
-   * * If `img.palette` is a Uint16Array or 2/4/16 elements, color data will be
+   * * If `img.palette` is a `Uint16Array` or 2/4/16 elements, color data will be
    *   looked from the supplied palette
    * * On Bangle.js, 2 bit images blend from background(0) to foreground(1) colours
    * * On Bangle.js, 4 bit images use the Apple Mac 16 color palette
@@ -5844,7 +5844,7 @@ declare class Graphics<IsBuffer extends boolean = boolean> {
 
   /**
    * Create a Windows BMP file from this `Graphics` instance, and return it as a
-   * String.
+   * `String`.
    * ```
    * g.asBMP().substr(0, 2) // returns "BM" - the start of a BMP file
    * ```
@@ -6280,8 +6280,8 @@ declare class Microbit {
  * Each class (available from `Jolt.Q0`/`Jolt.Q1`/`Jolt.Q2`/`Jolt.Q3`)
  * has `sda` and `scl` fields with the pins for SDA and SCL on them.
  * On Jolt.js, the four Qwiic connectors can be individually powered:
- * * Q0/Q1 - GND is switched with a 500mA FET. The `fet` field contains the pin that controls the FET
- * * Q2/Q3 - all 4 pins are connected to GPIO. `gnd` and `vcc` fields contain the pins for GND and VCC
+ * * `Q0`/`Q1` - GND is switched with a 500mA FET. The `fet` field contains the pin that controls the FET
+ * * `Q2`/`Q3` - all 4 pins are connected to GPIO. `gnd` and `vcc` fields contain the pins for GND and VCC
  * To control the power, use `Qwiic.setPower`, for example: `Jolt.Q0.setPower(true)`
  * @url https://www.espruino.com/Reference#Qwiic
  */
@@ -6405,7 +6405,7 @@ declare class WLAN {
 declare class ESP8266 {
   /**
    * **DEPRECATED** - please use `Wifi.ping` instead.
-   * Perform a network ping request. The parameter can be either a String or a
+   * Perform a network ping request. The parameter can be either a `String` or a
    * numeric IP address.
    *
    * @param {any} ipAddr - A string representation of an IP address.
@@ -7134,7 +7134,7 @@ declare class httpCRs {
 
 /**
  * This class helps to convert URLs into Objects of information ready for
- * http.request/get
+ * `http.request`/`http.get`
  * @url https://www.espruino.com/Reference#url
  */
 declare class url {
@@ -7348,9 +7348,9 @@ declare class Socket {
    * (including arrays) will be converted to a string with the normal JavaScript
    * `toString` method.
    * If you wish to send binary data then you need to convert that data directly to a
-   * String. This can be done with `String.fromCharCode`, however it's often easier
+   * `String`. This can be done with `String.fromCharCode`, however it's often easier
    * and faster to use the Espruino-specific `E.toString`, which will read its
-   * arguments as an array of bytes and convert that to a String:
+   * arguments as an array of bytes and convert that to a `String`:
    * ```
    * socket.write(E.toString([0,1,2,3,4,5]));
    * ```
@@ -8860,7 +8860,7 @@ declare class ArrayBufferView<T = ArrayBuffer> {
 
 interface Uint8ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -8887,7 +8887,7 @@ declare const Uint8Array: Uint8ArrayConstructor
 
 interface Uint8ClampedArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -8915,7 +8915,7 @@ declare const Uint8ClampedArray: Uint8ClampedArrayConstructor
 
 interface Int8ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -8941,7 +8941,7 @@ declare const Int8Array: Int8ArrayConstructor
 
 interface Uint16ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -8968,7 +8968,7 @@ declare const Uint16Array: Uint16ArrayConstructor
 
 interface Int16ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9004,7 +9004,7 @@ declare const Int16Array: Int16ArrayConstructor
  */
 declare class Uint24Array {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9030,7 +9030,7 @@ declare class Uint24Array {
 
 interface Uint32ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9057,7 +9057,7 @@ declare const Uint32Array: Uint32ArrayConstructor
 
 interface Int32ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9084,7 +9084,7 @@ declare const Int32Array: Int32ArrayConstructor
 
 interface Float32ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9111,7 +9111,7 @@ declare const Float32Array: Float32ArrayConstructor
 
 interface Float64ArrayConstructor {
   /**
-   * Create a typed array based on the given input. Either an existing Array Buffer,
+   * Create a typed array based on the given input. Either an existing `ArrayBuffer`,
    * an Integer as a Length, or a simple array. If an `ArrayBufferView` (e.g.
    * `Uint8Array` rather than `ArrayBuffer`) is given, it will be completely copied
    * rather than referenced.
@@ -9781,7 +9781,7 @@ interface Date {
   setFullYear(yearValue: number, monthValue?: number, dayValue?: number): number;
 
   /**
-   * Converts to a String, e.g: `Fri Jun 20 2014 14:52:20 GMT+0000`
+   * Converts to a `String`, e.g: `Fri Jun 20 2014 14:52:20 GMT+0000`
    *  **Note:** This uses whatever timezone was set with `E.setTimeZone()` or
    *  `E.setDST()`
    * ```
@@ -9793,7 +9793,7 @@ interface Date {
   toString(): string;
 
   /**
-   * Converts to a String, e.g: `Fri, 20 Jun 2014 14:52:20 GMT`
+   * Converts to a `String`, e.g: `Fri, 20 Jun 2014 14:52:20 GMT`
    *  **Note:** This always assumes a timezone of GMT
    * ```
    * new Date("2025-01-15T13:45:30Z").toUTCString() // returns "Wed, 15 Jan 2025 13:45:30 GMT"
@@ -9804,7 +9804,7 @@ interface Date {
   toUTCString(): string;
 
   /**
-   * Converts to a ISO 8601 String, e.g: `2014-06-20T14:52:20.123Z`
+   * Converts to a ISO 8601 `String`, e.g: `2014-06-20T14:52:20.123Z`
    *  **Note:** This always assumes a timezone of GMT
    * ```
    * new Date("2025-01-15T13:45:30Z").toISOString() // returns "2025-01-15T13:45:30.000Z"
@@ -9826,7 +9826,7 @@ interface Date {
   toJSON(): string;
 
   /**
-   * Converts to a ISO 8601 String (with timezone information), e.g:
+   * Converts to a ISO 8601 `String` (with timezone information), e.g:
    * `2014-06-20T14:52:20.123-0500`
    * ```
    * E.setTimeZone(1);
@@ -10639,7 +10639,7 @@ declare class E {
    * On Puck.js v2.0 this will use the on-board PCT2075TP temperature sensor, but on
    * other devices it may not be desperately well calibrated.
    * While this is implemented on Espruino boards, it may not be implemented on other
-   * devices. If so it'll return NaN.
+   * devices. If so it'll return `NaN`.
    *  **Note:** This is not entirely accurate and varies by a few degrees from chip
    *  to chip. It measures the **die temperature**, so when connected to USB it could
    *  be reading 10 over degrees C above ambient temperature. When running from
@@ -10662,7 +10662,7 @@ declare class E {
    * for accurate measurements we'd recommend that you call this function several
    * times and average the results.
    * While this is implemented on Espruino boards, it may not be implemented on other
-   * devices. If so it'll return NaN.
+   * devices. If so it'll return `NaN`.
    * ```
    * var voltage = analogRead(A5) * E.getAnalogVRef(); // the voltage on A5
    * ```
@@ -10735,7 +10735,7 @@ declare class E {
   static clip(x: number, min: number, max: number): number;
 
   /**
-   * Sum the contents of the given Array, String or ArrayBuffer and return the result
+   * Sum the contents of the given `Array`, `String` or `ArrayBuffer` and return the result
    * ```
    * E.sum([1,2,3]) // returns 6
    * E.sum(new Uint8Array([10,20,30])) // returns 60
@@ -10749,7 +10749,7 @@ declare class E {
   static sum(arr: string | number[] | ArrayBuffer): number;
 
   /**
-   * Work out the variance of the contents of the given Array, String or ArrayBuffer
+   * Work out the variance of the contents of the given `Array`, `String` or `ArrayBuffer`
    * and return the result. This is equivalent to:
    * ```
    * v=0;
@@ -10895,7 +10895,7 @@ declare class E {
   /**
    * Get and reset the error flags. Returns an array that can contain:
    * `'FIFO_FULL'`: The receive FIFO filled up and data was lost. This could be state
-   * transitions for setWatch, or received characters.
+   * transitions for `setWatch`, or received characters.
    * `'BUFFER_FULL'`: A buffer for a stream filled up and characters were lost. This
    * can happen to any stream - Serial,HTTP,etc.
    * `'CALLBACK'`: A callback (`setWatch`, `setInterval`, `on('data',...)`) caused an
@@ -10917,7 +10917,7 @@ declare class E {
   /**
    * Get Espruino's interpreter flags that control the way it handles your JavaScript
    * code.
-   * * `deepSleep` - Allow deep sleep modes (also set by setDeepSleep)
+   * * `deepSleep` - Allow deep sleep modes (also set by `setDeepSleep`)
    * * `pretokenise` - When adding functions, pre-minify them and tokenise reserved
    *   words
    * * `unsafeFlash` - Some platforms stop writes/erases to interpreter memory to
@@ -10927,7 +10927,7 @@ declare class E {
    *   cause filesystem damage if power is lost without the filesystem unmounted.
    * * `jitDebug` - When JIT compiling, outputs debug info to the console
    * * `onErrorSave` - (2v27+) when an uncaught error occurs, write it to a
-   *   file called `ERROR` in Storage (the file is not updated)
+   *   file called `ERROR` in `Storage` (the file is not updated)
    * * `onErrorFlash` - (2v27+) when an uncaught error occurs, flash the red LED
    *   for 200ms (only on devices with a physical LED)
    * ```
@@ -10991,9 +10991,9 @@ declare class E {
   static pipe(source: any, destination: any, options?: PipeOptions): void
 
   /**
-   * Create an ArrayBuffer from the given string. This is done via a reference, not a
+   * Create an `ArrayBuffer` from the given string. This is done via a reference, not a
    * copy - so it is very fast and memory efficient.
-   * Note that this is an ArrayBuffer, not a Uint8Array. To get one of those, do:
+   * Note that this is an `ArrayBuffer`, not a `Uint8Array`. To get one of those, do:
    * `new Uint8Array(E.toArrayBuffer('....'))`.
    * ```
    * var b = E.toArrayBuffer("Hello");
@@ -11009,7 +11009,7 @@ declare class E {
   /**
    * Returns a `String` representing the data in the arguments.
    * This creates a string from the given arguments in the same way as `E.toUint8Array`. If each argument is:
-   * * A String or an Array, each element is traversed and added as an 8 bit character
+   * * A `String` or an `Array`, each element is traversed and added as an 8 bit character
    * * `{data : ..., count : N}` causes `data` to be repeated `count` times
    * * `{callback : fn}` calls the function and adds the result
    * * Anything else is converted to a character directly.
@@ -11059,7 +11059,7 @@ declare class E {
    * By default, strings in Espruino are standard 8 bit binary strings
    * unless they contain Unicode chars or a `\u####` escape code
    * that doesn't map to the range 0..255.
-   * However calling E.asUTF8 will convert one of those strings to
+   * However calling `E.asUTF8` will convert one of those strings to
    * UTF8.
    * ```
    * var s = String.fromCharCode(0xF0,0x9F,0x8D,0x94);
@@ -11078,7 +11078,7 @@ declare class E {
   static asUTF8(str: any): string;
 
   /**
-   * Given a UTF8 String (see `E.asUTF8`) this returns the underlying representation
+   * Given a UTF8 `String` (see `E.asUTF8`) this returns the underlying representation
    * of that String.
    * ```
    * E.fromUTF8("\u03C0") == "\xCF\x80"
@@ -11095,8 +11095,8 @@ declare class E {
    * By default, strings in Espruino are standard 8 bit binary strings
    * unless they contain Unicode chars or a `\u####` escape code
    * that doesn't map to the range 0..255.
-   * This checks if a String is being treated by Espruino as a UTF8 String
-   * See `E.asUTF8` to convert to a UTF8 String
+   * This checks if a `String` is being treated by Espruino as a UTF8 String
+   * See `E.asUTF8` to convert to a UTF8 `String`
    * **NOTE:** UTF8 is currently only available on Bangle.js devices
    *
    * @param {any} str - The string to check
@@ -11183,9 +11183,9 @@ declare class E {
    * See https://espruino.com/Saving for a full explanation.
    * Code will be executed before `onInit()` and `E.on('init', ...)`.
    * If `alwaysExec` is `false`/`undefined`, the code will be written to a file named `.bootcde`
-   * in Storage and will be executed at startup or after `load()`, but not after a call to `reset()`.
+   * in `Storage` and will be executed at startup or after `load()`, but not after a call to `reset()`.
    * This is the same as the Web IDE's `To Flash` upload mode.
-   * If `alwaysExec` is `true`, the code is written to a file named `.bootrst` in Storage
+   * If `alwaysExec` is `true`, the code is written to a file named `.bootrst` in `Storage`
    * and will be executed even after a call to `reset()`. This is useful if you're making
    * something that you want to program, but you want some code that is always built in
    * (for instance setting up a display or keyboard).
@@ -11457,7 +11457,7 @@ declare class E {
   static mapInPlace(from: ArrayBuffer, to: ArrayBuffer, map?: number[] | ((value: number, index: number) => number) | undefined, bits?: number): void;
 
   /**
-   * Search in an Object, Array, or Function
+   * Search in an `Object`, `Array`, or `Function`
    * ```
    * var o = {Hello:1, World:2};
    * E.lookupNoCase(o, "hello") // returns 1
@@ -11500,7 +11500,7 @@ declare class E {
   static srand(v: number): void;
 
   /**
-   * Unlike 'Math.random()' which uses a pseudo-random number generator, this method
+   * Unlike `Math.random()` which uses a pseudo-random number generator, this method
    * reads from the internal voltage reference several times, XOR-ing and rotating to
    * try and make a relatively random value from the noise in the signal.
    * ```
@@ -11531,7 +11531,7 @@ declare class E {
    * This replaces `Graphics.setColorHSB` and `Graphics.setBgColorHSB`. On devices
    * with 24 bit colour it can be used as: `Graphics.setColor(E.HSBtoRGB(h, s, b))`,
    * or on devices with 16 bit colour use `Graphics.setColor(E.HSBtoRGB(h, s, b, 16))`
-   * You can quickly set RGB items in an Array or Typed Array using
+   * You can quickly set RGB items in an `Array` or Typed Array using
    * `array.set(E.HSBtoRGB(h, s, b, true), offset)`, which can be useful with arrays
    * used with `require("neopixel").write`.
    * ```
@@ -11792,7 +11792,7 @@ declare class E {
    * E.setRTCPrescaler(E.getRTCPrescaler(true));
    * ```
    * When changing the RTC prescaler, the RTC 'follower' counters are reset and it
-   * can take a second or two before readings from getTime are stable again.
+   * can take a second or two before readings from `getTime()` are stable again.
    * To test, you can connect an input pin to a known frequency square wave and then
    * use `setWatch`. If you don't have a frequency source handy, you can check
    * against the high speed oscillator:
@@ -11995,7 +11995,7 @@ declare const console: consoleConstructor
 interface JSONConstructor {
   /**
    * Convert the given object into a JSON string which can subsequently be parsed
-   * with JSON.parse or eval.
+   * with `JSON.parse` or `eval`.
    * **Note:** This differs from JavaScript's standard `JSON.stringify` in that:
    * * The `replacer` argument is ignored
    * * Typed arrays like `new Uint8Array(5)` will be dumped as if they were arrays,
@@ -12964,7 +12964,7 @@ interface Function {
   /**
    * This replaces the function with the one in the argument - while keeping the old
    * function's scope. This allows inner functions to be edited, and is used when
-   * edit() is called on an inner function.
+   * `edit()` is called on an inner function.
    * ```
    * function hello() { return "Hello"; }
    * var fn = hello;
@@ -13157,7 +13157,7 @@ declare class OneWire {
 /**
  * This is the built-in class for Pins, such as D0,D1,LED1, or BTN
  * You can call the methods on Pin, or you can use Wiring-style functions such as
- * digitalWrite
+ * `digitalWrite`
  * @url https://www.espruino.com/Reference#Pin
  */
 declare class Pin {
@@ -13362,7 +13362,7 @@ interface processConstructor {
   on(event: "uncaughtException", callback: (exception: any) => void): void;
 
   /**
-   * Returns the version of Espruino as a String
+   * Returns the version of Espruino as a `String`
    * ```
    * process.version // e.g. returns "2v29"
    * ```
@@ -13943,8 +13943,8 @@ declare class Serial {
   /**
    * (Added 2v25) Is the given Serial device connected?
    * * USB/Bluetooth/Telnet/etc: Is this connected?
-   * * Serial1/etc: Has the device been initialised?
-   * * LoopbackA/LoopbackB/Terminal: always return true
+   * * `Serial1`/etc: Has the device been initialised?
+   * * `LoopbackA`/`LoopbackB`/`Terminal`: always return true
    * ```
    * if (Bluetooth.isConnected())
    *   Bluetooth.println("Hello");
@@ -14010,8 +14010,8 @@ declare class SPI {
 
   /**
    * Send data down SPI, and return the result. Sending an integer will return an
-   * integer, a String will return a String, and anything else will return a
-   * Uint8Array.
+   * integer, a `String` will return a `String`, and anything else will return a
+   * `Uint8Array`.
    * Sending multiple bytes in one call to send is preferable as they can then be
    * transmitted end to end. Using multiple calls to send() will result in
    * significantly slower transmission speeds.
@@ -14320,7 +14320,7 @@ declare class StorageFile {
 
 
   /**
-   * Read 'len' bytes of data from the file, and return a String containing those
+   * Read 'len' bytes of data from the file, and return a `String` containing those
    * bytes.
    * If the end of the file is reached, the String may be smaller than the amount of
    * bytes requested, or if the file is already at the end, `undefined` is returned.
@@ -14386,7 +14386,7 @@ declare class StorageFile {
   /**
    * Erase this `StorageFile` - after being called this file can no longer be written to.
    * **Note:** You shouldn't call `require("Storage").erase(...)` on a `StorageFile`, but should
-   * instead open the StorageFile and call `.erase` on the returned file: `require("Storage").open(..., "r").erase()`
+   * instead open the `StorageFile` and call `.erase` on the returned file: `require("Storage").open(..., "r").erase()`
    * ```
    * require("Storage").open("log.txt", "w").write("Hello");
    * require("Storage").open("log.txt", "r").erase();
@@ -14521,7 +14521,7 @@ interface String {
    *   input: "abcdefabcdef"
    *  ]
    * ```
-   * 'Global' RegExp matches just return an array of matches (with no indices):
+   * 'Global' `RegExp` matches just return an array of matches (with no indices):
    * ```
    * "abcdefabcdef".match(/bcd/g) = [
    *   "bcd",
@@ -14830,7 +14830,7 @@ declare class Waveform {
 
   /**
    * Will start outputting the waveform on the given pin - the pin must have
-   * previously been initialised with analogWrite. If not repeating, it'll emit a
+   * previously been initialised with `analogWrite`. If not repeating, it'll emit a
    * `finish` event when it is done.
    * ```
    * {
@@ -15036,6 +15036,8 @@ declare class ESP32 {
    * * `flashSize` - Total physical flash chip capacity in bytes
    * * `embeddedFlash` - True if flash memory is embedded within the SoC die
    * * `largestBlock` - Maximum block size that can be allocated (due to fragmentation)
+   * * `flashMode` - SPI flash mode the firmware was built for (e.g. `qio`, `dio`)
+   * * `flashFreq` - SPI flash frequency the firmware was built for (e.g. `80m`, `40m`)
    * ```
    * var s = ESP32.getState();
    * print("Free heap", s.freeHeap, "bytes, SDK", s.sdkVersion);
@@ -15714,7 +15716,7 @@ declare function parseFloat(string: any): number;
 declare function isFinite(x: any): boolean;
 
 /**
- * Whether the x is NaN (Not a Number) or not
+ * Whether the x is `NaN` (Not a Number) or not
  * ```
  * isNaN("hello") // returns true
  * isNaN("42") // returns false
@@ -15855,8 +15857,8 @@ declare function setDeepSleep(sleep: ShortBoolean): void;
  * new device
  * Espruino keeps its current state in RAM (even if the function code is stored in
  * Flash). When you type `dump()` it dumps the current state of code in RAM plus
- * the hardware state, then if there's code saved in flash it writes "// Code saved
- * with E.setBootCode" and dumps that too.
+ * the hardware state, then if there's code saved in flash it writes `// Code saved
+ * with E.setBootCode` (see `E.setBootCode`) and dumps that too.
  * **Note:** 'Internal' functions are currently not handled correctly. You will
  * need to recreate these in the `onInit` function.
  * ```
@@ -15884,7 +15886,7 @@ declare function dump(): void;
  * function() { ... your_code ... });`. This will then be automatically executed by
  * Espruino every time it starts.
  * **If you specify a filename in the argument then that file will be loaded from
- * Storage after reset** in much the same way as calling `reset()` then
+ * `Storage` after reset** in much the same way as calling `reset()` then
  * `eval(require("Storage").read(filename))`
  *
  * @param {any} [filename] - [optional] The name of a text JS file to load from Storage after reset
@@ -16267,8 +16269,8 @@ declare function analogWrite(pin: Pin, value: number, options?: { freq?: number,
  * 4ms
  *  **Note:** if you didn't call `pinMode` beforehand then this function will also
  *  reset pin's state to `"output"`
- * digitalPulse is for SHORT pulses that need to be very accurate. If you're doing
- * anything over a few milliseconds, use setTimeout instead.
+ * `digitalPulse` is for SHORT pulses that need to be very accurate. If you're doing
+ * anything over a few milliseconds, use `setTimeout` instead.
  * ```
  * digitalPulse(LED1, 1, 100); // pulse LED1 on for 100ms
  * digitalPulse(A1, 1, 1.5); // 1.5ms pulse, eg. to center a servo motor
@@ -16300,7 +16302,7 @@ declare function digitalPulse(pin: Pin, value: boolean, time: number | number[])
  * followed by A1.
  * In 2v22 and later firmware, using a boolean for the value will set *all* pins in
  * the array to the same value, eg `digitalWrite(pins, value?0xFFFFFFFF:0)`. Previously
- * digitalWrite with a boolean behaved like `digitalWrite(pins, value?1:0)` and would
+ * `digitalWrite` with a boolean behaved like `digitalWrite(pins, value?1:0)` and would
  * only set the first pin.
  * If the pin argument is an object with a `write` method, the `write` method will
  * be called with the value passed through.
@@ -16482,7 +16484,7 @@ declare function shiftOut(pins: Pin | Pin[], options: { clk?: Pin, clkPol?: bool
 declare function setWatch(func: ((arg: { state: boolean, time: number, lastTime: number }) => void) | string, pin: Pin, options?: boolean | { repeat?: boolean, edge?: "rising" | "falling" | "both", debounce?: number, irq?: boolean, data?: Pin, hispeed?: boolean }): number;
 
 /**
- * Clear the Watch that was created with setWatch. If no parameter is supplied, all watches will be removed.
+ * Clear the Watch that was created with `setWatch`. If no parameter is supplied, all watches will be removed.
  * To avoid accidentally deleting all Watches, if a parameter is supplied but is `undefined` then an Exception will be thrown.
  * ```
  * var id = setWatch(function() {
@@ -16682,7 +16684,7 @@ declare module "heatshrink" {
 
   /**
    * Decompress the heatshrink-encoded data supplied as input, and return it as an `ArrayBuffer`.
-   * To get the result as a String, wrap `require("heatshrink").decompress` in `E.toString`: `E.toString(require("heatshrink").decompress(...))`
+   * To get the result as a `String`, wrap `require("heatshrink").decompress` in `E.toString`: `E.toString(require("heatshrink").decompress(...))`
    * If you'd like a way to perform compression/decompression on desktop, check out https://github.com/espruino/EspruinoWebTools#heatshrinkjs
    * ```
    * var c = require("heatshrink").compress("Hello Hello Hello Hello Hello");
@@ -16713,7 +16715,7 @@ declare module "crypto" {
   const AES: AES;
 
   /**
-   * Performs a SHA1 hash and returns the result as a 20 byte ArrayBuffer.
+   * Performs a SHA1 hash and returns the result as a 20 byte `ArrayBuffer`.
    * **Note:** On some boards (currently only Espruino Original) there isn't space
    * for a fully unrolled SHA1 implementation so a slower all-JS implementation is
    * used instead.
@@ -16729,7 +16731,7 @@ declare module "crypto" {
   function SHA1(message: any): ArrayBuffer;
 
   /**
-   * Performs a SHA224 hash and returns the result as a 28 byte ArrayBuffer
+   * Performs a SHA224 hash and returns the result as a 28 byte `ArrayBuffer`
    * ```
    * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
    * toHex(require("crypto").SHA224("Hello")) // returns "4149da18aa8bfc2b1e382c6c26556d01a92c261b6436dad5e3be3fcc"
@@ -16742,7 +16744,7 @@ declare module "crypto" {
   function SHA224(message: any): ArrayBuffer;
 
   /**
-   * Performs a SHA256 hash and returns the result as a 32 byte ArrayBuffer
+   * Performs a SHA256 hash and returns the result as a 32 byte `ArrayBuffer`
    * ```
    * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
    * toHex(require("crypto").SHA256("Hello")) // returns "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"
@@ -16755,7 +16757,7 @@ declare module "crypto" {
   function SHA256(message: any): ArrayBuffer;
 
   /**
-   * Performs a SHA384 hash and returns the result as a 48 byte ArrayBuffer
+   * Performs a SHA384 hash and returns the result as a 48 byte `ArrayBuffer`
    * ```
    * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
    * require("crypto").SHA384("Hello").byteLength // returns 48
@@ -16769,7 +16771,7 @@ declare module "crypto" {
   function SHA384(message: any): ArrayBuffer;
 
   /**
-   * Performs a SHA512 hash and returns the result as a 64 byte ArrayBuffer
+   * Performs a SHA512 hash and returns the result as a 64 byte `ArrayBuffer`
    * ```
    * function toHex(buf) { return [].map.call(new Uint8Array(buf), b=>(b+256).toString(16).slice(1)).join(""); }
    * require("crypto").SHA512("Hello").byteLength // returns 64
@@ -16972,7 +16974,7 @@ declare module "fs" {
    * Return information on the given file. This returns an object with the following
    * fields:
    * size: size in bytes dir: a boolean specifying if the file is a directory or not
-   * mtime: A Date structure specifying the time the file was last modified
+   * mtime: A `Date` structure specifying the time the file was last modified
    * ```
    * require("fs").writeFileSync("hello.txt", "Hello World");
    * var s = require("fs").statSync("hello.txt");
@@ -17123,7 +17125,7 @@ declare module "neopixel" {
  */
 declare module "CC3000" {
   /**
-   * Initialise the CC3000 and return a WLAN object
+   * Initialise the CC3000 and return a `WLAN` object
    *
    * @param {any} spi - Device to use for SPI (or undefined to use the default). SPI should be 1,000,000 baud, and set to 'mode 1'
    * @param {Pin} cs - The pin to use for Chip Select
@@ -17280,7 +17282,7 @@ declare module "NetworkJS" {
  */
 declare module "net" {
   /**
-   * Create a Server
+   * Create a `Server`
    * When a request to the server is made, the callback is called. In the callback
    * you can use the methods on the connection to send data. You can also add
    * `connection.on('data',function() { ... })` to listen for received data
@@ -17609,7 +17611,7 @@ declare module "Wifi" {
    * The options properties may contain:
    * * `password` - Password string to be used to access the network.
    * * `allChannels` - [2v30+ ESP32] if true, scans all Wifi channels for the AP (the default is a 'fast scan')
-   * * `dnsServers` (array of String) - An array of up to two DNS servers in dotted
+   * * `dnsServers` (array of `String`) - An array of up to two DNS servers in dotted
    *   decimal format string.
    * * `channel` - Wifi channel of the access point (integer, 0..14, 0 means any
    *   channel), only on ESP8266.
@@ -17651,7 +17653,7 @@ declare module "Wifi" {
    * * `rssi`: signal strength in dB in the range -110..0.
    * Notes:
    * * in order to perform the scan the station mode is turned on and remains on, use
-   *   Wifi.disconnect() to turn it off again, if desired.
+   *   `Wifi.disconnect()` to turn it off again, if desired.
    * * only one scan can be in progress at a time.
    * * on ESP32 and ESP8266 the callback is called with just the list of access
    *   points, `callback(ap_list)`, rather than `callback(err, ap_list)`.
@@ -18041,7 +18043,7 @@ declare module "TelnetServer" {
  */
 declare module "WIZnet" {
   /**
-   * Initialise the WIZnet module and return an Ethernet object
+   * Initialise the WIZnet module and return an `Ethernet` object
    *
    * @param {any} spi - Device to use for SPI (or undefined to use the default)
    * @param {Pin} cs - The pin to use for Chip Select
@@ -18275,7 +18277,7 @@ declare module "Storage" {
   /**
    * Read a file from the flash storage area that has been written with
    * `require("Storage").write(...)`.
-   * This function returns a memory-mapped String that points to the actual memory
+   * This function returns a memory-mapped `String` that points to the actual memory
    * area in read-only memory, so it won't use up RAM.
    * As such you can check if a file exists efficiently using
    * `require("Storage").read(filename)!==undefined`.
@@ -18324,7 +18326,7 @@ declare module "Storage" {
   /**
    * Read a file from the flash storage area that has been written with
    * `require("Storage").write(...)`, and return the raw binary data as an
-   * ArrayBuffer.
+   * `ArrayBuffer`.
    * This can be used:
    * * In a `DataView` with `new DataView(require("Storage").readArrayBuffer("x"))`
    * * In a `Uint8Array/Float32Array/etc` with `new
@@ -18351,8 +18353,8 @@ declare module "Storage" {
    * Simply write `require("Storage").write("MyFile", "Some data")` to write a new
    * file, and `require("Storage").read("MyFile")` to read it.
    * If you supply:
-   * * A String, it will be written as-is
-   * * An array, will be written as a byte array (but read back as a String)
+   * * A `String`, it will be written as-is
+   * * An array, will be written as a byte array (but read back as a `String`)
    * * An object, it will automatically be converted to a JSON string before being
    * written.
    * **Note:** If an array is supplied it will not be converted to JSON. To be
