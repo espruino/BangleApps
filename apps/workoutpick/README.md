@@ -5,8 +5,9 @@ Pick a workout type, then record it with the [Recorder](../recorder/) app.
 ## Usage
 
 - Start the app. The first list shows your favourites (with a star) and the last 3 types you used.
-- Tap a type to start recording it. The app shows the type and the elapsed time.
-- Press the button to stop the workout.
+- Tap a type to start recording it. The app shows the type, the elapsed time, and the time of day.
+- Press the button: **Yes** stops the workout, **No** goes back to it, **Hide** goes to the clock and keeps
+  recording. Open the app again to see the workout.
 - **All types** opens about 260 types in categories. Tap a type to start it, or tap the star on the right to add it
   to your favourites or remove it.
 
