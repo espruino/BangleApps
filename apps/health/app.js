@@ -79,8 +79,8 @@ function menuTemperature() {
   E.showMenu({
     "": { title:/*LANG*/"Temperature" },
     /*LANG*/"< Back": () => menuMain(),
-    /*LANG*/"per hour": () => showGraph({id:"batPerHour",range:"hour",field:"temperature",average:true,back:menuTemperature,units:" instanceof"}),
-    /*LANG*/"per day": () => showGraph({id:"batPerDay",range:"day",field:"temperature",average:true,back:menuTemperature,units:" instanceof"}),
+    /*LANG*/"per hour": () => showGraph({id:"tempPerHour",range:"hour",field:"temperature",average:true,back:menuTemperature,units:""}),
+    /*LANG*/"per day": () => showGraph({id:"tempPerDay",range:"day",field:"temperature",average:true,back:menuTemperature,units:""}),
   });
 }
 
@@ -187,7 +187,9 @@ function drawBarChart() {
       labelFont =g.findFont(labelTxt,{w:(g.getWidth()/5*2)-7,h:28}).font;
       let dataTxt=chart_data[chart_index + bar - 1]+(chart_units!==undefined? chart_units :"");
       dataFont =g.findFont(dataTxt,{w:(g.getWidth()/5*3)-7,h:28}).font;
-
+      if(current_selection.startsWith("temp")){
+        dataTxt=require("locale").temp(chart_data[chart_index + bar - 1])
+      }
       g.setFont(labelFont)
         .setFontAlign(-1,0)
         .setColor(g.theme.fg)
