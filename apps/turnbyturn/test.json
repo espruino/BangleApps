@@ -6,6 +6,16 @@
       "steps": [
         {
           "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
+        {
+          "t": "cmd",
           "js": "Bangle.CLOCK=0",
           "text": "Stay on the (simulated) boot screen: no auto-open in this test"
         },
@@ -179,32 +189,41 @@
       "steps": [
         {
           "t": "cmd",
-          "js": "Bangle.CLOCK=1",
-          "text": "Pretend the clock is showing: navigation may auto-open"
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
+        {
+          "t": "cmd",
+          "js": "load('turnbyturn.app.js')",
+          "text": "Open the app like from the launcher. Bangle.load()'s fast load (which a real watch uses) cannot run in the emulator, but a plain load evaluates the app right away"
+        },
+        {
+          "t": "assert",
+          "js": "Bangle._turnbyturnShown",
+          "is": "true",
+          "text": "App is showing and announced itself"
         },
         {
           "t": "cmd",
           "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'57 m',action:'left',eta:'08:39'})",
-          "text": "Start navigation (auto-opens the app)"
+          "text": "Start navigation while the app is showing (the boot listener steps aside, the app's own listener handles it)"
         },
         {
           "t": "assert",
-          "js": "__FILE__",
+          "js": "require('turnbyturn').nav.action",
           "is": "equal",
-          "to": "\"turnbyturn.app.js\"",
-          "text": "Navigation screen opened"
+          "to": "\"left\"",
+          "text": "Navigation state updated by the app's listener"
         },
         {
           "t": "cmd",
           "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Tollgate Rd',distance:'1.2 km',action:'roundabout_right',eta:'08:41',route:[{instr:'Next St',action:'right',distance:'3 km'}]})",
           "text": "Next turn while the app is showing (live update)"
-        },
-        {
-          "t": "assert",
-          "js": "__FILE__",
-          "is": "equal",
-          "to": "\"turnbyturn.app.js\"",
-          "text": "App still running after live update"
         },
         {
           "t": "assert",
@@ -234,16 +253,32 @@
         },
         {
           "t": "assert",
-          "js": "__FILE__",
+          "js": "Bangle._turnbyturnShown",
+          "is": "true",
+          "text": "App still showing after navigation stopped (it shows the no-navigation screen)"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav",
           "is": "equal",
-          "to": "\"turnbyturn.app.js\"",
-          "text": "App still running after navigation stopped"
+          "to": "undefined",
+          "text": "Navigation state cleared"
         }
       ]
     },
     {
       "description": "Widget shows the current turn in the status bar",
       "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
         {
           "t": "cmd",
           "js": "require('Storage').writeJSON('turnbyturn.settings.json',{autoOpen:0})",
@@ -322,28 +357,38 @@
         },
         {
           "t": "assert",
-          "js": "__FILE__",
+          "js": "global.__FILE__",
           "is": "equal",
           "to": "\"turnbyturn.app.js\"",
-          "text": "Tapping the widget opens the navigation screen"
+          "text": "Tapping the widget loads the navigation screen (Bangle.load sets __FILE__; the emulator cannot run the fast load's evaluation)"
         },
         {
           "t": "cmd",
           "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})",
-          "text": "Stop navigation while the app is showing"
+          "text": "Stop navigation"
         },
         {
           "t": "assert",
-          "js": "__FILE__",
+          "js": "global.__FILE__",
           "is": "equal",
           "to": "\"turnbyturn.app.js\"",
-          "text": "App still running after navigation stopped"
+          "text": "The navigation screen load was not undone"
         }
       ]
     },
     {
       "description": "Settings menu opens (like the system Settings app does)",
       "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
         {
           "t": "cmd",
           "js": "const __esm=E.showMenu;E.showMenu=(m)=>{global.__menuSpec=m;return __esm(m)}",
@@ -391,6 +436,194 @@
           "is": "equal",
           "to": "100",
           "text": "Car preset: buzz 100 m before the turn"
+        }
+      ]
+    },
+    {
+      "description": "Buzzes exactly once per turn with the navigation screen showing",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
+        {
+          "t": "cmd",
+          "js": "load('turnbyturn.app.js')",
+          "text": "Open the app (the emulator cannot run Bangle.load()'s fast load, a plain load evaluates the app right away)"
+        },
+        {
+          "t": "assert",
+          "js": "Bangle._turnbyturnShown",
+          "is": "true",
+          "text": "App is showing and announced itself"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.buzz=(ms,s)=>{global.__buzzCount=(global.__buzzCount||0)+1;return Promise.resolve()}",
+          "text": "Count buzz calls"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'966 m',action:'left',eta:'08:39'})",
+          "text": "Start navigation far away, with the app showing (the boot listener stays registered and steps aside)"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav.instr",
+          "is": "equal",
+          "to": "\"High St\"",
+          "text": "State updated by the app's listener"
+        },
+        {
+          "t": "cmd",
+          "js": "global.__buzzCount=0",
+          "text": "Reset count"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'50 m',action:'left',eta:'08:39'})",
+          "text": "Update close to the turn, with the app showing"
+        },
+        {
+          "t": "assert",
+          "js": "global.__buzzCount",
+          "is": "equal",
+          "to": "1",
+          "text": "Exactly one buzz call: only the app's listener handled the message (a left pattern =: starts with ONE Bangle.buzz(500,1))"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'45 m',action:'left',eta:'08:39'})",
+          "text": "Another update for the same turn"
+        },
+        {
+          "t": "assert",
+          "js": "global.__buzzCount",
+          "is": "equal",
+          "to": "1",
+          "text": "Still exactly one buzz for this turn (once per turn, not per update)"
+        },
+        {
+          "t": "cmd",
+          "js": "load()",
+          "text": "Leave via the back button (a full reset back to the clock)"
+        },
+        {
+          "t": "assert",
+          "js": "Bangle.CLOCK",
+          "is": "equal",
+          "to": "1",
+          "text": "Back on the clock"
+        },
+        {
+          "t": "assert",
+          "js": "global.__buzzCount",
+          "is": "falsy",
+          "text": "Nothing buzzed after leaving: the reset wiped the whole interpreter"
+        }
+      ]
+    },
+    {
+      "description": "Boot code can be re-run without duplicating the listener",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
+        {
+          "t": "cmd",
+          "js": "eval(require('Storage').read('turnbyturn.0.boot.js'))",
+          "text": "Re-run the boot file (like a reset does): must not register a second listener"
+        },
+        {
+          "t": "cmd",
+          "js": "const __lib=require('turnbyturn');const __hm=__lib.handleMessage;__lib.handleMessage=(m)=>{global.__hmCount=(global.__hmCount||0)+1;return __hm(m)}",
+          "text": "Count handleMessage calls"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.CLOCK=0",
+          "text": "Stay on the boot screen: no auto-open in this test"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'966 m',action:'left',eta:'08:39'})",
+          "text": "Simulate a navigation message"
+        },
+        {
+          "t": "assert",
+          "js": "global.__hmCount",
+          "is": "equal",
+          "to": "1",
+          "text": "The state was updated exactly once"
+        },
+        {
+          "t": "cmd",
+          "js": "global.__hmCount=0",
+          "text": "Reset count"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'50 m',action:'left',eta:'08:39'})",
+          "text": "Simulate an update close to the turn"
+        },
+        {
+          "t": "assert",
+          "js": "global.__hmCount",
+          "is": "equal",
+          "to": "1",
+          "text": "Still exactly one handleMessage run per message after the boot re-run"
+        }
+      ]
+    },
+    {
+      "description": "Navigation auto-opens the app from the clock",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot so the boot code sees welcome.json: no welcome app running during the test"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.CLOCK=1",
+          "text": "On the clock: navigation may auto-open the app"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St',distance:'966 m',action:'left',eta:'08:39'})",
+          "text": "Start navigation (the boot listener opens the app)"
+        },
+        {
+          "t": "assert",
+          "js": "global.__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "The navigation screen load was triggered (Bangle.load sets __FILE__; the emulator cannot run the fast load's evaluation)"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav.instr",
+          "is": "equal",
+          "to": "\"High St\"",
+          "text": "Navigation state kept"
         }
       ]
     }

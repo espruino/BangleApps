@@ -113,11 +113,10 @@ function openApp() {
   Bangle.load("turnbyturn.app.js");
 }
 
-/* Message listener, registered in turnbyturn.0.boot.js (and re-registered
-  by the app so it keeps buzzing and updating the screen live). */
-exports.listener = function (type, msg) {
-  if (!msg || msg.id !== "nav") return;
-  msg.handled = true; // we take over navigation messages: the Messages UI must not react
+/* Process a navigation message: updates the state, persists it on
+  instruction changes and buzzes near the turn. Shared by the boot
+  listener and the app's own listener. */
+exports.handleMessage = function (msg) {
   const wasNav = !!exports.nav;
   if (msg.t === "remove" || !msg.instr) { // navigation stopped
     exports.nav = undefined;
@@ -151,12 +150,28 @@ exports.listener = function (type, msg) {
         require("buzz").pattern(pattern);
     }
   }
+};
+
+/* Boot listener entry, registered in turnbyturn.0.boot.js. Bangle.load()
+  fast-loads apps, so this stays registered while the navigation screen
+  is showing: then the app's own listener does the work, and this must
+  not touch anything (or every turn would buzz twice). The app announces
+  itself with Bangle._turnbyturnShown: the __FILE__ that Bangle.load()
+  sets is not reliable (the eval that loads the app clears it again). */
+exports.listener = function (type, msg) {
+  if (!msg || msg.id !== "nav") return;
+  msg.handled = true; // we take over navigation messages: the Messages UI must not react
+  if (Bangle._turnbyturnShown) return; // the app is showing
+  const wasNav = !!exports.nav;
+  const wasStep = wasNav ? exports.nav.step : undefined;
+  exports.handleMessage(msg);
+  if (!exports.nav) return; // navigation stopped
   // open the fullscreen navigation screen (never on top of another app)
-  if (global.__FILE__ && __FILE__.startsWith("turnbyturn.")) return; // already showing it
   if (!Bangle.CLOCK) return;
+  const settings = exports.getSettings();
   if (settings.autoOpen === 1) {
     if (!wasNav) openApp();
-  } else if (settings.autoOpen === 2 && (!wasNav || wasStep !== step)) {
+  } else if (settings.autoOpen === 2 && (!wasNav || wasStep !== `${msg.instr}|${msg.action}`)) {
     openApp();
   }
 };

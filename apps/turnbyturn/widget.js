@@ -49,10 +49,12 @@ WIDGETS["turnbyturn"] = {
     if (msg.t === "remove" || !msg.instr) nav = undefined;
     else nav = { action: msg.action, distance: msg.distance };
     w.width = nav ? 58 : 0;
+    if (Bangle._turnbyturnShown) return; // the fullscreen app is showing: it draws everything
     if (w.width && wasVisible) w.draw(); // same size: just redraw ourselves
     else Bangle.drawWidgets(); // appeared or disappeared: all widgets have to move
   },
   touch(_, xy) {
+    if (Bangle._turnbyturnShown) return; // already showing it
     const w = WIDGETS["turnbyturn"];
     if (!w || !w.width || xy.x < w.x || xy.x > w.x + w.width || xy.y < w.y || xy.y > w.y + 24) return;
     Bangle.load("turnbyturn.app.js");

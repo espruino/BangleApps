@@ -37,21 +37,66 @@ function setLcdAlwaysOn(on) {
   if (on) Bangle.setLCDTimeout(0);
   else Bangle.setOptions(optionsBackup);
 }
-E.on("kill", () => setLcdAlwaysOn(false)); // whatever happens, restore the LCD timeout
 
-function setUI() {
-  const hasRoute = !!(nav && Array.isArray(nav.route) && nav.route.length);
+/* Bangle.load() fast-loads apps without resetting the interpreter, so
+  the widgets stay in memory while we are showing: hide them and claim
+  the whole screen (Bangle.appRect still reserves the widget bar) */
+if (global.WIDGETS) require("widget_utils").hide();
+Bangle.appRect = { x: 0, y: 0, w: g.getWidth(), h: g.getHeight(), x2: g.getWidth() - 1, y2: g.getHeight() - 1 };
+
+/* The boot listener's openApp() sets this to stop a second load within the
+  same message burst. We are loaded now, and leaving the app must re-arm
+  auto-open, so it is deleted here and in cleanup() */
+delete Bangle._turnbyturnOpen;
+/* Announce that this screen is showing: the boot listener and the widget
+  step aside (Bangle.load()'s __FILE__ is not reliable for this) */
+Bangle._turnbyturnShown = true;
+
+/* Live updates while this screen is shown. The boot listener is still
+  registered (fast load) but steps aside while we are showing, so this
+  one keeps the state, persists it and buzzes near the turn */
+function onNavMessage(type, msg) {
+  if (!msg || msg.id !== "nav") return;
+  msg.handled = true; // we take over navigation messages: the Messages UI must not react
+  lib.handleMessage(msg);
+  nav = lib.nav;
+  if (!nav) page = 0;
+  render();
+}
+
+/* Undo everything we changed outside this screen: message listener,
+  LCD timeout and the hidden widgets. Bangle.load() fast loads away and
+  calls Bangle.setUI() first, which fires this via the remove handler.
+  Creating a Layout also calls Bangle.setUI() internally, so renders
+  must not run this: they set reRendering instead. */
+let reRendering = false; // true while a render re-registers the UI
+
+function cleanup() {
+  if (reRendering) return; // just a redraw, not leaving the app
+  delete Bangle._turnbyturnShown;
+  delete Bangle._turnbyturnOpen;
+  Bangle.removeListener("message", onNavMessage);
+  setLcdAlwaysOn(false);
+  if (global.WIDGETS) require("widget_utils").show();
+}
+
+function registerUI() {
   Bangle.setUI({
     mode: "custom",
     back: () => {
-      if (page === 1) { page = 0; render(); } else load();
+      if (page === 1) { page = 0; render(); }
+      else { cleanup(); load(); } // back to the clock
     },
     swipe: (lr, ud) => {
+      const hasRoute = !!(nav && Array.isArray(nav.route) && nav.route.length);
       if (ud < 0 && hasRoute) { page = 1; render(); }
       else if (ud > 0 && page === 1) { page = 0; render(); }
     },
+    remove: cleanup,
   });
 }
+
+E.on("kill", cleanup); // full resets
 
 function showNoNav() {
   setLcdAlwaysOn(false);
@@ -59,7 +104,6 @@ function showNoNav() {
     /*LANG*/"No active navigation.\n\nStart navigation on your phone (OsmAnd or CoMaps via Gadgetbridge).",
     { title: /*LANG*/"Turn by Turn" },
   );
-  setUI();
 }
 
 function showTurnPage() {
@@ -74,7 +118,6 @@ function showTurnPage() {
     c.push({ type: "txt", font: "Vector:14", label: /*LANG*/"Swipe up: next turns", halign: 0, pad: 2 });
   layout = new Layout({ type: "v", c });
   layout.render();
-  setUI();
 }
 
 function showRoutePage() {
@@ -91,29 +134,23 @@ function showRoutePage() {
   });
   layout = new Layout({ type: "v", c });
   layout.render();
-  setUI();
 }
 
 function render() {
   layout = undefined;
   g.reset().clearRect(Bangle.appRect);
+  reRendering = true; // Layout's constructor and registerUI reset the UI handlers
   if (!nav) {
     page = 0;
-    return showNoNav();
+    showNoNav();
+  } else {
+    if (page === 1 && !(Array.isArray(nav.route) && nav.route.length)) page = 0;
+    if (page === 0) showTurnPage();
+    else showRoutePage();
   }
-  if (page === 1 && !(Array.isArray(nav.route) && nav.route.length)) page = 0;
-  if (page === 0) showTurnPage();
-  else showRoutePage();
+  registerUI(); // still guarded: the new setUI fires the previous remove
+  reRendering = false;
 }
 
-/* Live updates while the screen is shown: the lib listener keeps the
-  state, persists it and buzzes near the turn (exactly like the boot
-  listener does when this app is not showing) */
-Bangle.on("message", (type, msg) => {
-  lib.listener(type, msg);
-  nav = lib.nav;
-  if (!nav) page = 0;
-  render();
-});
-
+Bangle.on("message", onNavMessage);
 render();

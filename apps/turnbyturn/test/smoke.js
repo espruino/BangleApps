@@ -11,11 +11,10 @@ const storage = {
 };
 
 const calls = { buzz: [], loads: [], listeners: {} };
-const file = { value: undefined }; // simulates __FILE__
 
 /* Bangle mock, shared with the lib's execution context so tests can
-  flip Bangle.CLOCK. load() resets the auto-open guard, like a real
-  Bangle.load() resets all globals. */
+  flip Bangle.CLOCK. load() resets the auto-open guard, like the app
+  does once it has loaded (Bangle.load() itself does not reset state). */
 const bangleMock = {
   CLOCK: true,
   on(evt, fn) { (calls.listeners[evt] = calls.listeners[evt] || []).push(fn); },
@@ -44,7 +43,6 @@ function makeContext() {
   };
   ctx.global = ctx;
   ctx.exports = {}; // Espruino modules get `exports` implicitly
-  Object.defineProperty(ctx, "__FILE__", { get: () => file.value });
   ctx.Bangle = bangleMock;
   return ctx;
 }
@@ -171,12 +169,25 @@ check("open on new turn (mode 2)", calls.loads.length === 2);
 lib.listener("text", navMsg({ instr: "Second St", distance: "800 m", action: "right", eta: "08:40" })); // same turn -> no open
 check("no open same turn (mode 2)", calls.loads.length === 2);
 
-// ---- already inside the turnbyturn app: never (re)load
-file.value = "turnbyturn.app.js"; // simulate __FILE__
+// ---- already inside the turnbyturn app: the boot listener steps aside
+bangleMock._turnbyturnShown = true; // the app sets this when it shows
 lib.nav = undefined;
-lib.listener("text", navMsg({ instr: "Third St", distance: "1 km", action: "left", eta: "08:41" }));
+lib.listener("text", navMsg({ instr: "Third St", distance: "50 m", action: "left", eta: "08:41" }));
 check("no self-load in app", calls.loads.length === 2);
-file.value = undefined;
+check("boot listener leaves the state alone in app", lib.nav === undefined);
+check("boot listener does not buzz in app", calls.buzz.length === 3);
+
+// ---- the app's own listener calls handleMessage directly instead
+lib.handleMessage(navMsg({ instr: "Third St", distance: "1 km", action: "left", eta: "08:41" }));
+check("handleMessage updates state", lib.nav && lib.nav.instr === "Third St");
+check("handleMessage never auto-opens", calls.loads.length === 2);
+check("handleMessage persists", !!storage.files["turnbyturn.json"]);
+lib.handleMessage(navMsg({ instr: "Third St", distance: "50 m", action: "left", eta: "08:41" }));
+check("handleMessage buzzes near the turn", calls.buzz.length === 4 && calls.buzz[3] === "=:");
+lib.handleMessage({ t: "remove", id: "nav" });
+check("handleMessage clears on remove", lib.nav === undefined
+  && storage.files["turnbyturn.json"] === undefined);
+delete bangleMock._turnbyturnShown; // the app's cleanup removes the flag
 
 // ---- non-nav messages ignored
 const other = { t: "add", id: 42, title: "hello" };
