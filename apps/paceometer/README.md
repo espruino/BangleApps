@@ -36,6 +36,10 @@ written by: [Spiegie](https://github.com/Spiegie)
   only takes effect after a watch reboot; the Gadgetbridge-side one on the
   next start of the app. When the phone stops sending fixes the watch falls
   back to its own receiver automatically.
+- Fixes forwarded from the phone do not necessarily carry satellite counts
+  or speed: with network-based location (indoors) the status line shows just
+  "GPS (phone)" without satellites and the speed reads 0 km/h. Real values
+  arrive as soon as the phone actually sees GNSS satellites or moves.
 - The traffic-light bubble at the right edge of the middle line shows how
   trustworthy the displayed values are. Green: the recent fixes agree within 5%.
   Yellow: within
@@ -53,3 +57,18 @@ written by: [Spiegie](https://github.com/Spiegie)
   redraws at most 4 times per second, so a burst of no-fix events can never
   stall the watch (a full redraw per event starved the event loop and made
   the watch appear frozen).
+
+# Tested with
+
+- Bangle.js 2, firmware 2v29, paceometer 0.03
+- Gadgetbridge: Play Store "Bangle.js Gadgetbridge" app, version
+  2026.11.1-banglejs, on Android 15
+- Phone GPS forwarding verified end to end: with "Overwrite GPS" enabled on
+  the watch (Settings, App settings, Android Integration) and the watch
+  reconnected in Gadgetbridge, starting the app makes the phone forward its
+  location and the display switches to "GPS (phone)".
+- The display states (waiting for fix, min/km ladder at walking/running
+  speeds, min/10km ladder above 20 km/h, green/yellow/red accuracy bubble,
+  "no signal" 20 seconds after fixes stop, clean exit with GPS off) were
+  additionally exercised by injecting GPS events over the watch's
+  Bluetooth console.
