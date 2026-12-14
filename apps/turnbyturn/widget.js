@@ -1,7 +1,11 @@
 /* Status bar widget: shows the upcoming navigation maneuver and its
   distance while a Gadgetbridge navigation is active (see the turnbyturn
-  app). Tapping the widget opens the fullscreen navigation screen. */
-const lib = require("turnbyturn");
+  app). Tapping the widget opens the fullscreen navigation screen.
+
+  Deliberately does not require the turnbyturn module while loading
+  (widgets load at boot): it keeps the little state it needs itself and
+  only loads the module when it actually has to draw an arrow. */
+let nav = require("Storage").readJSON("turnbyturn.json", true);
 
 /* Compact distance for the status bar: "57 m" -> "57m", 966 -> "966m",
   12345 -> "12km". Keeps whatever the phone sent, without spaces. */
@@ -26,9 +30,8 @@ WIDGETS["turnbyturn"] = {
     Bangle.removeListener("touch", this.touch);
     if (!this.width) return;
     g.reset("widget").clearRect(this.x, this.y, this.x + this.width, this.y + 23);
-    const nav = lib.nav;
     if (nav) {
-      const icon = lib.iconFor(nav.action);
+      const icon = require("turnbyturn").iconFor(nav.action); // only loaded while navigating
       if (icon) {
         const h = g.imageMetrics(icon).height;
         // big roundabout arrows are taller than the widget area: scale them down
@@ -43,7 +46,9 @@ WIDGETS["turnbyturn"] = {
     if (!msg || msg.id !== "nav") return;
     const w = WIDGETS["turnbyturn"];
     const wasVisible = !!w.width;
-    w.width = lib.nav ? 58 : 0;
+    if (msg.t === "remove" || !msg.instr) nav = undefined;
+    else nav = { action: msg.action, distance: msg.distance };
+    w.width = nav ? 58 : 0;
     if (w.width && wasVisible) w.draw(); // same size: just redraw ourselves
     else Bangle.drawWidgets(); // appeared or disappeared: all widgets have to move
   },
@@ -59,4 +64,4 @@ WIDGETS["turnbyturn"] = {
   },
 };
 Bangle.on("message", WIDGETS["turnbyturn"].onMsg);
-if (lib.nav) WIDGETS["turnbyturn"].width = 58; // navigation already active: the app we are in will draw the widgets
+if (nav) WIDGETS["turnbyturn"].width = 58; // navigation already active: the app we are in will draw the widgets

@@ -74,16 +74,12 @@ exports.iconFor = function (action) {
   return ICONS[action] ? atob(ICONS[action]) : undefined;
 };
 
-/* Default buzz distance per mode, switched by the Mode setting (see
-  settings.js). Car: buzz early, at speed 100 m is only a few seconds.
-  Walk: buzz right at the turning point, 100 m on foot is too far to
-  remember. */
-exports.modeBuzzDist = { car: 100, walk: 10 };
-
 exports.getSettings = function () {
   const s = require("Storage").readJSON("turnbyturn.settings.json", true) || {};
   if (s.autoOpen === undefined) s.autoOpen = 1; // 0=never, 1=when navigation starts, 2=on every turn
-  if (s.buzzDist === undefined) s.buzzDist = exports.modeBuzzDist.car; // meters before the turn to vibrate, 0=off
+  // meters before the turn to vibrate, 0=off. Car preset: keep in sync
+  // with the Mode setting in settings.js
+  if (s.buzzDist === undefined) s.buzzDist = 100;
   if (s.buzzPattern === undefined) s.buzzPattern = 1; // 0=simple buzz, 1=direction patterns
   return s;
 };

@@ -81,8 +81,6 @@ check("garbage", lib.parseDistance("asd") === undefined);
 check("undefined", lib.parseDistance(undefined) === undefined);
 
 // ---- mode presets (settings.js Mode switch writes these into buzzDist)
-check("car mode preset", lib.modeBuzzDist.car === 100);
-check("walk mode preset", lib.modeBuzzDist.walk === 10);
 check("default buzz distance is the car preset", lib.getSettings().buzzDist === 100);
 
 // ---- nav start: state stored, handled set, auto-open (default mode 1)

@@ -4,71 +4,394 @@
     {
       "description": "Boot listener takes over Gadgetbridge nav messages",
       "steps": [
-        { "t": "cmd", "js": "Bangle.CLOCK=0", "text": "Stay on the (simulated) boot screen: no auto-open in this test" },
-        { "t": "assert", "js": "require('turnbyturn').parseDistance('57 m')", "is": "equal", "to": "57", "text": "57 m parsed to 57 meters" },
-        { "t": "assert", "js": "require('turnbyturn').parseDistance('12km')", "is": "equal", "to": "12000", "text": "12km parsed to 12000 meters" },
-        { "t": "assert", "js": "require('turnbyturn').parseDistance(966)", "is": "equal", "to": "966", "text": "number parsed as meters" },
-        { "t": "assert", "js": "Math.round(require('turnbyturn').parseDistance('966yd')*10)/10", "is": "equal", "to": "883.3", "text": "966yd parsed to 883.3 meters" },
-        { "t": "assert", "js": "g.imageMetrics(require('turnbyturn').iconFor('left')).width", "is": "equal", "to": "26", "text": "Maneuver icons available from the lib" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('left')", "is": "equal", "to": "\"=:\"", "text": "Direction pattern for left turns" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('right')", "is": "equal", "to": "\":=\"", "text": "Direction pattern for right turns" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('uturn_left')", "is": "equal", "to": "\"==\"", "text": "Direction pattern for u-turns" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('roundabout_straight')", "is": "equal", "to": "\";\"", "text": "Direction pattern for straight across a roundabout" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('finish')", "is": "equal", "to": "\"=\"", "text": "Direction pattern for arrival" },
-        { "t": "assert", "js": "require('turnbyturn').buzzPattern('continue')", "is": "falsy", "text": "No vibration for continue" },
-        { "t": "assert", "js": "require('turnbyturn').modeBuzzDist.car", "is": "equal", "to": "100", "text": "Car mode preset: buzz 100 m before the turn" },
-        { "t": "assert", "js": "require('turnbyturn').modeBuzzDist.walk", "is": "equal", "to": "10", "text": "Walk mode preset: buzz 10 m before the turn" },
-        { "t": "cmd", "js": "const s=require('Storage').readJSON('setting.json',1)||{};delete s.quiet;require('Storage').writeJSON('setting.json',s)", "text": "Leave quiet mode so the listener actually buzzes" },
-        { "t": "cmd", "js": "Bangle.buzz=(ms,s)=>{global.__buzz=[ms,s];return Promise.resolve()}", "text": "Record buzz calls: the inlined real buzz module is exercised, the motor is not visible in the emulator" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'966 m',action:'left',eta:'08:39'})", "text": "Simulate a navigation message from Gadgetbridge" },
-        { "t": "assert", "js": "require('turnbyturn').nav && require('turnbyturn').nav.instr", "is": "equal", "to": "\"High St towards Tollgate Rd\"", "text": "Navigation state updated" },
-        { "t": "assert", "js": "require('Storage').readJSON('turnbyturn.json',1).action", "is": "equal", "to": "\"left\"", "text": "Navigation state persisted on start" },
-        { "t": "assert", "js": "global.__buzz", "is": "falsy", "text": "No vibration yet: 966 m is farther than the buzz distance" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'95 m',action:'left',eta:'08:39'})", "text": "Simulate an update close to the turn" },
-        { "t": "assert", "js": "JSON.stringify(global.__buzz)", "is": "equal", "to": "\"[500,1]\"", "text": "Direction pattern vibrated near a left turn: one long strong buzz first (=:)" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'90 m',action:'left',eta:'08:39'})", "text": "Another update close to the same turn" },
-        { "t": "cmd", "js": "global.__buzz=undefined", "text": "Reset the recorded buzz call" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'85 m',action:'left',eta:'08:39'})", "text": "Yet another update for the same turn" },
-        { "t": "assert", "js": "global.__buzz", "is": "falsy", "text": "Only vibrates once per turn" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Simulate navigation stopping" },
-        { "t": "assert", "js": "require('turnbyturn').nav", "is": "equal", "to": "undefined", "text": "Navigation state cleared" },
-        { "t": "assert", "js": "require('Storage').readJSON('turnbyturn.json',1)", "is": "equal", "to": "undefined", "text": "Navigation state file erased" }
+        {
+          "t": "cmd",
+          "js": "Bangle.CLOCK=0",
+          "text": "Stay on the (simulated) boot screen: no auto-open in this test"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').parseDistance('57 m')",
+          "is": "equal",
+          "to": "57",
+          "text": "57 m parsed to 57 meters"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').parseDistance('12km')",
+          "is": "equal",
+          "to": "12000",
+          "text": "12km parsed to 12000 meters"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').parseDistance(966)",
+          "is": "equal",
+          "to": "966",
+          "text": "number parsed as meters"
+        },
+        {
+          "t": "assert",
+          "js": "Math.round(require('turnbyturn').parseDistance('966yd')*10)/10",
+          "is": "equal",
+          "to": "883.3",
+          "text": "966yd parsed to 883.3 meters"
+        },
+        {
+          "t": "assert",
+          "js": "g.imageMetrics(require('turnbyturn').iconFor('left')).width",
+          "is": "equal",
+          "to": "26",
+          "text": "Maneuver icons available from the lib"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('left')",
+          "is": "equal",
+          "to": "\"=:\"",
+          "text": "Direction pattern for left turns"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('right')",
+          "is": "equal",
+          "to": "\":=\"",
+          "text": "Direction pattern for right turns"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('uturn_left')",
+          "is": "equal",
+          "to": "\"==\"",
+          "text": "Direction pattern for u-turns"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('roundabout_straight')",
+          "is": "equal",
+          "to": "\";\"",
+          "text": "Direction pattern for straight across a roundabout"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('finish')",
+          "is": "equal",
+          "to": "\"=\"",
+          "text": "Direction pattern for arrival"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').buzzPattern('continue')",
+          "is": "falsy",
+          "text": "No vibration for continue"
+        },
+        {
+          "t": "cmd",
+          "js": "const s=require('Storage').readJSON('setting.json',1)||{};delete s.quiet;require('Storage').writeJSON('setting.json',s)",
+          "text": "Leave quiet mode so the listener actually buzzes"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.buzz=(ms,s)=>{global.__buzz=[ms,s];return Promise.resolve()}",
+          "text": "Record buzz calls: the inlined real buzz module is exercised, the motor is not visible in the emulator"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'966 m',action:'left',eta:'08:39'})",
+          "text": "Simulate a navigation message from Gadgetbridge"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav && require('turnbyturn').nav.instr",
+          "is": "equal",
+          "to": "\"High St towards Tollgate Rd\"",
+          "text": "Navigation state updated"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.json',1).action",
+          "is": "equal",
+          "to": "\"left\"",
+          "text": "Navigation state persisted on start"
+        },
+        {
+          "t": "assert",
+          "js": "global.__buzz",
+          "is": "falsy",
+          "text": "No vibration yet: 966 m is farther than the buzz distance"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'95 m',action:'left',eta:'08:39'})",
+          "text": "Simulate an update close to the turn"
+        },
+        {
+          "t": "assert",
+          "js": "JSON.stringify(global.__buzz)",
+          "is": "equal",
+          "to": "\"[500,1]\"",
+          "text": "Direction pattern vibrated near a left turn: one long strong buzz first (=:)"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'90 m',action:'left',eta:'08:39'})",
+          "text": "Another update close to the same turn"
+        },
+        {
+          "t": "cmd",
+          "js": "global.__buzz=undefined",
+          "text": "Reset the recorded buzz call"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'85 m',action:'left',eta:'08:39'})",
+          "text": "Yet another update for the same turn"
+        },
+        {
+          "t": "assert",
+          "js": "global.__buzz",
+          "is": "falsy",
+          "text": "Only vibrates once per turn"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})",
+          "text": "Simulate navigation stopping"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav",
+          "is": "equal",
+          "to": "undefined",
+          "text": "Navigation state cleared"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.json',1)",
+          "is": "equal",
+          "to": "undefined",
+          "text": "Navigation state file erased"
+        }
       ]
     },
     {
       "description": "Fullscreen app renders the current turn",
       "steps": [
-        { "t": "cmd", "js": "Bangle.CLOCK=1", "text": "Pretend the clock is showing: navigation may auto-open" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'57 m',action:'left',eta:'08:39'})", "text": "Start navigation (auto-opens the app)" },
-        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"turnbyturn.app.js\"", "text": "Navigation screen opened" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Tollgate Rd',distance:'1.2 km',action:'roundabout_right',eta:'08:41',route:[{instr:'Next St',action:'right',distance:'3 km'}]})", "text": "Next turn while the app is showing (live update)" },
-        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"turnbyturn.app.js\"", "text": "App still running after live update" },
-        { "t": "assert", "js": "require('turnbyturn').nav.action", "is": "equal", "to": "\"roundabout_right\"", "text": "State updated to the new turn" },
-        { "t": "assert", "js": "require('turnbyturn').nav.route.length", "is": "equal", "to": "1", "text": "Route stored" },
-        { "t": "assert", "js": "require('Storage').readJSON('turnbyturn.json',1).action", "is": "equal", "to": "\"roundabout_right\"", "text": "New turn persisted" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Navigation stops while the app is showing" },
-        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"turnbyturn.app.js\"", "text": "App still running after navigation stopped" }
+        {
+          "t": "cmd",
+          "js": "Bangle.CLOCK=1",
+          "text": "Pretend the clock is showing: navigation may auto-open"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'57 m',action:'left',eta:'08:39'})",
+          "text": "Start navigation (auto-opens the app)"
+        },
+        {
+          "t": "assert",
+          "js": "__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "Navigation screen opened"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Tollgate Rd',distance:'1.2 km',action:'roundabout_right',eta:'08:41',route:[{instr:'Next St',action:'right',distance:'3 km'}]})",
+          "text": "Next turn while the app is showing (live update)"
+        },
+        {
+          "t": "assert",
+          "js": "__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "App still running after live update"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav.action",
+          "is": "equal",
+          "to": "\"roundabout_right\"",
+          "text": "State updated to the new turn"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav.route.length",
+          "is": "equal",
+          "to": "1",
+          "text": "Route stored"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.json',1).action",
+          "is": "equal",
+          "to": "\"roundabout_right\"",
+          "text": "New turn persisted"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})",
+          "text": "Navigation stops while the app is showing"
+        },
+        {
+          "t": "assert",
+          "js": "__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "App still running after navigation stopped"
+        }
       ]
     },
     {
       "description": "Widget shows the current turn in the status bar",
       "steps": [
-        { "t": "cmd", "js": "require('Storage').writeJSON('turnbyturn.settings.json',{autoOpen:0})", "text": "Disable auto-open to test the widget on its own" },
-        { "t": "cmd", "js": "Bangle.loadWidgets();Bangle.drawWidgets()", "text": "Load and draw widgets" },
-        { "t": "assert", "js": "!!WIDGETS['turnbyturn']", "is": "true", "text": "Widget registered" },
-        { "t": "assert", "js": "WIDGETS['turnbyturn'].width", "is": "equal", "to": "0", "text": "Widget hidden while there is no navigation" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'966 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Start navigation (a tall roundabout arrow exercises the scaled-down icon)" },
-        { "t": "assert", "js": "WIDGETS['turnbyturn'].width", "is": "equal", "to": "58", "text": "Widget visible while navigating" },
-        { "t": "assert", "js": "typeof WIDGETS['turnbyturn'].x", "is": "equal", "to": "\"number\"", "text": "Widget laid out" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Stop navigation" },
-        { "t": "assert", "js": "WIDGETS['turnbyturn'].width", "is": "equal", "to": "0", "text": "Widget hidden again" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'500 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Restart navigation" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'400 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Distance update with the widget already visible (self-redraw)" },
-        { "t": "assert", "js": "WIDGETS['turnbyturn'].width", "is": "equal", "to": "58", "text": "Widget still visible after the update" },
-        { "t": "cmd", "js": "Bangle.emit('touch',1,{x:WIDGETS['turnbyturn'].x+5,y:WIDGETS['turnbyturn'].y+5})", "text": "Tap the widget" },
-        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"turnbyturn.app.js\"", "text": "Tapping the widget opens the navigation screen" },
-        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Stop navigation while the app is showing" },
-        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"turnbyturn.app.js\"", "text": "App still running after navigation stopped" }
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('turnbyturn.settings.json',{autoOpen:0})",
+          "text": "Disable auto-open to test the widget on its own"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.loadWidgets();Bangle.drawWidgets()",
+          "text": "Load and draw widgets"
+        },
+        {
+          "t": "assert",
+          "js": "!!WIDGETS['turnbyturn']",
+          "is": "true",
+          "text": "Widget registered"
+        },
+        {
+          "t": "assert",
+          "js": "WIDGETS['turnbyturn'].width",
+          "is": "equal",
+          "to": "0",
+          "text": "Widget hidden while there is no navigation"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'966 m',action:'roundabout_uturn',eta:'09:15'})",
+          "text": "Start navigation (a tall roundabout arrow exercises the scaled-down icon)"
+        },
+        {
+          "t": "assert",
+          "js": "WIDGETS['turnbyturn'].width",
+          "is": "equal",
+          "to": "58",
+          "text": "Widget visible while navigating"
+        },
+        {
+          "t": "assert",
+          "js": "typeof WIDGETS['turnbyturn'].x",
+          "is": "equal",
+          "to": "\"number\"",
+          "text": "Widget laid out"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})",
+          "text": "Stop navigation"
+        },
+        {
+          "t": "assert",
+          "js": "WIDGETS['turnbyturn'].width",
+          "is": "equal",
+          "to": "0",
+          "text": "Widget hidden again"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'500 m',action:'roundabout_uturn',eta:'09:15'})",
+          "text": "Restart navigation"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'400 m',action:'roundabout_uturn',eta:'09:15'})",
+          "text": "Distance update with the widget already visible (self-redraw)"
+        },
+        {
+          "t": "assert",
+          "js": "WIDGETS['turnbyturn'].width",
+          "is": "equal",
+          "to": "58",
+          "text": "Widget still visible after the update"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('touch',1,{x:WIDGETS['turnbyturn'].x+5,y:WIDGETS['turnbyturn'].y+5})",
+          "text": "Tap the widget"
+        },
+        {
+          "t": "assert",
+          "js": "__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "Tapping the widget opens the navigation screen"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})",
+          "text": "Stop navigation while the app is showing"
+        },
+        {
+          "t": "assert",
+          "js": "__FILE__",
+          "is": "equal",
+          "to": "\"turnbyturn.app.js\"",
+          "text": "App still running after navigation stopped"
+        }
+      ]
+    },
+    {
+      "description": "Settings menu opens (like the system Settings app does)",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "const __esm=E.showMenu;E.showMenu=(m)=>{global.__menuSpec=m;return __esm(m)}",
+          "text": "Wrap E.showMenu to capture the menu spec"
+        },
+        {
+          "t": "cmd",
+          "js": "eval(require('Storage').read('turnbyturn.settings.js'))(()=>{})",
+          "text": "Open the settings exactly like the system Settings app: eval + call with back"
+        },
+        {
+          "t": "assert",
+          "js": "typeof global.__menuSpec",
+          "is": "equal",
+          "to": "\"object\"",
+          "text": "Settings menu shown without an error"
+        },
+        {
+          "t": "cmd",
+          "js": "global.__menuSpec['Mode'].onchange(1)",
+          "text": "Switch Mode to Walk (writes the walk preset and rebuilds the menu)"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.settings.json',1).mode",
+          "is": "equal",
+          "to": "1",
+          "text": "Mode stored: Walk"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.settings.json',1).buzzDist",
+          "is": "equal",
+          "to": "10",
+          "text": "Walk preset: buzz 10 m before the turn"
+        },
+        {
+          "t": "cmd",
+          "js": "global.__menuSpec['Mode'].onchange(0)",
+          "text": "Switch Mode back to Car"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('turnbyturn.settings.json',1).buzzDist",
+          "is": "equal",
+          "to": "100",
+          "text": "Car preset: buzz 100 m before the turn"
+        }
       ]
     }
   ]
