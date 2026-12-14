@@ -1,0 +1,161 @@
+/* Smoke test for apps/navturn/lib.js using a Bangle.js mock (node). */
+const fs = require("fs");
+const vm = require("vm");
+
+const storage = {
+  files: {},
+  readJSON(name) { return this.files[name]; },
+  writeJSON(name, v) { this.files[name] = v; },
+  erase(name) { delete this.files[name]; },
+  read() { return undefined; },
+};
+
+const calls = { buzz: [], loads: [], listeners: {} };
+const file = { value: undefined }; // simulates __FILE__
+
+function makeContext() {
+  const ctx = {
+    require(name) {
+      if (name === "Storage") return storage;
+      if (name === "buzz") return { pattern: (p) => calls.buzz.push(p) };
+      throw new Error(`unexpected module ${name}`);
+    },
+    console,
+    Date,
+    isNaN,
+    parseFloat,
+    Array,
+    JSON,
+    String,
+    Object,
+    Math,
+    RegExp,
+  };
+  ctx.global = ctx;
+  ctx.exports = {}; // Espruino modules get `exports` implicitly
+  Object.defineProperty(ctx, "__FILE__", { get: () => file.value });
+  ctx.Bangle = {
+    on(evt, fn) { (calls.listeners[evt] = calls.listeners[evt] || []).push(fn); },
+    load: (f) => calls.loads.push(f),
+    buzz: async () => {},
+  };
+  return ctx;
+}
+
+// setting.json for quiet mode
+storage.files["setting.json"] = {};
+
+const lib = (() => {
+  const ctx = makeContext();
+  vm.createContext(ctx);
+  const src = fs.readFileSync("apps/navturn/lib.js", "utf8");
+  vm.runInContext(src, ctx, { filename: "lib.js" });
+  return ctx.exports;
+})();
+
+let failures = 0;
+function check(name, cond) {
+  if (!cond) { failures += 1; console.log(`FAIL: ${name}`); }
+  else console.log(`ok: ${name}`);
+}
+
+function navMsg(extra) {
+  return Object.assign({ t: "add", id: "nav", src: "maps", title: "Navigation", new: true }, extra);
+}
+
+// ---- parseDistance
+check("number meters", lib.parseDistance(966) === 966);
+check("57 m", lib.parseDistance("57 m") === 57);
+check("966yd", Math.abs(lib.parseDistance("966yd") - 883.31) < 0.1);
+check("12km", lib.parseDistance("12km") === 12000);
+check("0.5 mi", Math.abs(lib.parseDistance("0.5 mi") - 804.67) < 0.1);
+check("comma decimal", lib.parseDistance("1,5 km") === 1500);
+check("garbage", lib.parseDistance("asd") === undefined);
+check("undefined", lib.parseDistance(undefined) === undefined);
+
+// ---- nav start: state stored, handled set, auto-open (default mode 1)
+let msg = navMsg({ instr: "High St towards Tollgate Rd", distance: "966 m", action: "left", eta: "08:39" });
+lib.listener("text", msg);
+check("handled set", msg.handled === true);
+check("state saved", !!storage.files["navturn.json"]);
+check("nav in memory", lib.nav && lib.nav.instr === "High St towards Tollgate Rd");
+check("auto-open on start", calls.loads.length === 1 && calls.loads[0] === "navturn.app.js");
+
+// ---- same turn update: no re-open, no buzz (still far away)
+lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "300 m", action: "left", eta: "08:39" }));
+check("no re-open on update", calls.loads.length === 1);
+
+// ---- close to a turn: buzz once for this step
+lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "95 m", action: "left", eta: "08:39" }));
+check("buzz when close", calls.buzz.length === 1 && calls.buzz[0] === "::");
+lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "50 m", action: "left", eta: "08:39" }));
+check("no double buzz same step", calls.buzz.length === 1);
+
+// ---- new turn, close: buzz again
+lib.listener("text", navMsg({ instr: "Tollgate Rd", distance: "80 m", action: "right", eta: "08:41" }));
+check("buzz on next turn", calls.buzz.length === 2);
+
+// ---- continue: never buzzes
+lib.listener("text", navMsg({ instr: "Tollgate Rd", distance: "40 m", action: "continue", eta: "08:41" }));
+check("no buzz for continue", calls.buzz.length === 2);
+
+// ---- quiet mode: no buzz
+storage.files["setting.json"] = { quiet: 1 };
+lib.listener("text", navMsg({ instr: "Elsewhere St", distance: "40 m", action: "right", eta: "08:45" }));
+check("no buzz in quiet mode", calls.buzz.length === 2);
+storage.files["setting.json"] = {};
+
+// ---- finish: no buzz
+lib.listener("text", navMsg({ instr: "Destination", distance: "30 m", action: "finish", eta: "08:46" }));
+check("no buzz for finish", calls.buzz.length === 2);
+
+// ---- nav stop: state cleared
+lib.listener("text", navMsg({ instr: "Destination", action: "finish" }));
+lib.listener("text", { t: "remove", id: "nav" });
+check("state cleared", lib.nav === undefined);
+check("file erased", storage.files["navturn.json"] === undefined);
+
+// ---- auto-open never
+storage.files["navturn.settings.json"] = { autoOpen: 0 };
+lib.nav = undefined; // simulate fresh boot
+calls.loads.length = 0;
+lib.listener("text", navMsg({ instr: "High St", distance: "1 km", action: "left", eta: "08:39" }));
+check("no open when disabled", calls.loads.length === 0);
+
+// ---- auto-open every turn
+storage.files["navturn.settings.json"] = { autoOpen: 2 };
+lib.nav = undefined; // simulate fresh boot
+calls.loads.length = 0;
+lib.listener("text", navMsg({ instr: "High St", distance: "1 km", action: "left", eta: "08:39" })); // start -> open
+check("open on start (mode 2)", calls.loads.length === 1);
+lib.listener("text", navMsg({ instr: "Second St", distance: "900 m", action: "right", eta: "08:40" })); // new turn -> open
+check("open on new turn (mode 2)", calls.loads.length === 2);
+lib.listener("text", navMsg({ instr: "Second St", distance: "800 m", action: "right", eta: "08:40" })); // same turn -> no open
+check("no open same turn (mode 2)", calls.loads.length === 2);
+
+// ---- already inside the navturn app: never (re)load
+file.value = "navturn.app.js"; // simulate __FILE__
+lib.nav = undefined;
+lib.listener("text", navMsg({ instr: "Third St", distance: "1 km", action: "left", eta: "08:41" }));
+check("no self-load in app", calls.loads.length === 2);
+file.value = undefined;
+
+// ---- non-nav messages ignored
+const other = { t: "add", id: 42, title: "hello" };
+lib.listener("text", other);
+check("other message untouched", other.handled === undefined);
+
+// ---- route is kept across updates without route
+lib.nav = undefined;
+lib.listener("text", navMsg({ instr: "Rte", distance: "1 km", action: "left", eta: "08:39", route: [{ instr: "next", action: "right", distance: "2 km" }] }));
+check("route stored", Array.isArray(lib.nav.route) && lib.nav.route.length === 1);
+lib.listener("text", navMsg({ instr: "Rte", distance: "900 m", action: "left", eta: "08:39" }));
+check("route kept on update", Array.isArray(lib.nav.route) && lib.nav.route.length === 1);
+
+// ---- storage only written on nav start (flash wear)
+const writesBefore = storage.files["navturn.json"];
+lib.listener("text", navMsg({ instr: "Rte", distance: "800 m", action: "left", eta: "08:39" }));
+check("no rewrite on update", storage.files["navturn.json"] === writesBefore);
+
+console.log(failures ? `\n${failures} FAILURES` : "\nALL PASS");
+process.exitCode = failures ? 1 : 0;

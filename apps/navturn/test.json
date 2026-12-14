@@ -1,0 +1,35 @@
+{
+  "app": "navturn",
+  "tests": [
+    {
+      "description": "Boot listener takes over Gadgetbridge nav messages",
+      "steps": [
+        { "t": "assert", "js": "require('navturn').parseDistance('57 m')", "is": "equal", "to": "57", "text": "57 m parsed to 57 meters" },
+        { "t": "assert", "js": "require('navturn').parseDistance('12km')", "is": "equal", "to": "12000", "text": "12km parsed to 12000 meters" },
+        { "t": "assert", "js": "require('navturn').parseDistance(966)", "is": "equal", "to": "966", "text": "number parsed as meters" },
+        { "t": "assert", "js": "Math.round(require('navturn').parseDistance('966yd')*10)/10", "is": "equal", "to": "883.3", "text": "966yd parsed to 883.3 meters" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'966 m',action:'left',eta:'08:39'})", "text": "Simulate a navigation message from Gadgetbridge" },
+        { "t": "assert", "js": "require('navturn').nav && require('navturn').nav.instr", "is": "equal", "to": "\"High St towards Tollgate Rd\"", "text": "Navigation state updated" },
+        { "t": "assert", "js": "require('Storage').readJSON('navturn.json',1).action", "is": "equal", "to": "\"left\"", "text": "Navigation state persisted on start" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'95 m',action:'left',eta:'08:39'})", "text": "Simulate an update close to the turn" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Simulate navigation stopping" },
+        { "t": "assert", "js": "require('navturn').nav", "is": "equal", "to": "undefined", "text": "Navigation state cleared" },
+        { "t": "assert", "js": "require('Storage').readJSON('navturn.json',1)", "is": "equal", "to": "undefined", "text": "Navigation state file erased" }
+      ]
+    },
+    {
+      "description": "Fullscreen app renders the current turn",
+      "steps": [
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'57 m',action:'left',eta:'08:39'})", "text": "Start navigation (auto-opens the app)" },
+        { "t": "advanceTimers", "ms": 500, "text": "Let the app load" },
+        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "Navigation screen opened" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Tollgate Rd',distance:'1.2 km',action:'roundabout_right',eta:'08:41',route:[{instr:'Next St',action:'right',distance:'3 km'}]})", "text": "Next turn while the app is showing (live update)" },
+        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "App still running after live update" },
+        { "t": "assert", "js": "require('navturn').nav.action", "is": "equal", "to": "\"roundabout_right\"", "text": "State updated to the new turn" },
+        { "t": "assert", "js": "require('navturn').nav.route.length", "is": "equal", "to": "1", "text": "Route stored" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Navigation stops while the app is showing" },
+        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "App still running after navigation stopped" }
+      ]
+    }
+  ]
+}
