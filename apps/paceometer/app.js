@@ -1,0 +1,140 @@
+// Speed display with min/10km pace ladder
+// Shows the current GPS speed big in the middle with the matching pace
+// (minutes per 10 km), plus the pace you would get at +-10/+-20 km/h.
+// Below 20 km/h it switches to minutes per km with a +-1/+-5 km/h ladder,
+// so it works as a walking pace display too.
+
+const APP_ID = "paceometer";
+const W = g.getWidth();
+const H = g.getHeight();
+
+// layout, proportional to the screen height
+// (real Bangle.js 2: 176x220, the emulator renders 176x176)
+const ROW_Y = [0.075, 0.2, 0.775, 0.885].map((f) => Math.round(H * f)); // ladder rows: +off2, +off1, -off1, -off2
+const BIG_Y = Math.round(H * 0.42); // big current speed
+const PACE_Y = Math.round(H * 0.59); // current pace line
+const SEP_TOP = Math.round(H * 0.265); // separator lines around the centre
+const SEP_BOT = Math.round(H * 0.69);
+const STATUS_Y = Math.round(H * 0.97); // GPS status line
+const FONT_ROW = Math.max(12, Math.round(H / 10));
+const FONT_BIG = Math.max(32, Math.round(H / 3.8));
+const FONT_PACE = FONT_ROW;
+const FONT_STATUS = Math.max(10, Math.round(H / 16));
+
+const WALK_LIMIT = 20; // km/h: at or above -> min/10km, below -> min/km
+const MEDIAN_N = 5; // smooth over the last N fixes
+const STALE_SECS = 20; // a fix older than this is dropped
+
+const EMU = !!process.env.EMULATED || process.env.BOARD == "EMSCRIPTEN";
+
+var speeds = []; // last fix speeds (km/h)
+var speed = null; // smoothed, rounded km/h - null until the first fix
+var sats = 0;
+var lastFixTime = 0;
+
+function median(xs) {
+  const s = xs.slice().sort((a, b) => a - b);
+  return s[(s.length - 1) >> 1];
+}
+
+function onGPS(fix) {
+  sats = fix.satellites || 0;
+  if (fix.fix && isFinite(fix.speed)) {
+    speeds.push(Math.max(0, fix.speed));
+    if (speeds.length > MEDIAN_N) speeds.shift();
+    speed = Math.round(median(speeds));
+    lastFixTime = getTime();
+  }
+  draw();
+}
+
+// minutes (and seconds) needed for 10 km / 1 km at the given speed
+function paceStr(kmh, per10km) {
+  if (kmh <= 0) return "--:--";
+  let secs = Math.round(60 * (per10km ? 600 : 60) / kmh);
+  const h = Math.floor(secs / 3600);
+  secs -= h * 3600;
+  const m = (secs / 60) | 0;
+  const s = secs % 60;
+  if (h > 0) return h + ":" + ("0" + m).slice(-2) + ":" + ("0" + s).slice(-2);
+  return m + ":" + ("0" + s).slice(-2);
+}
+
+// ladder speeds: +off2, +off1, current, -off1, -off2
+function rowSpeeds(cur, fast) {
+  const o = fast ? [20, 10] : [5, 1];
+  return [cur + o[0], cur + o[1], cur, cur - o[1], cur - o[0]];
+}
+
+function drawRow(y, kmh, per10km) {
+  if (kmh < 0) return;
+  g.setFont("Vector", FONT_ROW);
+  g.setFontAlign(1, 0); // speed, right aligned
+  g.drawString(kmh, 36, y);
+  g.setFontAlign(-1, 0);
+  g.drawString("km/h", 42, y);
+  g.setFontAlign(1, 0); // pace, right aligned
+  g.drawString(paceStr(kmh, per10km), W - 12, y);
+}
+
+function draw() {
+  const have = speed !== null && (getTime() - lastFixTime) <= STALE_SECS;
+  const cur = have ? speed : null;
+  const fast = cur !== null && cur >= WALK_LIMIT;
+
+  g.reset();
+  g.clear();
+  g.drawLine(0, SEP_TOP, W, SEP_TOP);
+  g.drawLine(0, SEP_BOT, W, SEP_BOT);
+
+  if (cur === null) {
+    g.setFont("Vector", FONT_BIG);
+    g.setFontAlign(0, 0);
+    g.drawString("--", W / 2, BIG_Y);
+    g.setFont("Vector", FONT_PACE);
+    g.drawString("--:--", W / 2, PACE_Y);
+  } else {
+    const rs = rowSpeeds(cur, fast);
+    drawRow(ROW_Y[0], rs[0], fast);
+    drawRow(ROW_Y[1], rs[1], fast);
+    // current speed, big in the middle
+    g.setFont("Vector", FONT_BIG);
+    g.setFontAlign(0, 0);
+    g.drawString(cur, W / 2, BIG_Y);
+    g.setFont("Vector", FONT_PACE);
+    g.drawString(paceStr(cur, fast) + " min/" + (fast ? "10km" : "km"), W / 2, PACE_Y);
+    drawRow(ROW_Y[2], rs[3], fast);
+    drawRow(ROW_Y[3], rs[4], fast);
+  }
+
+  g.setFont("Vector", FONT_STATUS);
+  g.setFontAlign(0, 0);
+  if (cur === null)
+    g.drawString(speed === null ? "GPS: waiting for fix" : "GPS: no signal", W / 2, STATUS_Y);
+  else
+    g.drawString("GPS: " + sats + " sats", W / 2, STATUS_Y);
+}
+
+// keep the screen on while the app is running
+const settings = require("Storage").readJSON("setting.json", 1);
+const savedLCDTimeout = (settings && settings.timeout) || 10;
+
+function exitApp() {
+  Bangle.setGPSPower(0, APP_ID);
+  Bangle.setLCDTimeout(savedLCDTimeout);
+  load();
+}
+
+Bangle.setUI({ mode: "custom", back: exitApp });
+Bangle.setLCDTimeout(0);
+Bangle.setGPSPower(1, APP_ID);
+Bangle.on("GPS", onGPS);
+Bangle.on("lcdPower", (on) => { if (on) draw(); });
+draw();
+
+// emulator has no GPS: feed a demo speed that crosses the 20 km/h mode switch
+if (EMU) {
+  setInterval(() => {
+    onGPS({ fix: 1, speed: 28 + 16 * Math.sin(getTime() / 12), satellites: 8 });
+  }, 1000);
+}

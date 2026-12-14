@@ -1,0 +1,19 @@
+{
+  "id": "paceometer",
+  "name": "Paceometer",
+  "shortName": "Paceometer",
+  "version": "0.01",
+  "author": "Spiegie",
+  "description": "GPS speed display with the matching pace in minutes per 10 km, plus a ladder showing what slightly faster or slower speeds would give. Below 20 km/h it switches to minutes per km.",
+  "icon": "icon.png",
+  "screenshots": [{"url": "screenshot.png"}],
+  "type": "app",
+  "tags": "tool,outdoors,sport,gps",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "allow_emulator": true,
+  "storage": [
+    {"name": "paceometer.app.js", "url": "app.js"},
+    {"name": "paceometer.img", "url": "app-icon.js", "evaluate": true}
+  ]
+}
