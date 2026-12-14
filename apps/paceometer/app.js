@@ -7,20 +7,24 @@
 const APP_ID = "paceometer";
 const W = g.getWidth();
 
+// load widgets first: Bangle.appRect only excludes the widget bar afterwards
+Bangle.loadWidgets();
+
 // layout, proportional to the app area below the widget bar
 // (real Bangle.js 2: 176x220, the emulator renders 176x176)
 const AR = Bangle.appRect; // screen area left for the app when widgets are shown
 const TOP = AR.y; // bottom of the widget bar
 const AH = AR.h; // app area height
-const ROW_Y = [0.075, 0.2, 0.775, 0.885].map((f) => Math.round(TOP + AH * f)); // ladder rows: +off2, +off1, -off1, -off2
-const BIG_Y = Math.round(TOP + AH * 0.42); // big current speed
-const PACE_Y = Math.round(TOP + AH * 0.59); // current pace line
-const SEP_TOP = Math.round(TOP + AH * 0.265); // separator lines around the centre
-const SEP_BOT = Math.round(TOP + AH * 0.69);
-const STATUS_Y = Math.round(TOP + AH * 0.97); // GPS status line
+const ROW_Y = [0.075, 0.185, 0.71, 0.83].map((f) => Math.round(TOP + AH * f)); // ladder rows: +off2, +off1, -off1, -off2
+const BIG_Y = Math.round(TOP + AH * 0.395); // big current speed
+const PACE_Y = Math.round(TOP + AH * 0.55); // current pace line
+const SEP_TOP = Math.round(TOP + AH * 0.275); // separator lines around the centre
+const SEP_BOT = Math.round(TOP + AH * 0.64);
+const STATUS_Y = Math.round(TOP + AH * 0.935); // GPS status line
 const FONT_ROW = Math.max(12, Math.round(AH / 10));
-const FONT_BIG = Math.max(32, Math.round(AH / 3.8));
-const FONT_PACE = FONT_ROW;
+const FONT_UNIT = Math.max(10, Math.round(FONT_ROW * 0.65)); // "km/h" labels in the ladder rows
+const FONT_BIG = Math.max(28, Math.round(AH / 4.6));
+const FONT_PACE = Math.max(12, Math.round(AH / 12));
 const FONT_STATUS = Math.max(10, Math.round(AH / 16));
 
 const WALK_LIMIT = 20; // km/h: at or above -> min/10km, below -> min/km
@@ -112,8 +116,10 @@ function drawRow(y, kmh, per10km) {
   g.setFont("Vector", FONT_ROW);
   g.setFontAlign(1, 0); // speed, right aligned
   g.drawString(kmh, 36, y);
+  g.setFont("Vector", FONT_UNIT); // smaller unit label
   g.setFontAlign(-1, 0);
   g.drawString("km/h", 42, y);
+  g.setFont("Vector", FONT_ROW);
   g.setFontAlign(1, 0); // pace, right aligned
   g.drawString(paceStr(kmh, per10km), W - 12, y);
 }
@@ -186,7 +192,6 @@ Bangle.setLCDTimeout(0);
 Bangle.setGPSPower(1, APP_ID);
 Bangle.on("GPS", onGPS);
 Bangle.on("lcdPower", (on) => { if (on) draw(); });
-Bangle.loadWidgets();
 draw();
 
 // emulator has no GPS: feed a demo speed that crosses the 20 km/h mode switch
