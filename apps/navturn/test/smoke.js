@@ -87,13 +87,13 @@ check("no re-open on update", calls.loads.length === 1);
 
 // ---- close to a turn: buzz once for this step
 lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "95 m", action: "left", eta: "08:39" }));
-check("buzz when close", calls.buzz.length === 1 && calls.buzz[0] === "::");
+check("buzz when close (left: long,short)", calls.buzz.length === 1 && calls.buzz[0] === "=:");
 lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "50 m", action: "left", eta: "08:39" }));
 check("no double buzz same step", calls.buzz.length === 1);
 
-// ---- new turn, close: buzz again
+// ---- new turn, close: buzz again (right: short,long)
 lib.listener("text", navMsg({ instr: "Tollgate Rd", distance: "80 m", action: "right", eta: "08:41" }));
-check("buzz on next turn", calls.buzz.length === 2);
+check("buzz on next turn (right: short,long)", calls.buzz.length === 2 && calls.buzz[1] === ":=");
 
 // ---- continue: never buzzes
 lib.listener("text", navMsg({ instr: "Tollgate Rd", distance: "40 m", action: "continue", eta: "08:41" }));
@@ -105,9 +105,29 @@ lib.listener("text", navMsg({ instr: "Elsewhere St", distance: "40 m", action: "
 check("no buzz in quiet mode", calls.buzz.length === 2);
 storage.files["setting.json"] = {};
 
-// ---- finish: no buzz
+// ---- finish buzzes the arrival in direction mode
 lib.listener("text", navMsg({ instr: "Destination", distance: "30 m", action: "finish", eta: "08:46" }));
-check("no buzz for finish", calls.buzz.length === 2);
+check("buzz for arrival (one long)", calls.buzz.length === 3 && calls.buzz[2] === "=");
+
+// ---- buzz pattern mapping (direction mode is the default)
+check("pattern left family", lib.buzzPattern("left") === "=:"
+  && lib.buzzPattern("left_slight") === "=:"
+  && lib.buzzPattern("left_sharp") === "=:"
+  && lib.buzzPattern("keep_left") === "=:"
+  && lib.buzzPattern("roundabout_left") === "=:");
+check("pattern right family", lib.buzzPattern("right") === ":="
+  && lib.buzzPattern("right_slight") === ":="
+  && lib.buzzPattern("right_sharp") === ":="
+  && lib.buzzPattern("keep_right") === ":="
+  && lib.buzzPattern("roundabout_right") === ":=");
+check("pattern uturns", lib.buzzPattern("uturn_left") === "=="
+  && lib.buzzPattern("uturn_right") === "=="
+  && lib.buzzPattern("roundabout_uturn") === "==");
+check("pattern roundabout straight", lib.buzzPattern("roundabout_straight") === ";");
+check("pattern continue empty", lib.buzzPattern("continue") === "");
+check("pattern unknown generic", lib.buzzPattern("weird") === ":");
+storage.files["navturn.settings.json"] = { buzzPattern: 0 };
+check("pattern simple mode", lib.buzzPattern("left") === "::" && lib.buzzPattern("finish") === "::");
 
 // ---- nav stop: state cleared
 lib.listener("text", navMsg({ instr: "Destination", action: "finish" }));

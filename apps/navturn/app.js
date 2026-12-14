@@ -3,48 +3,7 @@
 
 const Layout = require("Layout");
 const locale = require("locale");
-
-/* Maneuver arrows: Gadgetbridge `action` -> image, the same arrows the
-  Messages UI uses (apps/messagegui). */
-const ICONS = {
-  continue: "EBgBAIABwAPgD/Af+D/8f/773/PPY8cDwAPAA8ADwAPAA8AAAAPAA8ADwAAAA8ADwAPA",
-  left: "GhcBAYAAAPAAAHwAAD4AAB8AAA+AAAf//8P///x///+PAAPx4AA8fAAHD4ABwfAAcDwAHAIABwAAAcAAAHAAABwAAAcAAAHAAABwAAAc",
-  right: "GhcBAABgAAA8AAAPgAAB8AAAPgAAB8D///j///9///+/AAPPAAHjgAD44AB8OAA+DgAPA4ABAOAAADgAAA4AAAOAAADgAAA4AAAOAAAA",
-  left_slight: "ERgB//B/+D/8H4AP4Af4A74Bz4Dj4HD4OD4cD4AD4ADwADwADgAHgAPAAOAAcAA4ABwADgAH",
-  right_slight: "ERgBB/+D/8H/4APwA/gD/APuA+cD44Phw+Dj4HPgAeAB4ADgAPAAeAA4ABwADgAHAAOAAcAA",
-  left_sharp: "GBaBAAAA+AAB/AAH/gAPjgAeBwA8BwB4B+DwB+HgB+PAB+eAB+8AB+4AB/wAB/gAB//gB//gB//gBwAABwAABwAABwAABw==",
-  right_sharp: "GBaBAB8AAD+AAH/gAHHwAOB4AOA8AOAeAOAPB+AHh+ADx+AB5+AA9+AAd+AAP+AAH+AH/+AH/+AH/+AAAOAAAOAAAOAAAA==",
-  keep_left: "ERmBAACAAOAB+AD+AP+B/+H3+PO+8c8w4wBwADgAHgAPAAfAAfAAfAAfAAeAAeAAcAA8AA4ABwADgA==",
-  keep_right: "ERmBAACAAOAA/AD+AP+A//D/fPueeceY4YBwADgAPAAeAB8AHwAfAB8ADwAPAAcAB4ADgAHAAOAAAA==",
-  uturn_left: "GRiBAAAH4AAP/AAP/wAPj8APAfAPAHgHgB4DgA8BwAOA4AHAcADsOMB/HPA7zvgd9/gOf/gHH/gDh/gBwfgA4DgAcBgAOAAAHAAADgAABw==",
-  uturn_right: "GRiBAAPwAAf+AAf/gAfj4AfAeAPAHgPADwHgA4DgAcBwAOA4AHAcBjhuB5x/A+57gP99wD/84A/8cAP8OAD8HAA4DgAMBwAAA4AAAcAAAA==",
-  finish: "HhsBAcAAAD/AAAH/wAAPB4AAeA4AAcAcAAYIcAA4cMAA48MAA4cMAAYAcAAcAcAAcA4AAOA4AAOBxjwHBzjwHjj/4Dnn/4B3P/4B+Pj4A8fj8Acfj8AI//8AA//+AA/j+AB/j+AB/j/A",
-};
-/* Roundabout arrows differ for right-hand-drive traffic: the setting
-  is shared with the Messages UI (messages.settings.json, carIsRHD). */
-const ROUNDABOUT_ICONS = {
-  lhd: {
-    roundabout_left: "HRYCAAPAAAAAAAAD/AAD//AAA/8AD///AAP/AA////AD/wAD/wP/A/8AA/wAP8P/////AAP//////8AA///////AAD/P////8AAP8P/AABUAD/AP/AAFUA/8AP/AAFX//AAP/AAFf/wAAP8AAB/8AAAPAAAD8AAAAAAAAPwAAAAAAAA/AAAAAAAAD8AAAAAAAAPwAAAAAAAA/AAAAAAAAD8AAA==",
-    roundabout_right: "HBYCAAAAAAPAAABVQAAP8AAFVVQAD/wAFVVVAAP/ABUAFQAA/8BUAAVAAD/wVAAP/////FAAD/////9QAA//////VAAP/////FQAP8AAP/AVAP/AAP/AFX//AAP/AAV//AAP/AAAf/AAD/AAAD/AAAPAAAA/wAAAAAAAP8AAAAAAAD/AAAAAAAA/wAAAAAAAP8AAAAAAAD/AAAAAAA==",
-    roundabout_straight: "EBsCAAPAAAAP8AAAP/wAAP//AAP//8AP///wP8/z/P8P8P/8D/A/MA/wDABf/wABX//ABV//8BVAD/wVAAP8FQAA/BUAAPwVAAD8FQAA/BUAA/wVQA/8BV//8AFf/8AAX/8AAA/wAAAP8AAAD/AA",
-    roundabout_uturn: "ICABAAAAAAAAAAAAAAAAAAfwAAAP+AAAH/wAAD4eAAA8DwAAOA8AAHgHAAB4BwAAOA8AADwPAAA+HgAAHzwAAA84AAAPIAAADwAAAY8YAAPPPAAB73wAAP/4AAD/8AAAP+gAAB/YAAAPuAAADzgAAAY4AAAAAAAAAAAAAAAAAAAAAAA=",
-  },
-  rhd: {
-    roundabout_left: "HBaCAAADwAAAAAAAD/AAAVUAAD/wABVVUAD/wABVVVQD/wAAVABUD/wAAVAAFT/////wABX/////8AAF//////AABT/////wABUP/AAD/AAVA/8AA/8AVAD/wAD//VQAP/AAP/1QAA/wAA/9AAADwAAD/AAAAAAAA/wAAAAAAAP8AAAAAAAD/AAAAAAAA/wAAAAAAAP8AAAAAAAD/AA=",
-    roundabout_right: "HRaCAAAAAAAA8AAAP/8AAP8AAD///AA/8AA////AA/8AP/A/8AA/8A/wAP8AA/8P8AA/////8/wAD///////AAD//////8AAP////8P8ABUAAP/A/8AVQAD/wA//1UAA/8AA//VAAP/AAA/9AAA/wAAAPwAAA8AAAA/AAAAAAAAD8AAAAAAAAPwAAAAAAAA/AAAAAAAAD8AAAAAAAAPwAAAAAAA=",
-    roundabout_straight: "EBuCAAADwAAAD/AAAD/8AAD//wAD///AD///8D/P8/z/D/D//A/wPzAP8AwA//UAA//1QA//9VA/8AFUP8AAVD8AAFQ/AABUPwAAVD8AAFQ/wABUP/ABVA//9VAD//VAAP/1AAAP8AAAD/AAAA/wAA==",
-    roundabout_uturn: "ICCBAAAAAAAAAAAAAAAAAAAP4AAAH/AAAD/4AAB4fAAA8DwAAPAcAADgHgAA4B4AAPAcAADwPAAAeHwAADz4AAAc8AAABPAAAADwAAAY8YAAPPPAAD73gAAf/4AAD/8AABf8AAAb+AAAHfAAABzwAAAcYAAAAAAAAAAAAAAAAAAAAAAA",
-  },
-};
-
-function iconFor(action) {
-  if (action && action.startsWith("roundabout_")) {
-    const carIsRHD = !!(require("Storage").readJSON("messages.settings.json", true) || {}).carIsRHD;
-    const icons = (carIsRHD ? ROUNDABOUT_ICONS.rhd : ROUNDABOUT_ICONS.lhd);
-    return icons[action] ? atob(icons[action]) : undefined;
-  }
-  return ICONS[action] ? atob(ICONS[action]) : undefined;
-}
+const lib = require("navturn"); // state + maneuver icons, shared with the widget
 
 /* Gadgetbridge preformats distances ("57 m"); numbers are meters (GB 0.74) */
 function distanceStr(d) {
@@ -66,7 +25,7 @@ function routeStepText(step) {
   return parts.join(" - ");
 }
 
-let nav = require("navturn").nav; // current navigation state, see navturn/lib.js
+let nav = lib.nav; // current navigation state, see navturn/lib.js
 let layout;
 let page = 0; // 0: current turn, 1: upcoming turns
 let lcdOn = false; // we disabled the LCD timeout
@@ -105,7 +64,7 @@ function showNoNav() {
 
 function showTurnPage() {
   setLcdAlwaysOn(true);
-  const icon = iconFor(nav.action);
+  const icon = lib.iconFor(nav.action);
   const c = [];
   if (icon) c.push({ type: "img", src: icon, scale: iconScale(icon), halign: 0, pad: 2 });
   c.push({ type: "txt", font: "Vector:44", label: distanceStr(nav.distance), halign: 0, fillx: 1, wrap: true, pad: 2 });
@@ -121,7 +80,7 @@ function showTurnPage() {
 function showRoutePage() {
   const c = [{ type: "txt", font: "Vector:16", label: /*LANG*/"Next turns", fillx: 1, pad: 2 }];
   nav.route.slice(0, 5).forEach((step) => {
-    const icon = iconFor(step.action);
+    const icon = lib.iconFor(step.action);
     c.push({
       type: "h", fillx: 1, filly: 1, pad: 2,
       c: [

@@ -3,6 +3,7 @@
     const s = require("Storage").readJSON("navturn.settings.json", true) || {};
     if (s.autoOpen === undefined) s.autoOpen = 1;
     if (s.buzzDist === undefined) s.buzzDist = 100;
+    if (s.buzzPattern === undefined) s.buzzPattern = 1;
     return s;
   }
   function update(name, value) {
@@ -25,6 +26,12 @@
       min: 0, max: 300, step: 50,
       format: (v) => v ? v + " m" : /*LANG*/"Off",
       onchange: (v) => update("buzzDist", v),
+    },
+    /*LANG*/"Buzz pattern": {
+      value: settings.buzzPattern,
+      min: 0, max: 1,
+      format: (v) => [/*LANG*/"Simple", /*LANG*/"Direction"][v],
+      onchange: (v) => update("buzzPattern", v),
     },
   });
 })

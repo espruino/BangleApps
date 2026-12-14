@@ -29,12 +29,42 @@ never / on nav start / on every turn). When the watch shows something
 else, the latest instruction is still kept, and the app can be opened
 from the launcher at any time.
 
+## Widget
+
+While a navigation is active, a status bar widget shows the upcoming
+maneuver arrow and the distance to it. Tapping the widget opens the
+fullscreen navigation screen. The widget disappears when the
+navigation stops.
+
+## Vibration
+
+The watch vibrates when the distance to the next maneuver falls below
+the configured distance. The vibration can tell you which way to go
+without looking at the watch (setting: **Buzz pattern**):
+
+| Maneuver | Pattern |
+|---|---|
+| Left turn (any left variant) | one long, one short buzz |
+| Right turn (any right variant) | one short, one long buzz |
+| U-turn | two long buzzes |
+| Straight across a roundabout | one medium buzz |
+| Arrival | one long buzz |
+
+The **Simple** pattern instead always buzzes the same way (two short
+buzzes) for any upcoming turn. The distance-based buzzes respect the
+watch's quiet mode.
+
+Note: the number of branches at a crossing is not part of the
+Gadgetbridge message (it only contains the maneuver direction), so
+patterns based on "which of the N roads" cannot be built from it.
+
 ## Settings
 
 - **Open screen**: when to open the fullscreen navigation screen
   (never / on nav start / on every turn)
 - **Buzz before turn**: vibrate when the distance to the next turn falls
   below this value (off / 50-300 m)
+- **Buzz pattern**: Simple / Direction (see above)
 
 Roundabout arrows follow the "Car driver pos" setting of the Messages app
 (`messages.settings.json`).

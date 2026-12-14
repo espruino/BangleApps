@@ -2,9 +2,9 @@
   "id": "navturn",
   "name": "Turn by Turn Navigation",
   "shortName": "Turn by Turn",
-  "version": "0.01",
+  "version": "0.02",
   "author": "Spiegie",
-  "description": "Fullscreen turn-by-turn navigation display for Gadgetbridge navigation instructions (OsmAnd, CoMaps): big turn arrow, distance, instruction and ETA, with a vibration shortly before the turn",
+  "description": "Fullscreen turn-by-turn navigation display for Gadgetbridge navigation instructions (OsmAnd, CoMaps): big turn arrow, distance, instruction and ETA, vibration shortly before the turn that tells left from right, and a status bar widget",
   "icon": "app.png",
   "type": "app",
   "tags": "tool,outdoors,navigation",
@@ -16,6 +16,7 @@
     {"name":"navturn.app.js","url":"app.js"},
     {"name":"navturn.0.boot.js","url":"boot.js"},
     {"name":"navturn.settings.js","url":"settings.js"},
+    {"name":"navturn.wid.js","url":"widget.js"},
     {"name":"navturn.img","url":"app-icon.js","evaluate":true}
   ],
   "data": [

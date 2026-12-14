@@ -8,6 +8,13 @@
         { "t": "assert", "js": "require('navturn').parseDistance('12km')", "is": "equal", "to": "12000", "text": "12km parsed to 12000 meters" },
         { "t": "assert", "js": "require('navturn').parseDistance(966)", "is": "equal", "to": "966", "text": "number parsed as meters" },
         { "t": "assert", "js": "Math.round(require('navturn').parseDistance('966yd')*10)/10", "is": "equal", "to": "883.3", "text": "966yd parsed to 883.3 meters" },
+        { "t": "assert", "js": "g.imageMetrics(require('navturn').iconFor('left')).width", "is": "equal", "to": "26", "text": "Maneuver icons available from the lib" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('left')", "is": "equal", "to": "\"=:\"", "text": "Direction pattern for left turns" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('right')", "is": "equal", "to": "\":=\"", "text": "Direction pattern for right turns" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('uturn_left')", "is": "equal", "to": "\"==\"", "text": "Direction pattern for u-turns" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('roundabout_straight')", "is": "equal", "to": "\";\"", "text": "Direction pattern for straight across a roundabout" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('finish')", "is": "equal", "to": "\"=\"", "text": "Direction pattern for arrival" },
+        { "t": "assert", "js": "require('navturn').buzzPattern('continue')", "is": "falsy", "text": "No vibration for continue" },
         { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'966 m',action:'left',eta:'08:39'})", "text": "Simulate a navigation message from Gadgetbridge" },
         { "t": "assert", "js": "require('navturn').nav && require('navturn').nav.instr", "is": "equal", "to": "\"High St towards Tollgate Rd\"", "text": "Navigation state updated" },
         { "t": "assert", "js": "require('Storage').readJSON('navturn.json',1).action", "is": "equal", "to": "\"left\"", "text": "Navigation state persisted on start" },
@@ -28,6 +35,28 @@
         { "t": "assert", "js": "require('navturn').nav.action", "is": "equal", "to": "\"roundabout_right\"", "text": "State updated to the new turn" },
         { "t": "assert", "js": "require('navturn').nav.route.length", "is": "equal", "to": "1", "text": "Route stored" },
         { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Navigation stops while the app is showing" },
+        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "App still running after navigation stopped" }
+      ]
+    },
+    {
+      "description": "Widget shows the current turn in the status bar",
+      "steps": [
+        { "t": "cmd", "js": "require('Storage').writeJSON('navturn.settings.json',{autoOpen:0})", "text": "Disable auto-open to test the widget on its own" },
+        { "t": "cmd", "js": "Bangle.loadWidgets();Bangle.drawWidgets()", "text": "Load and draw widgets" },
+        { "t": "assert", "js": "!!WIDGETS['navturn']", "is": "true", "text": "Widget registered" },
+        { "t": "assert", "js": "WIDGETS['navturn'].width", "is": "equal", "to": "0", "text": "Widget hidden while there is no navigation" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'966 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Start navigation (a tall roundabout arrow exercises the scaled-down icon)" },
+        { "t": "assert", "js": "WIDGETS['navturn'].width", "is": "equal", "to": "58", "text": "Widget visible while navigating" },
+        { "t": "assert", "js": "typeof WIDGETS['navturn'].x", "is": "equal", "to": "\"number\"", "text": "Widget laid out" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Stop navigation" },
+        { "t": "assert", "js": "WIDGETS['navturn'].width", "is": "equal", "to": "0", "text": "Widget hidden again" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'500 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Restart navigation" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'Roundaba St',distance:'400 m',action:'roundabout_uturn',eta:'09:15'})", "text": "Distance update with the widget already visible (self-redraw)" },
+        { "t": "assert", "js": "WIDGETS['navturn'].width", "is": "equal", "to": "58", "text": "Widget still visible after the update" },
+        { "t": "cmd", "js": "Bangle.emit('touch',1,{x:WIDGETS['navturn'].x+5,y:WIDGETS['navturn'].y+5})", "text": "Tap the widget" },
+        { "t": "advanceTimers", "ms": 500, "text": "Let the app load" },
+        { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "Tapping the widget opens the navigation screen" },
+        { "t": "cmd", "js": "Bangle.emit('message','text',{t:'remove',id:'nav'})", "text": "Stop navigation while the app is showing" },
         { "t": "assert", "js": "__FILE__", "is": "equal", "to": "\"navturn.app.js\"", "text": "App still running after navigation stopped" }
       ]
     }
