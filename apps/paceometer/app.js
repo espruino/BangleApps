@@ -1,6 +1,7 @@
-// Speed display with min/10km pace ladder
-// Shows the current GPS speed big in the middle with the matching pace
-// (minutes per 10 km), plus the pace you would get at +-10/+-20 km/h.
+// Pace display with min/10km as the primary unit
+// Five ladder lines, each showing a speed (km/h) and the matching pace
+// (minutes per 10 km), rendered as digits with stacked fraction units.
+// The current pace sits in the middle line, slightly bigger than the rest.
 // Below 20 km/h it switches to minutes per km with a +-1/+-5 km/h ladder,
 // so it works as a walking pace display too.
 
@@ -15,23 +16,26 @@ Bangle.loadWidgets();
 const AR = Bangle.appRect; // screen area left for the app when widgets are shown
 const TOP = AR.y; // bottom of the widget bar
 const AH = AR.h; // app area height
-const ROW_Y = [0.075, 0.185, 0.71, 0.83].map((f) => Math.round(TOP + AH * f)); // ladder rows: +off2, +off1, -off1, -off2
-const BIG_Y = Math.round(TOP + AH * 0.395); // big current speed
-const PACE_Y = Math.round(TOP + AH * 0.55); // current pace line
-const SEP_TOP = Math.round(TOP + AH * 0.275); // separator lines around the centre
-const SEP_BOT = Math.round(TOP + AH * 0.64);
-const STATUS_Y = Math.round(TOP + AH * 0.935); // GPS status line
-const FONT_ROW = Math.max(12, Math.round(AH / 10));
-const FONT_UNIT = Math.max(10, Math.round(FONT_ROW * 0.65)); // "km/h" labels in the ladder rows
-const FONT_BIG = Math.max(28, Math.round(AH / 4.6));
-const FONT_PACE = Math.max(12, Math.round(AH / 12));
+const ROW_Y = [0.077, 0.245, 0.684, 0.842].map((f) => Math.round(TOP + AH * f)); // ladder rows: +off2, +off1, -off1, -off2
+const CENTER_Y = Math.round(TOP + AH * 0.47); // current line, slightly bigger than the ladder rows
+const SEP_TOP = Math.round(TOP + AH * 0.327); // separator lines around the centre
+const SEP_BOT = Math.round(TOP + AH * 0.592);
+const STATUS_Y = Math.round(TOP + AH * 0.955); // GPS status line
+const SPEED_X = 40; // speed digits, right aligned
+const FRAC1_X = 44; // km/h fraction, left edge
+const PACE_X = 126; // pace digits, right aligned
+const FRAC2_X = 130; // min/10km fraction, left edge
+const ACC_X = W - 10; // accuracy bubble, right of the centre line
+const ACC_R = 7;
+const FONT_ROW = Math.max(13, Math.round(AH / 10.5));
+const FONT_CENTER = Math.max(15, Math.round(FONT_ROW * 1.12)); // only slightly bigger
+const FONT_UNIT = Math.max(6, Math.round(FONT_ROW / 2.6)); // fraction text
+const FONT_UNIT_C = Math.max(7, Math.round(FONT_CENTER / 2.6));
 const FONT_STATUS = Math.max(10, Math.round(AH / 16));
 
 const WALK_LIMIT = 20; // km/h: at or above -> min/10km, below -> min/km
 const MEDIAN_N = 5; // smooth over the last N fixes
 const STALE_SECS = 20; // a fix older than this is dropped
-const ACC_X = W - 11; // accuracy bubble, right of the big speed
-const ACC_R = 7;
 const ACC_GOOD = 0.05; // recent fixes agree within 5% -> green
 const ACC_BAD = 0.15; // recent fixes differ by more than 15% -> red
 
@@ -111,17 +115,30 @@ function rowSpeeds(cur, fast) {
   return [cur + o[0], cur + o[1], cur, cur - o[1], cur - o[0]];
 }
 
-function drawRow(y, kmh, per10km) {
+// stacked fraction (top over bottom, with a bar), vertically centred at y
+function drawFrac(x, y, top, bottom, f) {
+  g.setFont("Vector", f);
+  const w = Math.max(g.stringWidth(top), g.stringWidth(bottom));
+  g.setFontAlign(0, -1);
+  g.drawString(top, x + w / 2, y - f - 2);
+  g.drawLine(x, y, x + w, y);
+  g.drawString(bottom, x + w / 2, y + 2);
+}
+
+// one line of the ladder: speed with a km/h fraction, pace with a
+// min/10km (or min/km) fraction. The centre line is slightly bigger.
+function drawRow(y, kmh, per10km, center) {
   if (kmh < 0) return;
-  g.setFont("Vector", FONT_ROW);
-  g.setFontAlign(1, 0); // speed, right aligned
-  g.drawString(kmh, 36, y);
-  g.setFont("Vector", FONT_UNIT); // smaller unit label
-  g.setFontAlign(-1, 0);
-  g.drawString("km/h", 42, y);
-  g.setFont("Vector", FONT_ROW);
-  g.setFontAlign(1, 0); // pace, right aligned
-  g.drawString(paceStr(kmh, per10km), W - 12, y);
+  const F = center ? FONT_CENTER : FONT_ROW;
+  const U = center ? FONT_UNIT_C : FONT_UNIT;
+  g.setFont("Vector", F);
+  g.setFontAlign(1, 0); // speed digits, right aligned
+  g.drawString(kmh, SPEED_X, y);
+  drawFrac(FRAC1_X, y, "km", "h", U);
+  g.setFont("Vector", F);
+  g.setFontAlign(1, 0); // pace digits, right aligned
+  g.drawString(paceStr(kmh, per10km), PACE_X, y);
+  drawFrac(FRAC2_X, y, "min", per10km ? "10km" : "km", U);
 }
 
 function draw() {
@@ -135,32 +152,29 @@ function draw() {
   g.drawLine(0, SEP_BOT, W, SEP_BOT);
 
   if (cur === null) {
-    g.setFont("Vector", FONT_BIG);
-    g.setFontAlign(0, 0);
-    g.drawString("--", W / 2, BIG_Y);
-    g.setFont("Vector", FONT_PACE);
-    g.drawString("--:--", W / 2, PACE_Y);
+    // waiting: dashed centre line, no ladder
+    g.setFont("Vector", FONT_CENTER);
+    g.setFontAlign(1, 0);
+    g.drawString("--", SPEED_X, CENTER_Y);
+    g.drawString("--:--", PACE_X, CENTER_Y);
+    drawFrac(FRAC1_X, CENTER_Y, "km", "h", FONT_UNIT_C);
+    drawFrac(FRAC2_X, CENTER_Y, "min", "10km", FONT_UNIT_C);
   } else {
     const rs = rowSpeeds(cur, fast);
-    drawRow(ROW_Y[0], rs[0], fast);
-    drawRow(ROW_Y[1], rs[1], fast);
-    // current speed, big in the middle
-    g.setFont("Vector", FONT_BIG);
-    g.setFontAlign(0, 0);
-    g.drawString(cur, W / 2, BIG_Y);
-    g.setFont("Vector", FONT_PACE);
-    g.drawString(paceStr(cur, fast) + " min/" + (fast ? "10km" : "km"), W / 2, PACE_Y);
-    // accuracy bubble at the right edge, next to the big speed
+    drawRow(ROW_Y[0], rs[0], fast, false);
+    drawRow(ROW_Y[1], rs[1], fast, false);
+    drawRow(CENTER_Y, cur, fast, true); // current pace, the big number
+    drawRow(ROW_Y[2], rs[3], fast, false);
+    drawRow(ROW_Y[3], rs[4], fast, false);
+    // accuracy bubble at the right edge of the centre line
     if (acc >= 0) {
       if (acc === 0) g.setColor(1, 0, 0);
       else if (acc === 1) g.setColor(1, 1, 0);
       else g.setColor(0, 1, 0);
-      g.fillCircle(ACC_X, BIG_Y, ACC_R);
+      g.fillCircle(ACC_X, CENTER_Y, ACC_R);
       g.setColor(0, 0, 0);
-      g.drawCircle(ACC_X, BIG_Y, ACC_R);
+      g.drawCircle(ACC_X, CENTER_Y, ACC_R);
     }
-    drawRow(ROW_Y[2], rs[3], fast);
-    drawRow(ROW_Y[3], rs[4], fast);
   }
 
   g.setFont("Vector", FONT_STATUS);

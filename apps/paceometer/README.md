@@ -1,20 +1,25 @@
 # Paceometer
 
-Shows your current speed together with the matching pace in minutes per 10 km,
-plus a ladder of the paces you would get at slightly faster or slower speeds.
+Shows your current pace in minutes per 10 km as the main value, together with
+your speed in km/h and a ladder of the paces you would get at slightly faster
+or slower speeds.
 
 written by: [Spiegie](https://github.com/Spiegie)
 
 # Usage
 
 - Start the app and wait for a GPS fix.
-- The big number in the middle is your current speed in km/h, smoothed with a
-  median over the last 5 GPS fixes so it does not jitter.
-- Below it is your current pace in minutes per 10 km.
-- The rows above and below show the pace for +20/+10 and -10/-20 km/h.
+- The display is a ladder of five lines, each showing a speed and the
+  matching pace side by side. The units are drawn as stacked fractions:
+  km over h, and min over 10km.
+- The middle line is your current pace (min/10km) with your current speed
+  (km/h) beside it, drawn slightly bigger than the ladder rows.
+- The rows above and below show the values for +20/+10 and -10/-20 km/h.
 - Under 20 km/h the display switches to minutes per km and a finer
   +5/+1/-1/-5 km/h ladder, so it also works as a walking or running pace
   display.
+- Speeds are smoothed with a median over the last 5 GPS fixes so they do
+  not jitter.
 - The screen stays on while the app is running. Press the button to exit.
 - The widget bar at the top (battery, Bluetooth, Gadgetbridge, ...) stays
   visible, like in the clock.
@@ -26,8 +31,9 @@ written by: [Spiegie](https://github.com/Spiegie)
   enabled, the phone's GPS is used instead and the watch's receiver stays
   off - the status line shows "GPS (phone)" then. When the phone stops
   sending fixes the watch falls back to its own receiver automatically.
-- The traffic-light bubble at the right edge shows how trustworthy the big
-  speed value is. Green: the recent fixes agree within 5%. Yellow: within
+- The traffic-light bubble at the right edge of the middle line shows how
+  trustworthy the displayed values are. Green: the recent fixes agree within 5%.
+  Yellow: within
   15%, or not enough fixes yet to judge. Red: the recent fixes differ by
   more than 15%, fewer than 4 satellites are used or the HDOP is above 5.
   Quick speed changes (hard acceleration) widen the spread as well, so the
