@@ -8,7 +8,16 @@
   reacting to navigation messages. */
 
 // current navigation state: {instr, action, distance, eta, route?, step, time}
-exports.nav = require("Storage").readJSON("turnbyturn.json", true);
+/* Gadgetbridge sends nothing when the navigation ends (OsmAnd just goes
+  quiet), so a state whose last update is older than STALE_MS counts as
+  over. While navigating, updates arrive every few seconds. */
+const STALE_MS = 5 * 60 * 1000;
+exports.isStale = function (nav) {
+  return !nav || !nav.time || Date.now() - nav.time > STALE_MS;
+};
+const storedNav = require("Storage").readJSON("turnbyturn.json", true);
+exports.nav = exports.isStale(storedNav) ? undefined : storedNav;
+if (storedNav && !exports.nav) require("Storage").erase("turnbyturn.json"); // never got an end message
 // the last step (instr|action) we buzzed for
 exports.buzzedStep = undefined;
 

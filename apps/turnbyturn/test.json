@@ -311,7 +311,7 @@
           "t": "assert",
           "js": "WIDGETS['turnbyturn'].width",
           "is": "equal",
-          "to": "58",
+          "to": "47",
           "text": "Widget visible while navigating"
         },
         {
@@ -347,7 +347,7 @@
           "t": "assert",
           "js": "WIDGETS['turnbyturn'].width",
           "is": "equal",
-          "to": "58",
+          "to": "47",
           "text": "Widget still visible after the update"
         },
         {
@@ -361,6 +361,50 @@
           "is": "equal",
           "to": "0",
           "text": "Widget hidden after the navigation stops"
+        }
+      ]
+    },
+    {
+      "description": "Stale navigation state is dropped at boot",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('welcome.json',{welcomed:true})",
+          "text": "Stop the first-boot welcome app chain: it schedules a load() that would reset the watch mid-test and wipe the test state"
+        },
+        {
+          "t": "cmd",
+          "js": "require('Storage').writeJSON('turnbyturn.json',{instr:'Old St',action:'left',distance:'100 m',step:'Old St|left',time:Date.now()-10*60*1000})",
+          "text": "Store a navigation state from ten minutes ago"
+        },
+        {
+          "t": "cmd",
+          "js": "reset()",
+          "text": "Reboot: the boot code and the widget load the state"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.loadWidgets()",
+          "text": "Load the widgets (the emulator's boot screen is no app: nothing else would)"
+        },
+        {
+          "t": "assert",
+          "js": "require('turnbyturn').nav",
+          "is": "falsy",
+          "text": "A state older than five minutes is not restored"
+        },
+        {
+          "t": "assert",
+          "js": "WIDGETS['turnbyturn'].width",
+          "is": "equal",
+          "to": "0",
+          "text": "Widget hidden although a state file existed"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').read('turnbyturn.json')",
+          "is": "falsy",
+          "text": "Stale state file erased"
         }
       ]
     },

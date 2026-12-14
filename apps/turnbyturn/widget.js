@@ -7,6 +7,28 @@
   only loads the module when it actually has to draw an arrow. */
 let nav = require("Storage").readJSON("turnbyturn.json", true);
 
+/* Gadgetbridge sends nothing when the navigation ends (OsmAnd just goes
+  quiet), so the widget hides itself once the last update is older than
+  STALE_MS. While navigating, updates arrive every few seconds.
+  Deliberately does not require the turnbyturn module for this either
+  (see above). */
+const STALE_MS = 5 * 60 * 1000;
+let staleCheck; // interval id while the widget is visible
+
+function isStale() {
+  return !nav || !nav.time || Date.now() - nav.time > STALE_MS;
+}
+
+/* Hide the widget when the navigation went quiet. */
+function checkStale() {
+  if (!isStale()) return;
+  nav = undefined;
+  if (staleCheck) { clearInterval(staleCheck); staleCheck = undefined; }
+  const w = WIDGETS["turnbyturn"];
+  if (w) w.width = 0;
+  if (!Bangle._turnbyturnShown) Bangle.drawWidgets(); // while the fullscreen app shows, it owns the screen
+}
+
 /* Compact distance for the status bar: "57 m" -> "57m", 966 -> "966m",
   12345 -> "12km". Keeps whatever the phone sent, without spaces. */
 function compactDistance(nav) {
@@ -32,12 +54,13 @@ WIDGETS["turnbyturn"] = {
     if (nav) {
       const icon = require("turnbyturn").iconFor(nav.action); // only loaded while navigating
       if (icon) {
-        const h = g.imageMetrics(icon).height;
-        // big roundabout arrows are taller than the widget area: scale them down
-        g.drawImage(icon, this.x + 13, this.y + 12, { rotate: 0, scale: h > 24 ? 24 / h : 1 });
+        const m = g.imageMetrics(icon);
+        // squeeze the arrow into its slot; wide roundabout arrows scale down harder
+        const scale = Math.min(15 / m.width, 21 / m.height, 1);
+        g.drawImage(icon, this.x + 8, this.y + 12, { rotate: 0, scale });
       }
       g.reset("widget").setFont("6x8").setFontAlign(-1, 0)
-        .drawString(compactDistance(nav), this.x + 28, this.y + 12);
+        .drawString(compactDistance(nav), this.x + 17, this.y + 12);
     }
   },
   onMsg(type, msg) {
@@ -45,16 +68,23 @@ WIDGETS["turnbyturn"] = {
     const w = WIDGETS["turnbyturn"];
     const wasVisible = !!w.width;
     if (msg.t === "remove" || !msg.instr) nav = undefined;
-    else nav = { action: msg.action, distance: msg.distance };
-    w.width = nav ? 58 : 0;
+    else nav = { action: msg.action, distance: msg.distance, time: Date.now() };
+    w.width = nav ? 47 : 0;
+    if (nav && !staleCheck) staleCheck = setInterval(checkStale, 60 * 1000);
+    if (!nav && staleCheck) { clearInterval(staleCheck); staleCheck = undefined; }
     if (Bangle._turnbyturnShown) return; // the fullscreen app is showing: it draws everything
     if (w.width && wasVisible) w.draw(); // same size: just redraw ourselves
     else Bangle.drawWidgets(); // appeared or disappeared: all widgets have to move
   },
   remove() {
     Bangle.removeListener("message", this.onMsg);
+    if (staleCheck) { clearInterval(staleCheck); staleCheck = undefined; }
     delete WIDGETS["turnbyturn"];
   },
 };
 Bangle.on("message", WIDGETS["turnbyturn"].onMsg);
-if (nav) WIDGETS["turnbyturn"].width = 58; // navigation already active: the app we are in will draw the widgets
+if (isStale()) nav = undefined; // boot after a navigation that never sent an end message
+if (nav) {
+  WIDGETS["turnbyturn"].width = 47; // navigation already active: the app we are in will draw the widgets
+  staleCheck = setInterval(checkStale, 60 * 1000);
+}
