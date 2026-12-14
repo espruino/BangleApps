@@ -50,8 +50,14 @@ navigation stops.
 ## Vibration
 
 The watch vibrates when the distance to the next maneuver falls below
-the configured distance. The vibration can tell you which way to go
-without looking at the watch (setting: **Buzz pattern**):
+the configured distance. The **Mode** setting switches between two
+presets: **Car** buzzes 100 m before the turn (at driving speed that
+is only a few seconds), **Walk** buzzes 10 m before the turn (on foot,
+100 m would be too early to still remember it). The distance can also
+be set manually (see **Buzz before turn**).
+
+The vibration can tell you which way to go without looking at the
+watch (setting: **Buzz pattern**):
 
 | Maneuver | Pattern |
 |---|---|
@@ -71,10 +77,12 @@ patterns based on "which of the N roads" cannot be built from it.
 
 ## Settings
 
+- **Mode**: Car / Walk - switches the buzz distance preset
+  (Car: 100 m before the turn, Walk: 10 m)
+- **Buzz before turn**: vibrate when the distance to the next turn falls
+  below this value (off / 10-300 m, in 10 m steps)
 - **Open screen**: when to open the fullscreen navigation screen
   (never / on nav start / on every turn)
-- **Buzz before turn**: vibrate when the distance to the next turn falls
-  below this value (off / 50-300 m)
 - **Buzz pattern**: Simple / Direction (see above)
 
 Roundabout arrows follow the "Car driver pos" setting of the Messages app

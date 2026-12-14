@@ -16,6 +16,8 @@
         { "t": "assert", "js": "require('turnbyturn').buzzPattern('roundabout_straight')", "is": "equal", "to": "\";\"", "text": "Direction pattern for straight across a roundabout" },
         { "t": "assert", "js": "require('turnbyturn').buzzPattern('finish')", "is": "equal", "to": "\"=\"", "text": "Direction pattern for arrival" },
         { "t": "assert", "js": "require('turnbyturn').buzzPattern('continue')", "is": "falsy", "text": "No vibration for continue" },
+        { "t": "assert", "js": "require('turnbyturn').modeBuzzDist.car", "is": "equal", "to": "100", "text": "Car mode preset: buzz 100 m before the turn" },
+        { "t": "assert", "js": "require('turnbyturn').modeBuzzDist.walk", "is": "equal", "to": "10", "text": "Walk mode preset: buzz 10 m before the turn" },
         { "t": "cmd", "js": "const s=require('Storage').readJSON('setting.json',1)||{};delete s.quiet;require('Storage').writeJSON('setting.json',s)", "text": "Leave quiet mode so the listener actually buzzes" },
         { "t": "cmd", "js": "Bangle.buzz=(ms,s)=>{global.__buzz=[ms,s];return Promise.resolve()}", "text": "Record buzz calls: the inlined real buzz module is exercised, the motor is not visible in the emulator" },
         { "t": "cmd", "js": "Bangle.emit('message','text',{t:'add',id:'nav',src:'maps',title:'Navigation',instr:'High St towards Tollgate Rd',distance:'966 m',action:'left',eta:'08:39'})", "text": "Simulate a navigation message from Gadgetbridge" },
