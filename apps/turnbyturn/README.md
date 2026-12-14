@@ -71,8 +71,7 @@ turn (the state survives reloads).
 ## Widget
 
 While a navigation is active, a status bar widget shows the upcoming
-maneuver arrow and the distance to it. Tapping the widget opens the
-fullscreen navigation screen. The widget disappears when the
+maneuver arrow and the distance to it. The widget disappears when the
 navigation stops.
 
 ## Vibration
@@ -126,7 +125,7 @@ Roundabout arrows follow the "Car driver pos" setting of the Messages app
 
 ## Tested with
 
-- Bangle.js 2, firmware 2v29, turnbyturn 0.06
+- Bangle.js 2, firmware 2v29, turnbyturn 0.07
 - Gadgetbridge: Play Store "Bangle.js Gadgetbridge" app, version
   2026.11.1-banglejs, on Android 15
 - OsmAnd+ 5.4.11 (Play Store), route simulations

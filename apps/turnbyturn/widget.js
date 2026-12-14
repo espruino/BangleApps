@@ -1,6 +1,6 @@
 /* Status bar widget: shows the upcoming navigation maneuver and its
   distance while a Gadgetbridge navigation is active (see the turnbyturn
-  app). Tapping the widget opens the fullscreen navigation screen.
+  app).
 
   Deliberately does not require the turnbyturn module while loading
   (widgets load at boot): it keeps the little state it needs itself and
@@ -27,7 +27,6 @@ WIDGETS["turnbyturn"] = {
   area: "tl",
   width: 0, // only visible while navigating
   draw() {
-    Bangle.removeListener("touch", this.touch);
     if (!this.width) return;
     g.reset("widget").clearRect(this.x, this.y, this.x + this.width, this.y + 23);
     if (nav) {
@@ -40,7 +39,6 @@ WIDGETS["turnbyturn"] = {
       g.reset("widget").setFont("6x8").setFontAlign(-1, 0)
         .drawString(compactDistance(nav), this.x + 28, this.y + 12);
     }
-    Bangle.on("touch", this.touch); // only listen while we are visible
   },
   onMsg(type, msg) {
     if (!msg || msg.id !== "nav") return;
@@ -53,15 +51,8 @@ WIDGETS["turnbyturn"] = {
     if (w.width && wasVisible) w.draw(); // same size: just redraw ourselves
     else Bangle.drawWidgets(); // appeared or disappeared: all widgets have to move
   },
-  touch(_, xy) {
-    if (Bangle._turnbyturnShown) return; // already showing it
-    const w = WIDGETS["turnbyturn"];
-    if (!w || !w.width || xy.x < w.x || xy.x > w.x + w.width || xy.y < w.y || xy.y > w.y + 24) return;
-    Bangle.load("turnbyturn.app.js");
-  },
   remove() {
     Bangle.removeListener("message", this.onMsg);
-    Bangle.removeListener("touch", this.touch);
     delete WIDGETS["turnbyturn"];
   },
 };
