@@ -16,6 +16,8 @@ written by: [Spiegie](https://github.com/Spiegie)
   +5/+1/-1/-5 km/h ladder, so it also works as a walking or running pace
   display.
 - The screen stays on while the app is running. Press the button to exit.
+- The widget bar at the top (battery, Bluetooth, Gadgetbridge, ...) stays
+  visible, like in the clock.
 
 # Notes
 

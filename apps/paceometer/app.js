@@ -6,20 +6,22 @@
 
 const APP_ID = "paceometer";
 const W = g.getWidth();
-const H = g.getHeight();
 
-// layout, proportional to the screen height
+// layout, proportional to the app area below the widget bar
 // (real Bangle.js 2: 176x220, the emulator renders 176x176)
-const ROW_Y = [0.075, 0.2, 0.775, 0.885].map((f) => Math.round(H * f)); // ladder rows: +off2, +off1, -off1, -off2
-const BIG_Y = Math.round(H * 0.42); // big current speed
-const PACE_Y = Math.round(H * 0.59); // current pace line
-const SEP_TOP = Math.round(H * 0.265); // separator lines around the centre
-const SEP_BOT = Math.round(H * 0.69);
-const STATUS_Y = Math.round(H * 0.97); // GPS status line
-const FONT_ROW = Math.max(12, Math.round(H / 10));
-const FONT_BIG = Math.max(32, Math.round(H / 3.8));
+const AR = Bangle.appRect; // screen area left for the app when widgets are shown
+const TOP = AR.y; // bottom of the widget bar
+const AH = AR.h; // app area height
+const ROW_Y = [0.075, 0.2, 0.775, 0.885].map((f) => Math.round(TOP + AH * f)); // ladder rows: +off2, +off1, -off1, -off2
+const BIG_Y = Math.round(TOP + AH * 0.42); // big current speed
+const PACE_Y = Math.round(TOP + AH * 0.59); // current pace line
+const SEP_TOP = Math.round(TOP + AH * 0.265); // separator lines around the centre
+const SEP_BOT = Math.round(TOP + AH * 0.69);
+const STATUS_Y = Math.round(TOP + AH * 0.97); // GPS status line
+const FONT_ROW = Math.max(12, Math.round(AH / 10));
+const FONT_BIG = Math.max(32, Math.round(AH / 3.8));
 const FONT_PACE = FONT_ROW;
-const FONT_STATUS = Math.max(10, Math.round(H / 16));
+const FONT_STATUS = Math.max(10, Math.round(AH / 16));
 
 const WALK_LIMIT = 20; // km/h: at or above -> min/10km, below -> min/km
 const MEDIAN_N = 5; // smooth over the last N fixes
@@ -122,7 +124,7 @@ function draw() {
   const fast = cur !== null && cur >= WALK_LIMIT;
 
   g.reset();
-  g.clear();
+  g.clearRect(AR.x, AR.y, AR.x2, AR.y2); // keep the widget bar at the top
   g.drawLine(0, SEP_TOP, W, SEP_TOP);
   g.drawLine(0, SEP_BOT, W, SEP_BOT);
 
@@ -165,6 +167,8 @@ function draw() {
     g.drawString(sats ? "GPS (phone): " + sats + " sats" : "GPS (phone)", W / 2, STATUS_Y);
   else
     g.drawString("GPS: " + sats + " sats", W / 2, STATUS_Y);
+
+  Bangle.drawWidgets();
 }
 
 // keep the screen on while the app is running
@@ -182,6 +186,7 @@ Bangle.setLCDTimeout(0);
 Bangle.setGPSPower(1, APP_ID);
 Bangle.on("GPS", onGPS);
 Bangle.on("lcdPower", (on) => { if (on) draw(); });
+Bangle.loadWidgets();
 draw();
 
 // emulator has no GPS: feed a demo speed that crosses the 20 km/h mode switch
