@@ -123,3 +123,15 @@ Roundabout arrows follow the "Car driver pos" setting of the Messages app
 - The upcoming-turns list is only shown if Gadgetbridge includes the
   pre-calculated route in the navigation message; if your Gadgetbridge
   version does not send it, the list is simply hidden.
+
+## Tested with
+
+- Bangle.js 2, firmware 2v29, turnbyturn 0.06
+- Gadgetbridge: Play Store "Bangle.js Gadgetbridge" app, version
+  2026.11.1-banglejs, on Android 15
+- OsmAnd+ 5.4.11 (Play Store), route simulations
+
+The watch side (arrow, distances, buzz patterns, widget, automatic
+opening) was additionally exercised with navigation messages injected
+directly through the watch's Bluetooth console. CoMaps and the
+upcoming-turns list are untested.
