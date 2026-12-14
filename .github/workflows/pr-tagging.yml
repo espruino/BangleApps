@@ -20,10 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # pull_request_target -> base branch checked out (rather than PR)
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # full history, so the diff against the base branch works
           fetch-depth: 0
+          # allow us to checkout `master` on PRs triggered by `pull_request_target`
+          allow-unsafe-pr-checkout: true
 
       - name: Fetch PR head (not checked out)
         env:
