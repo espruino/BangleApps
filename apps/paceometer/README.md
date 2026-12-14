@@ -29,8 +29,13 @@ written by: [Spiegie](https://github.com/Spiegie)
 - Speed comes from the watch's own GPS receiver. If Gadgetbridge is connected
   and the "Overwrite GPS" option in the Android Integration settings is
   enabled, the phone's GPS is used instead and the watch's receiver stays
-  off - the status line shows "GPS (phone)" then. When the phone stops
-  sending fixes the watch falls back to its own receiver automatically.
+  off - the status line shows "GPS (phone)" then. The phone side needs its
+  own switch too: "Use phone GPS data" in the Bangle.js device settings in
+  Gadgetbridge must be enabled as well, otherwise the phone never starts
+  sending and the watch keeps waiting for its own fix. The watch-side option
+  only takes effect after a watch reboot; the Gadgetbridge-side one on the
+  next start of the app. When the phone stops sending fixes the watch falls
+  back to its own receiver automatically.
 - The traffic-light bubble at the right edge of the middle line shows how
   trustworthy the displayed values are. Green: the recent fixes agree within 5%.
   Yellow: within
