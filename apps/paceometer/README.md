@@ -24,6 +24,13 @@ written by: [Spiegie](https://github.com/Spiegie)
   enabled, the phone's GPS is used instead and the watch's receiver stays
   off - the status line shows "GPS (phone)" then. When the phone stops
   sending fixes the watch falls back to its own receiver automatically.
+- The traffic-light bubble at the right edge shows how trustworthy the big
+  speed value is. Green: the recent fixes agree within 5%. Yellow: within
+  15%, or not enough fixes yet to judge. Red: the recent fixes differ by
+  more than 15%, fewer than 4 satellites are used or the HDOP is above 5.
+  Quick speed changes (hard acceleration) widen the spread as well, so the
+  bubble also dims while the speed is changing fast. It is only drawn while
+  there is a fresh fix.
 - min/10km = 600 / speed, e.g. 100 km/h -> 6:00, 110 km/h -> 5:27,
   120 km/h -> 5:00, 130 km/h -> 4:37, 140 km/h -> 4:17.
 - If the last GPS fix is older than 20 seconds the values are blanked until

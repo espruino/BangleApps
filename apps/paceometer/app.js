@@ -24,6 +24,10 @@ const FONT_STATUS = Math.max(10, Math.round(H / 16));
 const WALK_LIMIT = 20; // km/h: at or above -> min/10km, below -> min/km
 const MEDIAN_N = 5; // smooth over the last N fixes
 const STALE_SECS = 20; // a fix older than this is dropped
+const ACC_X = W - 11; // accuracy bubble, right of the big speed
+const ACC_R = 7;
+const ACC_GOOD = 0.05; // recent fixes agree within 5% -> green
+const ACC_BAD = 0.15; // recent fixes differ by more than 15% -> red
 
 const EMU = !!process.env.EMULATED || process.env.BOARD == "EMSCRIPTEN";
 
@@ -32,6 +36,8 @@ var speed = null; // smoothed, rounded km/h - null until the first fix
 var sats = 0;
 var lastFixTime = 0;
 var phone = false; // last fix came from the phone (Gadgetbridge "Overwrite GPS")
+var hdop; // horizontal dilution of precision of the last fix (may be undefined)
+var acc = -1; // speed accuracy: 0 red, 1 yellow, 2 green, -1 unknown
 
 function median(xs) {
   const s = xs.slice().sort((a, b) => a - b);
@@ -41,13 +47,44 @@ function median(xs) {
 function onGPS(fix) {
   sats = isFinite(fix.satellites) ? fix.satellites : 0;
   phone = !!fix.externalSource;
+  hdop = fix.hdop;
   if (fix.fix && isFinite(fix.speed)) {
     speeds.push(Math.max(0, fix.speed));
     if (speeds.length > MEDIAN_N) speeds.shift();
     speed = Math.round(median(speeds));
+    acc = fixQuality();
     lastFixTime = getTime();
   }
   draw();
+}
+
+// how trustworthy is the displayed speed? 0 = red, 1 = yellow, 2 = green
+// Combines the spread of the recent raw speeds with satellite count and HDOP.
+// Fast changes of speed (hard acceleration) also widen the spread and dim
+// the bubble - the value is less certain then, too.
+function fixQuality() {
+  const n = speeds.length;
+  let err = 0; // half the spread of the recent raw speeds (km/h)
+  if (n > 1) {
+    let lo = speeds[0], hi = speeds[0];
+    for (let i = 1; i < n; i++) {
+      if (speeds[i] < lo) lo = speeds[i];
+      if (speeds[i] > hi) hi = speeds[i];
+    }
+    err = (hi - lo) / 2;
+  }
+  const rel = err / Math.max(speed, 2);
+  let q = 1;
+  if (rel > ACC_BAD ||
+      (sats > 0 && sats < 4) ||
+      (isFinite(hdop) && hdop > 5))
+    q = 0;
+  else if (rel <= ACC_GOOD &&
+           (sats === 0 || sats >= 5) &&
+           (!isFinite(hdop) || hdop <= 2))
+    q = 2;
+  if (n < 3 && q === 2) q = 1; // not enough fixes yet to judge
+  return q;
 }
 
 // minutes (and seconds) needed for 10 km / 1 km at the given speed
@@ -105,6 +142,15 @@ function draw() {
     g.drawString(cur, W / 2, BIG_Y);
     g.setFont("Vector", FONT_PACE);
     g.drawString(paceStr(cur, fast) + " min/" + (fast ? "10km" : "km"), W / 2, PACE_Y);
+    // accuracy bubble at the right edge, next to the big speed
+    if (acc >= 0) {
+      if (acc === 0) g.setColor(1, 0, 0);
+      else if (acc === 1) g.setColor(1, 1, 0);
+      else g.setColor(0, 1, 0);
+      g.fillCircle(ACC_X, BIG_Y, ACC_R);
+      g.setColor(0, 0, 0);
+      g.drawCircle(ACC_X, BIG_Y, ACC_R);
+    }
     drawRow(ROW_Y[2], rs[3], fast);
     drawRow(ROW_Y[3], rs[4], fast);
   }
