@@ -74,7 +74,8 @@ While a navigation is active, a status bar widget shows the upcoming
 maneuver arrow and the distance to it. The widget disappears when the
 navigation stops; Gadgetbridge does not report the end of a navigation
 (OsmAnd just stops sending), so the widget hides itself when no update
-arrived for five minutes.
+arrived for five minutes. The stored state is cleared with it, so the
+app then reports no active navigation again.
 
 ## Vibration
 
@@ -127,7 +128,7 @@ Roundabout arrows follow the "Car driver pos" setting of the Messages app
 
 ## Tested with
 
-- Bangle.js 2, firmware 2v29, turnbyturn 0.08
+- Bangle.js 2, firmware 2v29, turnbyturn 0.09
 - Gadgetbridge: Play Store "Bangle.js Gadgetbridge" app, version
   2026.11.1-banglejs, on Android 15
 - OsmAnd+ 5.4.11 (Play Store), route simulations

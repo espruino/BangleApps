@@ -24,6 +24,7 @@ function checkStale() {
   if (!isStale()) return;
   nav = undefined;
   if (staleCheck) { clearInterval(staleCheck); staleCheck = undefined; }
+  require("turnbyturn").clearStale(); // the module state and the state file follow the widget
   const w = WIDGETS["turnbyturn"];
   if (w) w.width = 0;
   if (!Bangle._turnbyturnShown) Bangle.drawWidgets(); // while the fullscreen app shows, it owns the screen

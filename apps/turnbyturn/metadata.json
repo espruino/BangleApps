@@ -2,7 +2,7 @@
   "id": "turnbyturn",
   "name": "Turn by Turn Navigation",
   "shortName": "Turn by Turn",
-  "version": "0.08",
+  "version": "0.09",
   "author": "Spiegie",
   "description": "Fullscreen turn-by-turn navigation display for Gadgetbridge navigation instructions (OsmAnd, CoMaps): big turn arrow, distance, instruction and ETA, vibration shortly before the turn that tells left from right, and a status bar widget",
   "icon": "app.png",

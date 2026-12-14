@@ -209,5 +209,16 @@ lib.listener("text", navMsg({ instr: "Next St", distance: "700 m", action: "left
 check("rewrite on new step", storage.files["turnbyturn.json"] !== writesBefore
   && storage.files["turnbyturn.json"].instr === "Next St");
 
+// ---- staleness: the widget clears the state when updates stop
+check("isStale: fresh state", lib.isStale({ instr: "x", time: Date.now() }) === false);
+check("isStale: quiet for six minutes", lib.isStale({ instr: "x", time: Date.now() - 6 * 60 * 1000 }) === true);
+check("isStale: state without a time", lib.isStale({ instr: "x" }) === true);
+check("isStale: no state", lib.isStale(undefined) === true);
+check("clearStale keeps a fresh navigation", lib.clearStale() === false && !!lib.nav
+  && !!storage.files["turnbyturn.json"]);
+lib.nav.time = Date.now() - 6 * 60 * 1000; // updates stopped six minutes ago
+check("clearStale clears a quiet navigation", lib.clearStale() === true && lib.nav === undefined
+  && storage.files["turnbyturn.json"] === undefined);
+
 console.log(failures ? `\n${failures} FAILURES` : "\nALL PASS");
 process.exitCode = failures ? 1 : 0;

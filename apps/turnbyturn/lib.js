@@ -15,9 +15,20 @@ const STALE_MS = 5 * 60 * 1000;
 exports.isStale = function (nav) {
   return !nav || !nav.time || Date.now() - nav.time > STALE_MS;
 };
-const storedNav = require("Storage").readJSON("turnbyturn.json", true);
-exports.nav = exports.isStale(storedNav) ? undefined : storedNav;
-if (storedNav && !exports.nav) require("Storage").erase("turnbyturn.json"); // never got an end message
+/* Forget a navigation that went quiet: the widget calls this from its
+  staleness check, and the module load calls it for a state left over
+  from before a reboot. Clears the module state and the state file, so
+  the app reports "no active navigation" afterwards instead of the last
+  turn of a navigation that ended long ago. */
+exports.clearStale = function () {
+  if (!exports.isStale(exports.nav)) return false;
+  exports.nav = undefined;
+  exports.buzzedStep = undefined;
+  require("Storage").erase("turnbyturn.json");
+  return true;
+};
+exports.nav = require("Storage").readJSON("turnbyturn.json", true);
+exports.clearStale();
 // the last step (instr|action) we buzzed for
 exports.buzzedStep = undefined;
 
