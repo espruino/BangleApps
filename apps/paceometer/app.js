@@ -158,7 +158,9 @@ function draw() {
   g.setFont("Vector", FONT_STATUS);
   g.setFontAlign(0, 0);
   if (cur === null)
-    g.drawString(speed === null ? "GPS: waiting for fix" : "GPS: no signal", W / 2, STATUS_Y);
+    g.drawString(speed === null
+      ? (sats ? "GPS: " + sats + " sats, no fix" : "GPS: waiting for fix")
+      : "GPS: no signal", W / 2, STATUS_Y);
   else if (phone)
     g.drawString(sats ? "GPS (phone): " + sats + " sats" : "GPS (phone)", W / 2, STATUS_Y);
   else
