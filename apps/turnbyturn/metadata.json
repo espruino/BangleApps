@@ -5,6 +5,7 @@
   "version": "0.09",
   "author": "Spiegie",
   "description": "Fullscreen turn-by-turn navigation display for Gadgetbridge navigation instructions (OsmAnd, CoMaps): big turn arrow, distance, instruction and ETA, vibration shortly before the turn that tells left from right, and a status bar widget",
+  "screenshots": [{"url": "screenshot.png"}],
   "icon": "app.png",
   "type": "app",
   "tags": "tool,outdoors,navigation",
