@@ -1,6 +1,6 @@
 (function (back) {
   function loadSettings() {
-    const s = require("Storage").readJSON("navturn.settings.json", true) || {};
+    const s = require("Storage").readJSON("turnbyturn.settings.json", true) || {};
     if (s.autoOpen === undefined) s.autoOpen = 1;
     if (s.buzzDist === undefined) s.buzzDist = 100;
     if (s.buzzPattern === undefined) s.buzzPattern = 1;
@@ -9,7 +9,7 @@
   function update(name, value) {
     const s = loadSettings();
     s[name] = value;
-    require("Storage").writeJSON("navturn.settings.json", s);
+    require("Storage").writeJSON("turnbyturn.settings.json", s);
   }
   const settings = loadSettings();
   E.showMenu({

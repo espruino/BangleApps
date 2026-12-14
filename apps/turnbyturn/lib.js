@@ -3,12 +3,12 @@
   so it can be shown on a fullscreen navigation screen instead of in
   the Messages UI.
 
-  The boot listener (navturn.0.boot.js) is registered before the Messages
+  The boot listener (turnbyturn.0.boot.js) is registered before the Messages
   UI listener, so setting `handled` here stops the Messages UI from
   reacting to navigation messages. */
 
 // current navigation state: {instr, action, distance, eta, route?, step, time}
-exports.nav = require("Storage").readJSON("navturn.json", true);
+exports.nav = require("Storage").readJSON("turnbyturn.json", true);
 // the last step (instr|action) we buzzed for
 exports.buzzedStep = undefined;
 
@@ -75,7 +75,7 @@ exports.iconFor = function (action) {
 };
 
 exports.getSettings = function () {
-  const s = require("Storage").readJSON("navturn.settings.json", true) || {};
+  const s = require("Storage").readJSON("turnbyturn.settings.json", true) || {};
   if (s.autoOpen === undefined) s.autoOpen = 1; // 0=never, 1=when navigation starts, 2=on every turn
   if (s.buzzDist === undefined) s.buzzDist = 100; // meters before the turn to vibrate, 0=off
   if (s.buzzPattern === undefined) s.buzzPattern = 1; // 0=simple buzz, 1=direction patterns
@@ -100,8 +100,19 @@ exports.buzzPattern = function (action) {
   return ":"; // unknown maneuver: generic buzz
 };
 
-/* Message listener, registered in navturn.0.boot.js (and re-registered
-  by the app so the screen updates live). */
+/* Open the fullscreen navigation screen. Called from the message
+  listener, which handles complete Gadgetbridge lines, so loading
+  synchronously is safe (the android integration does the same).
+  The guard stops a second message in the same burst from loading
+  twice; it is cleared by the load itself. */
+function openApp() {
+  if (Bangle._turnbyturnOpen) return;
+  Bangle._turnbyturnOpen = true;
+  Bangle.load("turnbyturn.app.js");
+}
+
+/* Message listener, registered in turnbyturn.0.boot.js (and re-registered
+  by the app so it keeps buzzing and updating the screen live). */
 exports.listener = function (type, msg) {
   if (!msg || msg.id !== "nav") return;
   msg.handled = true; // we take over navigation messages: the Messages UI must not react
@@ -109,37 +120,41 @@ exports.listener = function (type, msg) {
   if (msg.t === "remove" || !msg.instr) { // navigation stopped
     exports.nav = undefined;
     exports.buzzedStep = undefined;
-    require("Storage").erase("navturn.json");
+    require("Storage").erase("turnbyturn.json");
     return;
   }
-  const nav = exports.nav || {};
+  const step = `${msg.instr}|${msg.action}`;
+  const route = Array.isArray(msg.route) ? msg.route : (wasNav ? exports.nav.route : undefined);
+  const wasStep = wasNav ? exports.nav.step : undefined;
   exports.nav = {
     instr: msg.instr,
     action: msg.action,
     distance: msg.distance,
     eta: msg.eta,
-    route: Array.isArray(msg.route) ? msg.route : nav.route,
-    step: `${msg.instr}|${msg.action}`,
+    route,
+    step,
     time: Date.now(),
   };
-  // updates arrive every few seconds, so only write to flash when navigation starts
-  if (!wasNav) require("Storage").writeJSON("navturn.json", exports.nav);
+  // updates arrive every few seconds: only write to flash when the
+  // instruction changes, so the state survives reloads without flash wear
+  if (!wasNav || wasStep !== step) require("Storage").writeJSON("turnbyturn.json", exports.nav);
   const settings = exports.getSettings();
   // vibrate shortly before the turning point (or on arrival)
-  if (settings.buzzDist && exports.buzzedStep !== exports.nav.step) {
+  if (settings.buzzDist && exports.buzzedStep !== step) {
     const meters = exports.parseDistance(msg.distance);
     if (meters !== undefined && meters <= settings.buzzDist) {
-      exports.buzzedStep = exports.nav.step;
+      exports.buzzedStep = step;
       const pattern = exports.buzzPattern(msg.action);
       if (pattern && !(require("Storage").readJSON("setting.json", 1) || {}).quiet)
         require("buzz").pattern(pattern);
     }
   }
-  // open the fullscreen navigation screen
-  if (global.__FILE__ && __FILE__.startsWith("navturn.")) return; // already showing it
+  // open the fullscreen navigation screen (never on top of another app)
+  if (global.__FILE__ && __FILE__.startsWith("turnbyturn.")) return; // already showing it
+  if (!Bangle.CLOCK) return;
   if (settings.autoOpen === 1) {
-    if (!wasNav) Bangle.load("navturn.app.js");
-  } else if (settings.autoOpen === 2 && (!wasNav || nav.step !== exports.nav.step)) {
-    Bangle.load("navturn.app.js");
+    if (!wasNav) openApp();
+  } else if (settings.autoOpen === 2 && (!wasNav || wasStep !== step)) {
+    openApp();
   }
 };

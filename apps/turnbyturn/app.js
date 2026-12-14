@@ -3,7 +3,7 @@
 
 const Layout = require("Layout");
 const locale = require("locale");
-const lib = require("navturn"); // state + maneuver icons, shared with the widget
+const lib = require("turnbyturn"); // state + maneuver icons, shared with the widget
 
 /* Gadgetbridge preformats distances ("57 m"); numbers are meters (GB 0.74) */
 function distanceStr(d) {
@@ -25,7 +25,7 @@ function routeStepText(step) {
   return parts.join(" - ");
 }
 
-let nav = lib.nav; // current navigation state, see navturn/lib.js
+let nav = lib.nav; // current navigation state, see turnbyturn/lib.js
 let layout;
 let page = 0; // 0: current turn, 1: upcoming turns
 let lcdOn = false; // we disabled the LCD timeout
@@ -106,23 +106,13 @@ function render() {
   else showRoutePage();
 }
 
-/* Live updates while the screen is shown (the boot listener in
-  navturn.0.boot.js keeps state and buzzes near the turn) */
+/* Live updates while the screen is shown: the lib listener keeps the
+  state, persists it and buzzes near the turn (exactly like the boot
+  listener does when this app is not showing) */
 Bangle.on("message", (type, msg) => {
-  if (!msg || msg.id !== "nav") return;
-  msg.handled = true; // the Messages UI must not react, whatever happens
-  if (msg.t === "remove" || !msg.instr) { // navigation stopped
-    nav = undefined;
-    page = 0;
-  } else {
-    nav = {
-      instr: msg.instr,
-      action: msg.action,
-      distance: msg.distance,
-      eta: msg.eta,
-      route: Array.isArray(msg.route) ? msg.route : (nav && nav.route),
-    };
-  }
+  lib.listener(type, msg);
+  nav = lib.nav;
+  if (!nav) page = 0;
   render();
 });
 

@@ -9,6 +9,15 @@ showing navigation instructions that [Gadgetbridge](https://www.espruino.com/Gad
 
 Google Maps navigation cannot be forwarded this way.
 
+## Installation
+
+The app contains a boot listener and a widget, which are only loaded
+when the watch boots. **Reload the watch after installing or
+uninstalling this app** (Settings -> System -> Reset, or hold the
+button for about 10 seconds). Until then, navigation instructions
+still pop up in the Messages UI like before, and the widget does not
+appear.
+
 ## What it does
 
 Gadgetbridge sends `{t:"nav", instr, distance, action, eta}` while you are
@@ -25,9 +34,11 @@ navigation screen:
 - the screen stays on while the navigation screen is shown
 
 The screen opens automatically when navigation starts (configurable:
-never / on nav start / on every turn). When the watch shows something
-else, the latest instruction is still kept, and the app can be opened
-from the launcher at any time.
+never / on nav start / on every turn) - but only while a clock face is
+showing, so no other app gets pushed aside. When the watch shows
+something else, the latest instruction is still kept, and the app can
+be opened from the launcher at any time; it then shows the current
+turn (the state survives reloads).
 
 ## Widget
 

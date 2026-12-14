@@ -1,4 +1,4 @@
-/* Smoke test for apps/navturn/lib.js using a Bangle.js mock (node). */
+/* Smoke test for apps/turnbyturn/lib.js using a Bangle.js mock (node). */
 const fs = require("fs");
 const vm = require("vm");
 
@@ -12,6 +12,16 @@ const storage = {
 
 const calls = { buzz: [], loads: [], listeners: {} };
 const file = { value: undefined }; // simulates __FILE__
+
+/* Bangle mock, shared with the lib's execution context so tests can
+  flip Bangle.CLOCK. load() resets the auto-open guard, like a real
+  Bangle.load() resets all globals. */
+const bangleMock = {
+  CLOCK: true,
+  on(evt, fn) { (calls.listeners[evt] = calls.listeners[evt] || []).push(fn); },
+  load(f) { calls.loads.push(f); delete bangleMock._turnbyturnOpen; },
+  buzz: async () => {},
+};
 
 function makeContext() {
   const ctx = {
@@ -30,15 +40,12 @@ function makeContext() {
     Object,
     Math,
     RegExp,
+    setTimeout(fn) { fn(); return 0; },
   };
   ctx.global = ctx;
   ctx.exports = {}; // Espruino modules get `exports` implicitly
   Object.defineProperty(ctx, "__FILE__", { get: () => file.value });
-  ctx.Bangle = {
-    on(evt, fn) { (calls.listeners[evt] = calls.listeners[evt] || []).push(fn); },
-    load: (f) => calls.loads.push(f),
-    buzz: async () => {},
-  };
+  ctx.Bangle = bangleMock;
   return ctx;
 }
 
@@ -48,7 +55,7 @@ storage.files["setting.json"] = {};
 const lib = (() => {
   const ctx = makeContext();
   vm.createContext(ctx);
-  const src = fs.readFileSync("apps/navturn/lib.js", "utf8");
+  const src = fs.readFileSync("apps/turnbyturn/lib.js", "utf8");
   vm.runInContext(src, ctx, { filename: "lib.js" });
   return ctx.exports;
 })();
@@ -77,9 +84,9 @@ check("undefined", lib.parseDistance(undefined) === undefined);
 let msg = navMsg({ instr: "High St towards Tollgate Rd", distance: "966 m", action: "left", eta: "08:39" });
 lib.listener("text", msg);
 check("handled set", msg.handled === true);
-check("state saved", !!storage.files["navturn.json"]);
+check("state saved", !!storage.files["turnbyturn.json"]);
 check("nav in memory", lib.nav && lib.nav.instr === "High St towards Tollgate Rd");
-check("auto-open on start", calls.loads.length === 1 && calls.loads[0] === "navturn.app.js");
+check("auto-open on start", calls.loads.length === 1 && calls.loads[0] === "turnbyturn.app.js");
 
 // ---- same turn update: no re-open, no buzz (still far away)
 lib.listener("text", navMsg({ instr: "High St towards Tollgate Rd", distance: "300 m", action: "left", eta: "08:39" }));
@@ -126,24 +133,32 @@ check("pattern uturns", lib.buzzPattern("uturn_left") === "=="
 check("pattern roundabout straight", lib.buzzPattern("roundabout_straight") === ";");
 check("pattern continue empty", lib.buzzPattern("continue") === "");
 check("pattern unknown generic", lib.buzzPattern("weird") === ":");
-storage.files["navturn.settings.json"] = { buzzPattern: 0 };
+storage.files["turnbyturn.settings.json"] = { buzzPattern: 0 };
 check("pattern simple mode", lib.buzzPattern("left") === "::" && lib.buzzPattern("finish") === "::");
 
 // ---- nav stop: state cleared
 lib.listener("text", navMsg({ instr: "Destination", action: "finish" }));
 lib.listener("text", { t: "remove", id: "nav" });
 check("state cleared", lib.nav === undefined);
-check("file erased", storage.files["navturn.json"] === undefined);
+check("file erased", storage.files["turnbyturn.json"] === undefined);
 
 // ---- auto-open never
-storage.files["navturn.settings.json"] = { autoOpen: 0 };
+storage.files["turnbyturn.settings.json"] = { autoOpen: 0 };
 lib.nav = undefined; // simulate fresh boot
 calls.loads.length = 0;
 lib.listener("text", navMsg({ instr: "High St", distance: "1 km", action: "left", eta: "08:39" }));
 check("no open when disabled", calls.loads.length === 0);
 
+// ---- never auto-open on top of another app
+storage.files["turnbyturn.settings.json"] = {};
+lib.nav = undefined; // simulate fresh boot
+bangleMock.CLOCK = false; // another app is showing
+lib.listener("text", navMsg({ instr: "High St", distance: "1 km", action: "left", eta: "08:39" }));
+check("no open off the clock", calls.loads.length === 0);
+bangleMock.CLOCK = true;
+
 // ---- auto-open every turn
-storage.files["navturn.settings.json"] = { autoOpen: 2 };
+storage.files["turnbyturn.settings.json"] = { autoOpen: 2 };
 lib.nav = undefined; // simulate fresh boot
 calls.loads.length = 0;
 lib.listener("text", navMsg({ instr: "High St", distance: "1 km", action: "left", eta: "08:39" })); // start -> open
@@ -153,8 +168,8 @@ check("open on new turn (mode 2)", calls.loads.length === 2);
 lib.listener("text", navMsg({ instr: "Second St", distance: "800 m", action: "right", eta: "08:40" })); // same turn -> no open
 check("no open same turn (mode 2)", calls.loads.length === 2);
 
-// ---- already inside the navturn app: never (re)load
-file.value = "navturn.app.js"; // simulate __FILE__
+// ---- already inside the turnbyturn app: never (re)load
+file.value = "turnbyturn.app.js"; // simulate __FILE__
 lib.nav = undefined;
 lib.listener("text", navMsg({ instr: "Third St", distance: "1 km", action: "left", eta: "08:41" }));
 check("no self-load in app", calls.loads.length === 2);
@@ -172,10 +187,13 @@ check("route stored", Array.isArray(lib.nav.route) && lib.nav.route.length === 1
 lib.listener("text", navMsg({ instr: "Rte", distance: "900 m", action: "left", eta: "08:39" }));
 check("route kept on update", Array.isArray(lib.nav.route) && lib.nav.route.length === 1);
 
-// ---- storage only written on nav start (flash wear)
-const writesBefore = storage.files["navturn.json"];
+// ---- flash wear: only written on start and when the instruction changes
+const writesBefore = storage.files["turnbyturn.json"];
 lib.listener("text", navMsg({ instr: "Rte", distance: "800 m", action: "left", eta: "08:39" }));
-check("no rewrite on update", storage.files["navturn.json"] === writesBefore);
+check("no rewrite on same-step update", storage.files["turnbyturn.json"] === writesBefore);
+lib.listener("text", navMsg({ instr: "Next St", distance: "700 m", action: "left", eta: "08:39" }));
+check("rewrite on new step", storage.files["turnbyturn.json"] !== writesBefore
+  && storage.files["turnbyturn.json"].instr === "Next St");
 
 console.log(failures ? `\n${failures} FAILURES` : "\nALL PASS");
 process.exitCode = failures ? 1 : 0;

@@ -1,7 +1,7 @@
 /* Status bar widget: shows the upcoming navigation maneuver and its
-  distance while a Gadgetbridge navigation is active (see the navturn
+  distance while a Gadgetbridge navigation is active (see the turnbyturn
   app). Tapping the widget opens the fullscreen navigation screen. */
-const lib = require("navturn");
+const lib = require("turnbyturn");
 
 /* Compact distance for the status bar: "57 m" -> "57m", 966 -> "966m",
   12345 -> "12km". Keeps whatever the phone sent, without spaces. */
@@ -19,7 +19,7 @@ function compactDistance(nav) {
   return s;
 }
 
-WIDGETS["navturn"] = {
+WIDGETS["turnbyturn"] = {
   area: "tl",
   width: 0, // only visible while navigating
   draw() {
@@ -41,22 +41,22 @@ WIDGETS["navturn"] = {
   },
   onMsg(type, msg) {
     if (!msg || msg.id !== "nav") return;
-    const w = WIDGETS["navturn"];
+    const w = WIDGETS["turnbyturn"];
     const wasVisible = !!w.width;
     w.width = lib.nav ? 58 : 0;
     if (w.width && wasVisible) w.draw(); // same size: just redraw ourselves
     else Bangle.drawWidgets(); // appeared or disappeared: all widgets have to move
   },
   touch(_, xy) {
-    const w = WIDGETS["navturn"];
+    const w = WIDGETS["turnbyturn"];
     if (!w || !w.width || xy.x < w.x || xy.x > w.x + w.width || xy.y < w.y || xy.y > w.y + 24) return;
-    Bangle.load("navturn.app.js");
+    Bangle.load("turnbyturn.app.js");
   },
   remove() {
     Bangle.removeListener("message", this.onMsg);
     Bangle.removeListener("touch", this.touch);
-    delete WIDGETS["navturn"];
+    delete WIDGETS["turnbyturn"];
   },
 };
-Bangle.on("message", WIDGETS["navturn"].onMsg);
-if (lib.nav) WIDGETS["navturn"].width = 58; // navigation already active: the app we are in will draw the widgets
+Bangle.on("message", WIDGETS["turnbyturn"].onMsg);
+if (lib.nav) WIDGETS["turnbyturn"].width = 58; // navigation already active: the app we are in will draw the widgets
