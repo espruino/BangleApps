@@ -31,6 +31,7 @@ var speeds = []; // last fix speeds (km/h)
 var speed = null; // smoothed, rounded km/h - null until the first fix
 var sats = 0;
 var lastFixTime = 0;
+var phone = false; // last fix came from the phone (Gadgetbridge "Overwrite GPS")
 
 function median(xs) {
   const s = xs.slice().sort((a, b) => a - b);
@@ -38,7 +39,8 @@ function median(xs) {
 }
 
 function onGPS(fix) {
-  sats = fix.satellites || 0;
+  sats = isFinite(fix.satellites) ? fix.satellites : 0;
+  phone = !!fix.externalSource;
   if (fix.fix && isFinite(fix.speed)) {
     speeds.push(Math.max(0, fix.speed));
     if (speeds.length > MEDIAN_N) speeds.shift();
@@ -111,6 +113,8 @@ function draw() {
   g.setFontAlign(0, 0);
   if (cur === null)
     g.drawString(speed === null ? "GPS: waiting for fix" : "GPS: no signal", W / 2, STATUS_Y);
+  else if (phone)
+    g.drawString(sats ? "GPS (phone): " + sats + " sats" : "GPS (phone)", W / 2, STATUS_Y);
   else
     g.drawString("GPS: " + sats + " sats", W / 2, STATUS_Y);
 }

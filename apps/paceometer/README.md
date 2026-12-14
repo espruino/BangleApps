@@ -19,7 +19,11 @@ written by: [Spiegie](https://github.com/Spiegie)
 
 # Notes
 
-- Speed comes from the watch's own GPS receiver.
+- Speed comes from the watch's own GPS receiver. If Gadgetbridge is connected
+  and the "Overwrite GPS" option in the Android Integration settings is
+  enabled, the phone's GPS is used instead and the watch's receiver stays
+  off - the status line shows "GPS (phone)" then. When the phone stops
+  sending fixes the watch falls back to its own receiver automatically.
 - min/10km = 600 / speed, e.g. 100 km/h -> 6:00, 110 km/h -> 5:27,
   120 km/h -> 5:00, 130 km/h -> 4:37, 140 km/h -> 4:17.
 - If the last GPS fix is older than 20 seconds the values are blanked until
