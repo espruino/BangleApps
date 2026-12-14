@@ -4,7 +4,7 @@ Fullscreen turn-by-turn navigation display for [Bangle.js 2](https://banglejs.co
 showing navigation instructions that [Gadgetbridge](https://www.espruino.com/Gadgetbridge)
 (0.74 or later) forwards from navigation apps on your phone:
 
-- **OsmAnd** (`OsmandEventReceiver`, enabled in Gadgetbridge: Device Settings -> Navigation)
+- **OsmAnd** (through OsmAnd's AIDL API - see [Phone setup](#phone-setup-osmand) below)
 - **CoMaps** (`CoMapsNavigationReceiver`, needs the native integration enabled in Gadgetbridge)
 
 Google Maps navigation cannot be forwarded this way.
@@ -17,6 +17,34 @@ uninstalling this app** (Settings -> System -> Reset, or hold the
 button for about 10 seconds). Until then, navigation instructions
 still pop up in the Messages UI like before, and the widget does not
 appear.
+
+## Phone setup (OsmAnd)
+
+Gadgetbridge pulls the navigation instructions out of OsmAnd through
+OsmAnd's AIDL API and forwards them to the watch. Both apps have to
+allow this:
+
+1. **Gadgetbridge**: Settings -> External integrations -> Navigation
+   apps -> enable "Send navigation to the smartwatch" and **OsmAnd(+)**.
+   This needs a Gadgetbridge with navigation support: mainline
+   Gadgetbridge 0.74 or later (F-Droid), or the Play Store "Bangle.js
+   Gadgetbridge" app from version 2026.11. If more than one OsmAnd
+   version is installed, pick the one you navigate with under "OsmAnd
+   package name".
+2. **OsmAnd 5.4 or later**: Menu -> Plugins ("Erweiterungen") ->
+   **Bangle.js Gadgetbridge** -> switch the third-party app entry on.
+   OsmAnd gates its AIDL API per app: with this entry off, Gadgetbridge
+   still binds and asks for navigation updates, but OsmAnd silently
+   drops them and no instruction ever reaches the watch. (The entry
+   shows up once Gadgetbridge has connected to OsmAnd.)
+3. **Reconnect the watch in Gadgetbridge** after changing either
+   setting. The OsmAnd integration binds when the device connects, and
+   OsmAnd re-checks the permission on the next API call, so changes
+   only take effect after a device reconnect.
+
+Symptom of a missing step: OsmAnd's instructions arrive as ordinary
+messages (and buzz like new messages) instead of driving the widget
+and the navigation screen.
 
 ## What it does
 
