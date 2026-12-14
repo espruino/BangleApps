@@ -1,0 +1,19 @@
+[
+{"n":"Running","i":["Running","TrailRun","Treadmill","IndoorTrack","CrossCountryRunning","Orienteering","ObstacleRace","TrackAndField","Athletics"]},
+{"n":"Walking","i":["Walking","Hiking","IndoorWalking","Trekking","MountainHike","Mountaineering","RaceWalking","Snowshoe","Stairs"]},
+{"n":"Cycling","i":["Cycling","IndoorCycling","Spinning","EBike","BikeCommute","Bmx","DynamicCycle","Handcycling","HandcyclingIndoor"]},
+{"n":"Swimming","i":["Swimming","PoolSwim","OpenSwimming","Diving","Snorkeling","Finswimming","ArtisticSwimming","WaterPolo"]},
+{"n":"Water sports","i":["Rowing","Kayaking","Canoeing","Paddling","StandUpPaddleboarding","Surfing","Windsurfing","Kitesurfing","Sailing","SailRace","SailExpedition","Grinding","Wakeboarding","Wakesurfing","WaterSkiing","Rafting","DragonBoat","WaterTubing","Flowriding","JetSkiing","WaterScooter","Powerboating","Boating","Marine","OtherWaterSports"]},
+{"n":"Gym","i":["FreeTraining","Hiit","Crossfit","FunctionalTraining","CrossTraining","CrossTrainer","EllipticalTrainer","RowingMachine","StairStepper","StairClimber","Stepper","AirWalker","IndoorFitness","FitnessEquipment","JumpRope","Trampoline","HulaHoop","PhysicalTraining","FitnessExercises","Cardio","Training","Cooldown","Rolling"]},
+{"n":"Strength","i":["StrengthTraining","CoreTraining","Weightlifting","Barbell","Dumbbell","Deadlift","SmithMachine","UpperBody","LowerBody","Abs","Back","PushUps","PullUps","SitUps","Plank","Burpee","BattleRope","WallBall","HorizontalBar","ParallelBars"]},
+{"n":"Dance","i":["Dance","Aerobics","AerobicExercise","AerobicCombo","StepAerobics","Zumba","CardioCombat","BodyCombat","Ballet","BallroomDance","BellyDance","Breaking","FolkDance","HipHop","JazzDance","LatinDance","ModernDance","PoleDance","SquareDance","StreetDance","PlazaDancing"]},
+{"n":"Mind & body","i":["Yoga","Pilates","Stretching","Flexibility","Breathwork","Meditation","TaiChi","MindAndBody","Gymnastics","MassGymnastics"]},
+{"n":"Martial arts","i":["Boxing","Kickboxing","MartialArts","MixedMartialArts","Karate","Judo","Jujitsu","Taekwondo","TaeBo","MuayThai","Kendo","Fencing","Wrestling","FreeSparring"]},
+{"n":"Team sports","i":["Soccer","Futsal","BeachSoccer","Basketball","Volleyball","BeachVolleyball","Handball","AmericanFootball","AustralianFootball","Rugby","Baseball","Softball","SoftballSlowPitch","Cricket","Hockey","Lacrosse","UltimateDisc","Dodgeball","Kabaddi","SepakTakraw","Gateball","TeamSport"]},
+{"n":"Racket sports","i":["Tennis","TableTennis","Badmington","Squash","Padel","Pickleball","Racquetball","PlatformTennis","JaiAlai","Shuttlecock","Racket"]},
+{"n":"Winter","i":["Skiing","CrossCountrySkiing","XcClassicSki","Snowboarding","IceSkating","IndoorIceSkating","IceHockey","Curling","Biathlon","Luge","Bobsleigh","Sledding","Snowmobiling","SnowSports","WinterSport","OtherWinterSports"]},
+{"n":"Outdoor","i":["RockClimbing","ClimbIndoor","Bouldering","FloorClimbing","InlineSkating","RollerSkating","Skateboarding","Skating","Parkour","HorseRiding","Equestrian","Golf","DiscGolf","Frisbee","DiscSports","Archery","Shooting","Hunting","Fishing","KiteFlying","Swing","Tactical","Jumpmaster"]},
+{"n":"Air & motor","i":["Flying","HangGliding","Paragliding","SkyDiving","Parachuting","BungeeJumping","Motorcycling","Driving","AutoRacing","Karting","Atv"]},
+{"n":"Games","i":["Billiards","Bowling","Darts","Bocce","Shuffleboard","TableFootball","TugOfWar","HackySack","LaserTag","FitnessGaming","SomatosensoryGame","VideoGaming","Esports","Chess","Checkers","Weiqi","Bridge","BoardGame"]},
+{"n":"Other","i":["Multisport","Triathlon","ParaSport","PushWalkSpeed","IndoorPushWalkSpeed","PushRunSpeed","IndoorPushRunSpeed","Exercise","Activity","LongJump","HighJump","Javelin","Shot"]}
+]
