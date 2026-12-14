@@ -38,6 +38,8 @@ const MEDIAN_N = 5; // smooth over the last N fixes
 const STALE_SECS = 20; // a fix older than this is dropped
 const ACC_GOOD = 0.05; // recent fixes agree within 5% -> green
 const ACC_BAD = 0.15; // recent fixes differ by more than 15% -> red
+const EVENT_MIN_SECS = 0.25; // GPS events closer together are dropped
+const TICK_MS = 250; // coalesced redraw rate
 
 const EMU = !!process.env.EMULATED || process.env.BOARD == "EMSCRIPTEN";
 
@@ -48,6 +50,9 @@ var lastFixTime = 0;
 var phone = false; // last fix came from the phone (Gadgetbridge "Overwrite GPS")
 var hdop; // horizontal dilution of precision of the last fix (may be undefined)
 var acc = -1; // speed accuracy: 0 red, 1 yellow, 2 green, -1 unknown
+var dirty = true; // the tick redraws at most 4x/s; GPS events never draw
+var drawnStale = false; // "no signal" already repainted without an event
+var lastEvt = 0; // when the last GPS event was processed (storm guard)
 
 function median(xs) {
   const s = xs.slice().sort((a, b) => a - b);
@@ -55,6 +60,14 @@ function median(xs) {
 }
 
 function onGPS(fix) {
+  // While hunting for a fix the GPS chip can emit events much faster than
+  // once a second. Redrawing (or even just queueing work) for every one of
+  // them starves the event loop and the watch appears frozen. Events that
+  // arrive faster than EVENT_MIN_SECS are dropped, and all drawing happens
+  // in the slow tick below.
+  const now = getTime();
+  if (now - lastEvt < EVENT_MIN_SECS) return;
+  lastEvt = now;
   sats = isFinite(fix.satellites) ? fix.satellites : 0;
   phone = !!fix.externalSource;
   hdop = fix.hdop;
@@ -63,9 +76,10 @@ function onGPS(fix) {
     if (speeds.length > MEDIAN_N) speeds.shift();
     speed = Math.round(median(speeds));
     acc = fixQuality();
-    lastFixTime = getTime();
+    lastFixTime = now;
+    drawnStale = false;
   }
-  draw();
+  dirty = true;
 }
 
 // how trustworthy is the displayed speed? 0 = red, 1 = yellow, 2 = green
@@ -205,8 +219,20 @@ Bangle.setUI({ mode: "custom", back: exitApp });
 Bangle.setLCDTimeout(0);
 Bangle.setGPSPower(1, APP_ID);
 Bangle.on("GPS", onGPS);
-Bangle.on("lcdPower", (on) => { if (on) draw(); });
-draw();
+Bangle.on("lcdPower", (on) => { if (on) dirty = true; });
+draw(); // first paint; after this the tick owns all redrawing
+setInterval(function () {
+  if (dirty) {
+    dirty = false;
+    draw();
+  } else if (!drawnStale && speed !== null &&
+             getTime() - lastFixTime > STALE_SECS) {
+    // a fix went stale with no further event to trigger a repaint
+    // (e.g. the phone stopped sharing its GPS)
+    drawnStale = true;
+    draw();
+  }
+}, TICK_MS);
 
 // emulator has no GPS: feed a demo speed that crosses the 20 km/h mode switch
 if (EMU) {

@@ -48,3 +48,8 @@ written by: [Spiegie](https://github.com/Spiegie)
   120 km/h -> 5:00, 130 km/h -> 4:37, 140 km/h -> 4:17.
 - If the last GPS fix is older than 20 seconds the values are blanked until
   the signal returns.
+- While hunting for a fix the GPS chip can emit events much faster than once
+  a second. The app drops events that arrive faster than 4 per second and
+  redraws at most 4 times per second, so a burst of no-fix events can never
+  stall the watch (a full redraw per event starved the event loop and made
+  the watch appear frozen).
