@@ -207,7 +207,10 @@ function draw() {
 
 // keep the screen on while the app is running
 const settings = require("Storage").readJSON("setting.json", 1);
-const savedLCDTimeout = (settings && settings.timeout) || 10;
+// the user's LCD timeout. 0 (never turn off) is a valid setting and must be
+// restored as-is; only a missing field falls back to the 10 second default.
+const savedLCDTimeout =
+  settings && settings.timeout !== undefined ? settings.timeout : 10;
 
 function exitApp() {
   Bangle.setGPSPower(0, APP_ID);
