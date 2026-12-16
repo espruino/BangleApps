@@ -1,0 +1,202 @@
+<html>
+  <head>
+    <link rel="stylesheet" href="../../css/spectre.min.css">
+    <style>
+      td input.form-input { min-width: 8em; }
+      .mono { font-family: monospace; }
+    </style>
+  </head>
+  <body>
+    <h4>Victron devices</h4>
+    <p>The watch reads the readings that Victron devices broadcast over Bluetooth
+    ("Instant readout"). For each device you need its Bluetooth address (MAC) and its
+    encryption key. You can find both in VictronConnect: open the device, tap the
+    gear or &#8942; icon, then <b>Product info</b>. Turn on <b>Instant readout via Bluetooth</b>
+    and tap <b>Show</b> next to <b>Instant readout details</b>.</p>
+    <p>Keep your watch near the devices, press <b>Scan</b>, then add the devices you want
+    and paste in each key.</p>
+
+    <p>
+      <button id="scan" class="btn">Scan for Victron devices</button>
+      <span id="scanStatus"></span>
+    </p>
+    <table class="table" id="found" style="display:none">
+      <thead><tr><th>Device</th><th>Address</th><th>Broadcasts</th><th>Signal</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h5>Devices on the watch</h5>
+    <table class="table">
+      <thead><tr><th>Name</th><th>Address (MAC)</th><th>Encryption key</th><th></th></tr></thead>
+      <tbody id="devices"></tbody>
+    </table>
+    <p>
+      <button id="add" class="btn">Add device manually</button>
+      <button id="save" class="btn btn-primary">Save to watch</button>
+    </p>
+    <p id="status"></p>
+
+    <script src="../../core/lib/interface.js"></script>
+    <script src="models.js"></script>
+    <script>
+      var RECORD_TYPES = {1:"Solar charger", 2:"Battery monitor", 3:"Inverter",
+        4:"DC/DC converter", 5:"Smart Lithium", 6:"Inverter RS", 7:"GX device",
+        8:"AC charger", 9:"Smart BatteryProtect", 10:"Lynx Smart BMS", 11:"Multi RS",
+        12:"VE.Bus", 13:"DC energy meter", 15:"Orion XS"};
+      var MAC_RE = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/, KEY_RE = /^[0-9a-f]{32}$/;
+      var settings = {devices: []}, scanned = {};
+
+      function el(tag, attrs, text) {
+        var e = document.createElement(tag);
+        for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      function modelName(id) {
+        return VICTRON_MODELS[id] || "Victron product 0x" + id.toString(16).toUpperCase();
+      }
+      function cleanKey(k) { return k.replace(/\s/g, "").toLowerCase(); }
+      function cleanMac(m) { return m.trim().toLowerCase(); }
+
+      // Warn when the key doesn't match what the device broadcasts
+      function keyWarning(dev) {
+        var s = scanned[cleanMac(dev.mac)], key = cleanKey(dev.key);
+        if (!key) return "";
+        if (!KEY_RE.test(key)) return "Should be 32 characters, 0-9 and a-f";
+        if (s && s.kb >= 0 && parseInt(key.substr(0, 2), 16) != s.kb)
+          return "Doesn't match this device - check you copied the right key";
+        return "";
+      }
+
+      function renderDevices() {
+        var tbody = document.getElementById("devices");
+        tbody.textContent = "";
+        settings.devices.forEach(function(dev, i) {
+          var tr = el("tr"), warn = el("div", {class: "text-error"}, keyWarning(dev));
+          [["name", "Name"], ["mac", "e.g. e0:30:b7:af:d6:c5"], ["key", "32 characters"]].forEach(function(f) {
+            var td = el("td"), inp = el("input", {class: "form-input" + (f[0] == "name" ? "" : " mono"),
+              type: f[0] == "key" ? "password" : "text", placeholder: f[1], autocomplete: "off"});
+            inp.value = dev[f[0]] || "";
+            inp.addEventListener("input", function() {
+              dev[f[0]] = inp.value;
+              if (f[0] != "name") warn.textContent = keyWarning(dev);
+            });
+            td.appendChild(inp);
+            if (f[0] == "key") {
+              var show = el("button", {class: "btn btn-sm btn-link"}, "show");
+              show.addEventListener("click", function() {
+                inp.type = inp.type == "password" ? "text" : "password";
+                show.textContent = inp.type == "password" ? "show" : "hide";
+              });
+              td.appendChild(show);
+              td.appendChild(warn);
+            }
+            tr.appendChild(td);
+          });
+          var del = el("button", {class: "btn btn-sm"}, "Remove");
+          del.addEventListener("click", function() {
+            settings.devices.splice(i, 1);
+            renderDevices();
+            renderScan();
+          });
+          var td = el("td");
+          td.appendChild(del);
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        });
+        if (!settings.devices.length)
+          tbody.appendChild(el("tr")).appendChild(el("td", {colspan: 4}, "No devices yet - scan or add one manually."));
+      }
+
+      function renderScan() {
+        var table = document.getElementById("found"), tbody = table.querySelector("tbody");
+        tbody.textContent = "";
+        var macs = Object.keys(scanned);
+        table.style.display = macs.length ? "" : "none";
+        macs.forEach(function(mac) {
+          var s = scanned[mac], tr = el("tr"),
+            added = settings.devices.some(function(d) { return cleanMac(d.mac) == mac; }),
+            readout = s.rec >= 0 ? RECORD_TYPES[s.rec] || "Record type " + s.rec : "";
+          tr.appendChild(el("td", {}, modelName(s.model)));
+          tr.appendChild(el("td", {class: "mono"}, mac));
+          tr.appendChild(el("td", {}, readout || "Nothing yet (Instant readout off, or not supported)"));
+          tr.appendChild(el("td", {}, s.rssi + " dBm"));
+          var td = el("td");
+          if (added) td.textContent = "Added";
+          else if (readout) {
+            var b = el("button", {class: "btn btn-sm btn-primary"}, "Add");
+            b.addEventListener("click", function() {
+              settings.devices.push({name: modelName(s.model), mac: mac, key: ""});
+              renderDevices();
+              renderScan();
+            });
+            td.appendChild(b);
+          }
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("scan").addEventListener("click", function() {
+        var status = document.getElementById("scanStatus");
+        status.textContent = "Scanning for 8 seconds...";
+        // Scan on the watch, keeping the best signal and any Instant readout details per device.
+        // Afterwards, hand scanning back to the Victron app if it's running.
+        Puck.write("\x10global.__vscan={};var F={filters:[{manufacturerData:{0x02E1:{}}}]};NRF.setScan(function(d){" +
+          "var m=new Uint8Array(d.manufacturerData),o=m.length>7&&m[0]==0x10,id=d.id.substr(0,17),e=__vscan[id];" +
+          "if(!e)e=__vscan[id]={rssi:d.rssi,model:m[2]|(m[3]<<8),rec:-1,kb:-1};" +
+          "if(d.rssi>e.rssi)e.rssi=d.rssi;if(o){e.rec=m[4];e.kb=m[7];}" +
+          "},F);" +
+          "setTimeout(function(){if(global.onAdvert)NRF.setScan(onAdvert,F);else NRF.setScan();},8000);\n", function() {
+          setTimeout(function() {
+            Puck.eval("global.__vscan", function(res) {
+              Puck.write("\x10delete global.__vscan\n");
+              scanned = res || {};
+              var n = Object.keys(scanned).length;
+              status.textContent = n ? "Found " + n + " Victron device" + (n > 1 ? "s" : "") + "." :
+                "No Victron devices found. Is the watch close enough?";
+              renderScan();
+              renderDevices();
+            });
+          }, 8500);
+        });
+      });
+
+      document.getElementById("add").addEventListener("click", function() {
+        settings.devices.push({name: "", mac: "", key: ""});
+        renderDevices();
+      });
+
+      document.getElementById("save").addEventListener("click", function() {
+        var status = document.getElementById("status"), problems = [];
+        var devices = settings.devices.map(function(d, i) {
+          var dev = {name: (d.name || "").trim() || "Device " + (i + 1), mac: cleanMac(d.mac || ""), key: cleanKey(d.key || "")};
+          if (!MAC_RE.test(dev.mac)) problems.push(dev.name + ": the address should look like e0:30:b7:af:d6:c5");
+          if (!KEY_RE.test(dev.key)) problems.push(dev.name + ": the key should be 32 characters, 0-9 and a-f");
+          return dev;
+        });
+        if (problems.length) {
+          status.className = "text-error";
+          status.textContent = problems.join(". ");
+          return;
+        }
+        settings.devices = devices;
+        status.className = "";
+        Util.showModal("Saving...");
+        Util.writeStorage("victron.json", JSON.stringify(settings), function() {
+          Util.hideModal();
+          status.textContent = "Saved " + devices.length + " device" + (devices.length == 1 ? "" : "s") + " to the watch.";
+          renderDevices();
+        });
+      });
+
+      function onInit() {
+        Util.readStorageJSON("victron.json", function(s) {
+          if (s && s.devices) settings = s;
+          renderDevices();
+        });
+      }
+      renderDevices();
+    </script>
+  </body>
+</html>

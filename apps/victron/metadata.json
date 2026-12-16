@@ -1,0 +1,20 @@
+{
+  "id": "victron",
+  "name": "Victron Instant Readout",
+  "shortName": "Victron",
+  "version": "0.01",
+  "author": "dominicporter",
+  "description": "Show live readings from nearby Victron Energy devices (solar chargers, SmartShunts, inverters, VE.Bus and more) using their Bluetooth Instant Readout broadcasts",
+  "icon": "app.png",
+  "screenshots": [{"url": "screenshot.png"}],
+  "tags": "tool,bluetooth",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "interface": "interface.html",
+  "storage": [
+    {"name": "victron.app.js", "url": "app.js"},
+    {"name": "victron", "url": "lib.js"},
+    {"name": "victron.img", "url": "app-icon.js", "evaluate": true}
+  ],
+  "data": [{"name": "victron.json"}]
+}
