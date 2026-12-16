@@ -7,7 +7,7 @@
   "type": "widget",
   "supports": ["BANGLEJS", "BANGLEJS2"],
   "author": "RKBoss6",
-  "description": "A simple battery widget in the style of iOS devices' battery icons, and is compatible with the `Smart Battery` module.",
+  "description": "A simple battery widget in the style of iOS devices' battery icons, and is compatible with the `Smart Battery` module if installed (tap the widget to temporarily show percent).",
   "tags": "widget,battery",
   "provides_widgets" : ["battery"],
   "storage": [
