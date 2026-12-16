@@ -1,46 +1,36 @@
 name: Tag app authors
 
+# see pr-tagging-comment.yml for part 2
+#
+# This runs on `pull_request`, so it's safe to run on PRs from forks:
+# read-only token + no secrets
+#
+# Work out who to tag, then pass that onto a privileged part 2
+
 on:
-  # not pull_request, so PRs from forks get a write-capable token
-  # and can be commented on by this workflow
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
-
-concurrency:
-  group: pr-tagging-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
 
 jobs:
-  mention-app-authors:
+  find-app-authors:
     runs-on: ubuntu-latest
     steps:
-      # pull_request_target -> base branch checked out (rather than PR)
       - uses: actions/checkout@v7
         with:
           # full history, so the diff against the base branch works
           fetch-depth: 0
-          # allow us to checkout `master` on PRs triggered by `pull_request_target`
-          allow-unsafe-pr-checkout: true
 
-      - name: Fetch PR head (not checked out)
+      - name: Find app authors
         env:
-          PR_NUM: ${{ github.event.pull_request.number }}
-        run: git fetch origin "+refs/pull/${PR_NUM}/head:refs/remotes/pr/head"
-
-      - name: Tag app authors
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
           PR_NUM: ${{ github.event.pull_request.number }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          node bin/pr-tag.js compute "origin/${BASE_REF}...HEAD" >tags.json
 
-        # This runs with a privileged token, so it must never
-        # check out or execute code from the PR - we checkout
-        # the base branch
-        run: node bin/pr-tag.js "origin/${BASE_REF}...refs/remotes/pr/head"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pr-tags
+          path: tags.json
