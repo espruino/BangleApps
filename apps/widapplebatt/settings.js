@@ -19,8 +19,8 @@
       onchange: v => {
         settings.showPercent = v;
         writeSettings();
-        if(WIDGETS["applebatt"]) WIDGETS["applebatt"].reload()
-        if(WIDGETS["applebatt"]) WIDGETS["applebatt"].draw()
+        if(WIDGETS["widapplebatt"]) WIDGETS["widapplebatt"].reload()
+        if(WIDGETS["widapplebatt"]) WIDGETS["widapplebatt"].draw()
 
       }
     }

@@ -3,11 +3,11 @@
   "name": "Apple Battery Widget",
   "shortName":"Apple Battery",
   "icon": "app.png",
-  "version":"0.01",
+  "version":"0.02",
   "type": "widget",
   "supports": ["BANGLEJS", "BANGLEJS2"],
   "author": "RKBoss6",
-  "description": "A simple battery widget in the style of iOS devices' battery icons, with a setting to show or hide the percent text.",
+  "description": "A simple battery widget in the style of iOS devices' battery icons, and is compatible with the `Smart Battery` module.",
   "tags": "widget,battery",
   "provides_widgets" : ["battery"],
   "storage": [
