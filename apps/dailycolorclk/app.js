@@ -24,6 +24,8 @@
   const minOffset = 4;
   const slopeBorder = 4;
   let bgColor = require("dailycolor").getDailyColor();
+  let dailyFgColor = require("dailycolor").findBestContrastingColor(
+    bgColor, [g.theme.fg, g.theme.bg]);
   let dateStr = "";
 
   let preDraw = function () {
@@ -55,10 +57,11 @@
         .fillRect(92, 92, g.getWidth(), 152)
         .setFontAlign(1, -1);
       setFontPaytoneOne(g);
-      g.setColor(g.theme.bg)
+      g.setColor(dailyFgColor)
         .drawString(minStr, g.getWidth() - 7, yo)
         .setColor(g.theme.bg)
         .fillRect(0, slopeHeight - slopeBorder, g.getWidth(), slopeHeight)
+        .setColor(dailyFgColor)
         .setFont("Vector", 16).setFontAlign(0, 0)
         .drawString(dateStr, R.x + R.w / 2, R.y + R.h - 13);
     } catch (e) {
@@ -91,12 +94,12 @@
   let clockInfoMenu = require("clock_info").addInteractive(clockInfoItems, {
     app: "dailycolorclk", x: 98, y: 38, w: 70, h: 50,
     draw: clockInfoDraw, bg: g.theme.bg, fg: g.theme.fg,
-    hl: (g.theme.fg === g.toColor(bgColor)) ? "#f00" : bgColor
+    hl: require('dailycolor').findBestContrastingColor(g.theme.bg, [g.theme.fgH, g.theme.bgH])
   });
   let clockInfoMenu2 = require("clock_info").addInteractive(clockInfoItems, {
     app: "dailycolorclk", x: 10, y: 102, w: 70, h: 50,
-    draw: clockInfoDraw, bg: bgColor, fg: g.theme.bg,
-    hl: (g.theme.fg === g.toColor(bgColor)) ? "#f00" : g.theme.fg
+    draw: clockInfoDraw, bg: bgColor, fg: dailyFgColor,
+    hl: require('dailycolor').findBestContrastingColor(bgColor, [g.theme.fgH, g.theme.bgH])
   });
 
   Bangle.setUI({
