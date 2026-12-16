@@ -70,22 +70,39 @@
     }
   }
 
+  let focusRect1 = null, focusRect2 = null;
 
   let clockInfoDraw = (itm, info, options) => {
     let texty = options.y + 41;
-    g.reset().setClipRect(options.x, options.y, options.x + options.w - 1, options.y + options.h - 1);
-    g.setFont("Vector", 15).setBgColor(options.bg)
+    g.reset()
+      .setClipRect(options.x - 1, options.y - 1, options.x + options.w, texty)
+      .setFont("Vector", 15).setBgColor(options.bg)
       .clearRect(options.x, texty - 15, options.x + options.w - 2, texty);
 
-    g.setColor(options.focus ? options.hl : options.fg);
+    g.setColor(options.fg);
+    const strw = g.stringWidth(info.text);
     if (options.x < g.getWidth() / 2) {
       let x = options.x + 2;
       if (info.img) g.clearRect(x, options.y, x + 23, options.y + 23).drawImage(info.img, x, options.y);
       g.setFontAlign(-1, 1).drawString(info.text, x, texty);
+      if (focusRect1) {
+        g.setColor(options.bg)
+          .drawRect(focusRect1[0], focusRect1[1], focusRect1[2], focusRect1[3]);
+      }
+      focusRect1 = [x - 2, options.y - 1, x + Math.max(26, strw), texty];
+      g.setColor(options.focus ? options.fg : options.bg)
+        .drawRect(focusRect1[0], focusRect1[1], focusRect1[2], focusRect1[3]);
     } else {
       let x = options.x + options.w - 3;
       if (info.img) g.clearRect(x - 23, options.y, x, options.y + 23).drawImage(info.img, x - 23, options.y);
       g.setFontAlign(1, 1).drawString(info.text, x, texty);
+      if (focusRect2) {
+        g.setColor(options.bg)
+          .drawRect(focusRect2[0], focusRect2[1], focusRect2[2], focusRect2[3]);
+      }
+      focusRect2 = [x - 2 - Math.max(26, strw), options.y - 1, options.x + options.w, texty];
+      g.setColor(options.focus ? options.fg : options.bg)
+        .drawRect(focusRect2[0], focusRect2[1], focusRect2[2], focusRect2[3]);
     }
     g.setClipRect(0, 0, g.getWidth() - 1, g.getHeight() - 1);
   };
