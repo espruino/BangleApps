@@ -1,0 +1,11 @@
+0.01: New App!
+0.02: Freeze fix while waiting for a GPS fix: while hunting for a fix the GPS
+chip can emit events much faster than once a second, and a full redraw per
+event starved the event loop so the watch appeared frozen right after opening
+the app. GPS events closer than 250ms are now dropped and all redrawing is
+coalesced into a 250ms tick (at most 4 redraws/s), a fix going stale without
+a further event still repaints once.
+0.03: LCD timeout restore fix: a configured "never turn the screen off"
+(timeout 0 in the settings) was clobbered back to 10 seconds whenever the
+app exited, because 0 was treated as "no setting". Only a missing timeout
+field falls back to the 10 second default now.
