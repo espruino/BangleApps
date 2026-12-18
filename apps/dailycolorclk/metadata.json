@@ -3,7 +3,7 @@
   "name": "Daily Color Clock",
   "shortName":"Daily Color",
   "icon": "Icon.png",
-  "version":"0.04",
+  "version":"0.05",
   "description": "A clock with 2 ClockInfos and a bar of color at the bottom that changes color every day using the Daily Color module",
   "type":"clock",    
   "tags": "clock,clkinfo",
