@@ -1,44 +1,45 @@
 const { execFileSync } = require("child_process");
+const { readFileSync } = require("fs");
 const https = require("https");
 
 function usage(){
-  console.log(`Usage: pr-tag.js [--local] [--dry] [revision-range]`);
-  console.log(`--local: don't fetch the PR description, etc, just show the changes apps/authors`);
-  console.log(`--dry: don't perform the final comment`);
+  console.log(`Usage:`);
+  console.log(`  [PR_NUM=...] pr-tag.js compute [revision-range]`);
+  console.log(`    print the authors of the changed apps as JSON`);
+  console.log(``);
+  console.log(`  pr-tag.js post [--dry] <tags.json>`);
+  console.log(`    takes the output of \`compute\` and comment on the PR.`);
+  console.log(`    Needs env: REPO, GITHUB_TOKEN, HEAD_SHA (head commit the tags were computed for)`);
+  console.log(`    --dry: don't perform the final comment`);
   process.exit(2);
 }
 
 async function main() {
-  let local = false;
-  let dry = false;
+  const [cmd, ...args] = process.argv.slice(2);
+
+  switch(cmd){
+    case "compute":
+      return compute(args);
+    case "post":
+      return post(args);
+  }
+
+  usage();
+}
+
+function compute(args) {
   let rev;
-  for(const arg of process.argv.slice(2)){
-    if(arg === "--local")
-      local = true;
-    else if(arg === "--dry")
-      dry = true;
-    else if(/^-/.test(arg))
+
+  for(const arg of args){
+    if(/^-/.test(arg) || rev)
       usage();
-    else if(!rev)
-      rev = arg;
-    else
-      usage();
+
+    rev = arg;
   }
 
   if(!rev) rev = "origin/master...";
 
-  if(!local && await shouldSkip()){
-    debug("Skipping PR");
-    process.exit(0);
-  }
-
   const apps = changedApps(rev);
-
-  if(apps.length === 0){
-    debug("No apps changed");
-    process.exit(0);
-  }
-
   const authorToApp = {};
 
   for(const app of apps){
@@ -68,8 +69,49 @@ async function main() {
     }
   }
 
-  const prAuthor = local ? null : parseAuthor(getenv("PR_AUTHOR", ""));
-  const prevTags = local ? {} : await previousTags();
+  const tags = {};
+  for(const [author, apps] of Object.entries(authorToApp))
+    tags[author] = [...apps].sort();
+
+  const pr = process.env.PR_NUM ? Number(process.env.PR_NUM) : null;
+
+  console.log(JSON.stringify({ pr, tags }, null, 2));
+}
+
+async function post(args) {
+  let dry = false;
+  let file;
+
+  for(const arg of args){
+    if(arg === "--dry")
+      dry = true;
+    else if(/^-/.test(arg) || file)
+      usage();
+    else
+      file = arg;
+  }
+  if(!file) usage();
+
+  const repo = getenv("REPO");
+  const token = getenv("GITHUB_TOKEN");
+  const headSha = getenv("HEAD_SHA");
+
+  const { prNumber, tags: authorToApp } = readTagsFile(file);
+
+  const pr = await fetchPR({ prNumber, repo, token });
+
+  if(pr.head.sha !== headSha){
+    debug(`Skipping PR ${prNumber} - head is ${pr.head.sha}, tags are for ${headSha}`);
+    return;
+  }
+
+  if(shouldSkip(pr.body)){
+    debug("Skipping PR");
+    return;
+  }
+
+  const prAuthor = parseAuthor(pr.user.login);
+  const prevTags = await previousTags({ prNumber, repo, token });
   const output = [];
 
   for(let [author, apps] of Object.entries(authorToApp)){
@@ -89,18 +131,52 @@ async function main() {
   }
 
   if(output.length){
-    if(local || dry){
+    if(dry){
       for(const out of output)
         console.log(out)
     }else{
       await postComment({
-        prNumber: getenv("PR_NUM"),
-        repo: getenv("REPO"),
-        token: getenv("GITHUB_TOKEN"),
+        prNumber,
+        repo,
+        token,
         comment: output.join("\n"),
       });
     }
   }
+}
+
+// { prNumber, tags: { author: Set(apps) } }
+function readTagsFile(file) {
+  const data = JSON.parse(readFileSync(file, "utf8"));
+
+  if(!Number.isSafeInteger(data.pr) || data.pr <= 0)
+    throw new Error(`Invalid PR number: ${JSON.stringify(data.pr)}`);
+
+  if(!data.tags || typeof data.tags !== "object" || Array.isArray(data.tags))
+    throw new Error("Invalid tags");
+
+  const tags = {};
+  for(const [author, apps] of Object.entries(data.tags)){
+    if(!isGitHubHandle(author)){
+      debug(`Ignoring author ${JSON.stringify(author)} - not a GitHub username`);
+      continue;
+    }
+    if(!Array.isArray(apps)){
+      debug(`Ignoring apps ${JSON.stringify(apps)} for ${author}`);
+      continue;
+    }
+
+    const validApps = apps.filter(app => {
+      if(typeof app === "string" && isAppDir(app)) return true;
+      debug(`Ignoring app ${JSON.stringify(app)} for ${author} - not an app directory`);
+      return false;
+    });
+
+    if(validApps.length)
+      tags[author] = new Set(validApps);
+  }
+
+  return { prNumber: data.pr, tags };
 }
 
 function changedApps(rev) {
@@ -141,6 +217,10 @@ function isGitHubHandle(name) {
   return /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(name);
 }
 
+function isAppDir(name) {
+  return /^apps\/[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(name);
+}
+
 const comment = {
   makeLine({ author, apps }) {
     apps = [...apps].sort();
@@ -168,13 +248,7 @@ function parseAuthor(author) {
 }
 
 // allow skipping of tagging if the PR description contains a specific message
-async function shouldSkip() {
-  const desc = await fetchPRDesc({
-    prNumber: getenv("PR_NUM"),
-    repo: getenv("REPO"),
-    token: getenv("GITHUB_TOKEN"),
-  });
-
+function shouldSkip(desc) {
   return (desc || "")
     .split("\n")
     .filter(line => /^tag-bot: skip\s*$/.test(line))
@@ -182,12 +256,8 @@ async function shouldSkip() {
 }
 
 // returns { author: Set(apps) }
-async function previousTags() {
-  const comments = await fetchPRComments({
-    prNumber: getenv("PR_NUM"),
-    repo: getenv("REPO"),
-    token: getenv("GITHUB_TOKEN"),
-  });
+async function previousTags({ prNumber, repo, token }) {
+  const comments = await fetchPRComments({ prNumber, repo, token });
 
   const tags = {};
 
@@ -209,11 +279,11 @@ async function previousTags() {
   return tags;
 }
 
-function fetchPRDesc({ prNumber, repo, token }) {
+function fetchPR({ prNumber, repo, token }) {
   return fetchGH({
     path: `/repos/${repo}/pulls/${prNumber}`,
     token
-  }).then(({ data }) => JSON.parse(data).body);
+  }).then(({ data }) => JSON.parse(data));
 }
 
 async function fetchPRComments({ prNumber, repo, token }) {

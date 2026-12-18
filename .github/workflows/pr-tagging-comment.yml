@@ -1,0 +1,47 @@
+name: Tag app authors (comment)
+
+# Part 2 of pr-tagging
+#
+# this is privileged, so it must never check out or run code from the PR,
+# just validate the artifact from part 1
+
+on:
+  workflow_run:
+    workflows: ["Tag app authors"]
+    types: [completed]
+
+permissions:
+  actions: read # download the part 1 artifact
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-tagging-comment-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  mention-app-authors:
+    runs-on: ubuntu-latest
+
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # checks out master
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: pr-tags
+          path: tags.json
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag app authors
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          # the commit that part 1 ran on
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node bin/pr-tag.js post tags.json
