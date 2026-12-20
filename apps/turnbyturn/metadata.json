@@ -1,0 +1,27 @@
+{
+  "id": "turnbyturn",
+  "name": "Turn by Turn Navigation",
+  "shortName": "Turn by Turn",
+  "version": "0.09",
+  "author": "Spiegie",
+  "description": "Fullscreen turn-by-turn navigation display for Gadgetbridge navigation instructions (OsmAnd, CoMaps): big turn arrow, distance, instruction and ETA, vibration shortly before the turn that tells left from right, and a status bar widget",
+  "screenshots": [{"url": "screenshot.png"}],
+  "icon": "app.png",
+  "type": "app",
+  "tags": "tool,outdoors,navigation",
+  "supports": ["BANGLEJS2"],
+  "provides_modules": ["turnbyturn"],
+  "readme": "README.md",
+  "storage": [
+    {"name":"turnbyturn","url":"lib.js"},
+    {"name":"turnbyturn.app.js","url":"app.js"},
+    {"name":"turnbyturn.0.boot.js","url":"boot.js"},
+    {"name":"turnbyturn.settings.js","url":"settings.js"},
+    {"name":"turnbyturn.wid.js","url":"widget.js"},
+    {"name":"turnbyturn.img","url":"app-icon.js","evaluate":true}
+  ],
+  "data": [
+    {"name":"turnbyturn.json"},
+    {"name":"turnbyturn.settings.json"}
+  ]
+}
