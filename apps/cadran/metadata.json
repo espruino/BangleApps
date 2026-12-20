@@ -12,8 +12,7 @@
   "readme": "README.md",
   "screenshots": [
     {"url": "screenshot1.png"},
-    {"url": "screenshot2.png"}
-    {"url": "screenshot3.png"}  
+    {"url": "screenshot2.png"}  
   ],
   "storage": [
     {"name": "cadran.app.js", "url": "app.js"},
