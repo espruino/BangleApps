@@ -1,0 +1,47 @@
+{
+  "app": "natelier",
+  "tests": [
+    {
+      "description": "Install the clock and open it by its launcher entry",
+      "steps": [
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('natelier.info').src",
+          "is": "equal",
+          "to": "'natelier.app.js'"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('natelier.info').type",
+          "is": "equal",
+          "to": "'clock'"
+        },
+        {
+          "t": "assert",
+          "js": "g.imageMetrics(require('Storage').read('natelier.img')).width",
+          "is": "equal",
+          "to": 48
+        },
+        {
+          "t": "load",
+          "fn": "natelier.app.js"
+        },
+        {
+          "t": "assert",
+          "js": "Bangle.CLOCK",
+          "is": "truthy"
+        },
+        {
+          "t": "cmd",
+          "js": "Bangle.setLocked(false); Bangle.emit('swipe',-1);"
+        },
+        {
+          "t": "assert",
+          "js": "require('Storage').readJSON('natelier.json').face",
+          "is": "equal",
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
