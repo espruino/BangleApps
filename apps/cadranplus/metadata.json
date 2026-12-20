@@ -1,5 +1,5 @@
 {
-  "id": "cadranp",
+  "id": "cadranplus",
   "name": "Cadran+",
   "shortName": "Cadran+",
   "icon": "app.png",
@@ -16,7 +16,7 @@
     {"url": "screenshot3.png"}
   ],
   "storage": [
-    {"name": "cadranp.app.js", "url": "app.js"},
-    {"name": "cadranp.img", "url": "app-icon.js", "evaluate": true}
+    {"name": "cadranplus.app.js", "url": "app.js"},
+    {"name": "cadranplus.img", "url": "app-icon.js", "evaluate": true}
   ]
 }
