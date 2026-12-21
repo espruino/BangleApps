@@ -34,21 +34,39 @@
   let launchCache = require("launch_utils").cache(settings);
   let apps = launchCache.apps; // get a list of apps to show
 
+  // Touch feedback state
+  let touchedIdx = -1;
+  let dragHandler = null;
+  let lockTimeout;
+  let lockHandler;
+
   const drawMenu = () => {
-    E.showScroller({
+    const drawItem = (i, r, sel) => {
+      var app = apps[i];
+      if (!app) return;
+      // Highlight differently when finger is touching this item
+      let bgColor = (i === touchedIdx) ? g.theme.bg2 : (sel ? g.theme.bgH : g.theme.bg);
+      g.setBgColor(bgColor).clearRect(r).setFont(font).setFontAlign(-1,0).drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
+      if (app.icon) {
+        if (!app.img) app.img = s.read(app.icon); // load icon if it wasn't loaded
+        try {g.drawImage(app.img, pad, r.y+pad, {scale: imgscale});} catch(e){}
+      }
+    };
+
+    const scroller = E.showScroller({
       h : height, c : apps.length,
-      draw : (i, r, sel) => {
-        var app = apps[i];
-        if (!app) return;
-        g.setBgColor(sel?g.theme.bgH:g.theme.bg).clearRect(r).setFont(font).setFontAlign(-1,0).drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
-        if (app.icon) {
-          if (!app.img) app.img = s.read(app.icon); // load icon if it wasn't loaded
-          try {g.drawImage(app.img, pad, r.y+pad, {scale: imgscale});} catch(e){}
-        }
-      },
+      draw : drawItem,
       select : i => {
         var app = apps[i];
         if (!app) return;
+        // Check if this was an intentional tap (not a scroll)
+        if (touchedIdx !== -1 && touchedIdx !== i) {
+          // Finger moved to different item - don't launch
+          touchedIdx = -1;
+          drawMenu();
+          return;
+        }
+        touchedIdx = -1;
         if (Bangle.haptic) Bangle.haptic("touch");
         if (!app.src || require("Storage").read(app.src)===undefined) {
           E.showScroller();
@@ -63,16 +81,48 @@
         // cleanup the timeout to not leave anything behind after being removed from ram
         if (lockTimeout) clearTimeout(lockTimeout);
         Bangle.removeListener("lock", lockHandler);
+        // Remove drag handler for touch feedback
+        if (dragHandler) {
+          Bangle.removeListener("drag", dragHandler);
+          dragHandler = null;
+        }
         // Restore widgets if they were hidden by fullscreen setting
         if (global.WIDGETS) require("widget_utils").show();
       }
     });
     g.flip(); // force a render before widgets have finished drawing
 
+    // Add drag handler for touch feedback - highlight item under finger
+    dragHandler = (e) => {
+      if (e.b) {
+        // Calculate which item the finger is over
+        let R = Bangle.appRect;
+        let relY = e.y - R.y;
+        let idx = Math.floor(relY / height);
+        if (idx >= 0 && idx < apps.length && idx !== touchedIdx) {
+          let oldIdx = touchedIdx;
+          touchedIdx = idx;
+          // Redraw just the affected items
+          if (oldIdx >= 0) drawItem(oldIdx, {x:R.x, y:R.y+oldIdx*height, w:R.w, h:height}, false);
+          drawItem(idx, {x:R.x, y:R.y+idx*height, w:R.w, h:height}, false);
+        }
+      } else if (touchedIdx !== -1) {
+        // Finger lifted - clear highlight after a short delay
+        let idx = touchedIdx;
+        let R = Bangle.appRect;
+        setTimeout(() => {
+          if (touchedIdx === idx) {
+            touchedIdx = -1;
+            drawItem(idx, {x:R.x, y:R.y+idx*height, w:R.w, h:height}, false);
+          }
+        }, 100);
+      }
+    };
+    Bangle.on("drag", dragHandler);
+
     // 10s of inactivity goes back to clock
     Bangle.setLocked(false); // unlock initially
-    let lockTimeout;
-    let lockHandler = function(locked) {
+    lockHandler = function(locked) {
       if (lockTimeout) clearTimeout(lockTimeout);
       lockTimeout = undefined;
       if (locked)
