@@ -6,3 +6,9 @@
 1.04: Countdown buzzes just buzz: no re-lock afterwards (a buzz may light and unlock the watch for a moment)
 1.05: A tap on the widget bar no longer starts a walk, so other apps' widgets can be tapped on the start screen
 1.06: New icon: the U-turn arrow is one continuous line (the old one had a gap that looked like it had been cut)
+1.07: GPS log now keeps each walk's route (a point every 15 m, the last 10 walks) instead of the raw GPS fixes, to download as GPX from the App Loader, or for apps such as blink to show. Menus stay where they were scrolled to when a setting is switched
+1.08: Swipe right goes back in the menus and the length picker, like the back arrow
+1.09: The Out and Back speed rows are marked with arrows (→ out, ← back) instead of the words
+1.10: Back to the clock 4 minutes after the countdown ends (was 8)
+1.11: Fix the Out speed starting again from nothing after leaving the app (or at the turnaround or -1 min) during a walk
+1.12: Cancel walk is now Cancel at the bottom of the walk menu; it asks first, then goes back to the clock; a cancelled walk can be brought back with Restore walk in the start screen menu, until its time would have run out
