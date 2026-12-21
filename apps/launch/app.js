@@ -37,6 +37,7 @@
   // Touch feedback state
   let touchedIdx = -1;
   let dragHandler = null;
+  let dragMoved = false; // track if user scrolled during this touch
   let lockTimeout;
   let lockHandler;
 
@@ -44,8 +45,8 @@
     const drawItem = (i, r, sel) => {
       var app = apps[i];
       if (!app) return;
-      // Highlight differently when finger is touching this item
-      let bgColor = (i === touchedIdx) ? g.theme.bg2 : (sel ? g.theme.bgH : g.theme.bg);
+      // Highlight darker when finger is touching this item
+      let bgColor = (i === touchedIdx) ? g.theme.fg : (sel ? g.theme.bgH : g.theme.bg);
       g.setBgColor(bgColor).clearRect(r).setFont(font).setFontAlign(-1,0).drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
       if (app.icon) {
         if (!app.img) app.img = s.read(app.icon); // load icon if it wasn't loaded
@@ -59,11 +60,10 @@
       select : i => {
         var app = apps[i];
         if (!app) return;
-        // Check if this was an intentional tap (not a scroll)
-        if (touchedIdx !== -1 && touchedIdx !== i) {
-          // Finger moved to different item - don't launch
+        // If user scrolled during touch, don't launch
+        if (dragMoved) {
+          dragMoved = false;
           touchedIdx = -1;
-          drawMenu();
           return;
         }
         touchedIdx = -1;
@@ -92,7 +92,7 @@
     });
     g.flip(); // force a render before widgets have finished drawing
 
-    // Add drag handler for touch feedback - highlight item under finger
+    // Add drag handler for touch feedback
     dragHandler = (e) => {
       if (e.b) {
         // Calculate which item the finger is over
@@ -100,22 +100,15 @@
         let relY = e.y - R.y;
         let idx = Math.floor(relY / height);
         if (idx >= 0 && idx < apps.length && idx !== touchedIdx) {
-          let oldIdx = touchedIdx;
           touchedIdx = idx;
-          // Redraw just the affected items
-          if (oldIdx >= 0) drawItem(oldIdx, {x:R.x, y:R.y+oldIdx*height, w:R.w, h:height}, false);
-          drawItem(idx, {x:R.x, y:R.y+idx*height, w:R.w, h:height}, false);
+          dragMoved = true; // dragging means scroll will happen
         }
-      } else if (touchedIdx !== -1) {
-        // Finger lifted - clear highlight after a short delay
-        let idx = touchedIdx;
-        let R = Bangle.appRect;
-        setTimeout(() => {
-          if (touchedIdx === idx) {
-            touchedIdx = -1;
-            drawItem(idx, {x:R.x, y:R.y+idx*height, w:R.w, h:height}, false);
-          }
-        }, 100);
+      } else {
+        // Finger lifted - clear highlight state
+        touchedIdx = -1;
+        // If we scrolled, the select handler will check dragMoved and not launch
+        // The firmware will redraw on its own schedule
+        dragMoved = false;
       }
     };
     Bangle.on("drag", dragHandler);
