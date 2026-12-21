@@ -31,3 +31,4 @@
 0.26: Use launcher_utils library for app cacheing  and fast load
       Highlight each item if showScroller calls draw(selected=true)
 0.27: Use Bangle.haptic if available
+0.28: Add touch feedback for app selection
