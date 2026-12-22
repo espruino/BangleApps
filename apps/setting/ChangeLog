@@ -98,3 +98,4 @@ of 'Select Clock'
       Ensure themes include bgW/fgW in readiness for Bangle.js 2v30
 0.85: Add touch feedback for menu items (highlight on touch, clear on scroll)
 0.86: Fix touch feedback - draw outline overlay instead of relying on firmware redraw
+0.87: Change touch feedback to use filled background highlight (same style as launcher)
