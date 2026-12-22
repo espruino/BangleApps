@@ -1,0 +1,22 @@
+{
+  "id": "citytz",
+  "name": "City Timezone",
+  "shortName": "City TZ",
+  "version": "0.01",
+  "author": "michael-lachmann",
+  "description": "Select a city to set your watch's timezone with automatic DST. Adds a City entry to Settings > System > Locale.",
+  "icon": "app.png",
+  "type": "app",
+  "tags": "tool,system,locale,timezone",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "storage": [
+    {"name":"citytz","url":"lib.js"},
+    {"name":"citytz.cities.json","url":"cities.json"},
+    {"name":"citytz.boot.js","url":"boot.js"},
+    {"name":"citytz.settings.js","url":"settings.js"},
+    {"name":"citytz.locale.menu.js","url":"locale.menu.js"}
+  ],
+  "data": [{"name":"citytz.json"}],
+  "dependencies": {}
+}
