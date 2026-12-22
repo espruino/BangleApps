@@ -7,12 +7,46 @@ const storage = require('Storage');
 let settings;
 const scrolls = [];
 let menuScroller;
-let touchedIdx = -1;
 let dragHandler = null;
 
 function updateSettings() {
   //storage.erase('setting.json'); // - not needed, just causes extra writes if settings were the same
   storage.write('setting.json', settings);
+}
+
+function showMenuWithFeedback(menu) {
+  if (dragHandler) Bangle.removeListener("drag", dragHandler);
+  const m = E.showMenu(menu);
+  if (!BANGLEJS2) return m;
+  const H = 40;
+  const count = Object.keys(menu).filter(k => k!=="" && k!=="< Back").length;
+  let down = false, sel = -1, startX, startY;
+  const clear = () => {
+    if (sel >= 0) m.scroller.drawItem(sel);
+    sel = -1;
+  };
+  dragHandler = e => {
+    if (!e.b) down = false;
+    if (!m.scroller.isActive()) { sel = -1; return; }
+    if (!e.b) return clear();
+    if (!down) {
+      down = true;
+      startX = e.x;
+      startY = e.y;
+      const R = Bangle.appRect, scroll = m.scroller.scroll&~1;
+      const i = Math.floor((e.y - R.y + scroll) / H);
+      if (e.y < R.y || i < 0 || i >= count) return; // title or empty space
+      sel = i;
+      const y = R.y + i*H - scroll;
+      g.reset().setClipRect(R.x, R.y, R.x2, R.y2).setColor(g.theme.fg2);
+      g.drawRect(R.x+7, y+5, R.x2-7, y+H-6).drawRect(R.x+8, y+6, R.x2-8, y+H-7);
+      g.setClipRect(0, 0, g.getWidth()-1, g.getHeight()-1);
+    } else if (Math.abs(e.x-startX) > 6 || Math.abs(e.y-startY) > 6) {
+      clear(); // scrolling, not tapping
+    }
+  };
+  Bangle.on("drag", dragHandler);
+  return m;
 }
 
 function pushMenu(menu) {
@@ -21,53 +55,10 @@ function pushMenu(menu) {
   // if !menu, we're just pushing and something else takes
   // care of E.showMenu()
   if(menu) {
-    const m = E.showMenu(menu);
+    const m = showMenuWithFeedback(menu);
     menuScroller = m.scroller;
-    setupTouchFeedback();
     return m;
   }
-}
-
-function setupTouchFeedback() {
-  // Remove previous drag handler if any
-  if (dragHandler) {
-    Bangle.removeListener("drag", dragHandler);
-    dragHandler = null;
-  }
-  touchedIdx = -1;
-
-  if (!menuScroller) return;
-
-  let down = false, startX, startY;
-  const clearHighlight = () => {
-    if (touchedIdx >= 0 && menuScroller.drawItem) {
-      menuScroller.drawItem(touchedIdx);
-    }
-    touchedIdx = -1;
-  };
-  dragHandler = e => {
-    if (!e.b) { // finger lifted
-      down = false;
-      clearHighlight();
-    } else if (!down) { // first contact
-      down = true;
-      startX = e.x;
-      startY = e.y;
-      // Calculate which item is touched
-      // E.showMenu uses a default item height of 24 pixels
-      let R = Bangle.appRect;
-      let itemHeight = 24; // E.showMenu default
-      let i = Math.floor((e.y - R.y + (menuScroller.scroll || 0)) / itemHeight);
-      if (e.y >= R.y && i >= 0) {
-        touchedIdx = i;
-        if (menuScroller.drawItem) menuScroller.drawItem(i);
-      }
-    } else if (Math.abs(e.x-startX) > 6 || Math.abs(e.y-startY) > 6) {
-      // It's a scroll, not a tap - clear any highlight state
-      clearHighlight();
-    }
-  };
-  Bangle.on("drag", dragHandler);
 }
 
 function restoreMenu(menu) {
@@ -75,16 +66,14 @@ function restoreMenu(menu) {
   if(!menu[""]) menu[""] = {};
   if(menuScroller) // may be undefined on BangleJS1
     menu[""].scroll = menuScroller.scroll;
-  menuScroller = E.showMenu(menu).scroller;
-  setupTouchFeedback();
+  menuScroller = showMenuWithFeedback(menu).scroller;
 }
 
 function popMenu(menu) {
   if(!menu[""]) menu[""] = {};
   menu[""].scroll = scrolls.pop() | 0;
-  const m = E.showMenu(menu);
+  const m = showMenuWithFeedback(menu);
   menuScroller = m.scroller;
-  setupTouchFeedback();
   return m;
 }
 
