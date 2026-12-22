@@ -55,6 +55,17 @@ function showMainMenu() {
       onchange: v => {
         setTimeout(function() {
           E.showMenu();
+          // with the Workout Picker app installed, ask for the workout type; it is saved in the column "Activity"
+          if (v && require("Storage").read("workoutpick") !== undefined) {
+            require("workoutpick").pick().then(function(type) {
+              if (type === undefined) return showMainMenu();
+              require("workoutpick").record(type).then(function() {
+                loadSettings();
+                showMainMenu();
+              });
+            });
+            return;
+          }
           require("recorder").setRecording(v).then(function() {
             //print("Record start Complete");
             loadSettings();
