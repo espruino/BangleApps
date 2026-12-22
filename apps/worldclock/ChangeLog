@@ -7,3 +7,4 @@
 0.06: Minor code improvements
 0.07: Minor code improvements
 0.08: Add internationalisation of dates
+0.09: Rewrite to use citytz for DST-aware city times, add/remove cities, tap to switch

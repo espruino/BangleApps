@@ -1,20 +1,27 @@
-# World Clock - See the time in five locations
+# World Clock
 
-In addition to the main clock and date in your current location, you can add up to four other locations. Great for travel or remote working.
-
-![](worldclock.png)
+Shows the current time in your selected cities with automatic DST support via the citytz app.
 
 ## Usage
 
-Provide names and the UTC offsets for up to four other timezones in the app store. These are stored in a json file on your watch. UTC offsets can be decimal (e.g., 5.5 for India). 
+- Press the button to open the menu where you can add or remove cities
+- Tap a city on the main screen to switch your watch to that city's timezone
+- Times update automatically every minute
+- Day differences (+1, -1) are shown when a city is on a different calendar day
 
-The clock does not handle summer time / daylight saving time changes automatically. If one of your four locations changes its UTC offset, you can simply change the setting in the app store and update. Currently the clock only supports 24 hour time format.
+## Dependencies
 
+Requires the **citytz** app to be installed for timezone calculations and DST support.
 
-## Requests
+## Conflicts
 
-[Reach out to Scott](https://www.github.com/computermacgyver) if you have feature requests or notice bugs.
+**This app conflicts with the `widdst` (Daylight Saving) widget app.** Both use `E.setDST()` and `E.setTimeZone()`. If you have `widdst` installed, uninstall it before using World Clock with citytz.
+
+## Migration
+
+If you had the old World Clock installed with custom timezone offsets, your settings are automatically migrated on first launch. The old `custom.html` configuration page is no longer used.
 
 ## Creator
 
 Made by [Scott Hale](https://www.github.com/computermacgyver), based upon the [Simple Clock](https://github.com/espruino/BangleApps/tree/master/apps/sclock).
+Rewritten to use citytz for DST-aware times.

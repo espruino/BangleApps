@@ -1,20 +1,20 @@
 {
   "id": "worldclock",
-  "name": "World Clock - 4 time zones",
+  "name": "World Clock",
   "shortName": "World Clock",
-  "version": "0.08",
+  "version": "0.09",
   "author": "computermacgyver",
-  "description": "Current time zone plus up to four others",
+  "description": "Current time zone plus cities from citytz, with DST support",
   "icon": "app.png",
   "screenshots": [{"url":"screenshot_world.png"}],
   "type": "clock",
   "tags": "clock",
   "supports": ["BANGLEJS","BANGLEJS2"],
   "readme": "README.md",
-  "custom": "custom.html",
   "storage": [
     {"name":"worldclock.app.js","url":"app.js"},
     {"name":"worldclock.img","url":"worldclock-icon.js","evaluate":true}
   ],
-  "data": [{"name":"worldclock.settings.json"}]
+  "data": [{"name":"worldclock.json"},{"name":"worldclock.settings.json"}],
+  "dependencies": {"citytz": "app"}
 }
