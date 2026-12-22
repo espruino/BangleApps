@@ -40,21 +40,30 @@
   let dragMoved = false; // track if user scrolled during this touch
   let lockTimeout;
   let lockHandler;
+  let scroller = null;
 
   const drawMenu = () => {
     const drawItem = (i, r, sel) => {
       var app = apps[i];
       if (!app) return;
-      // Highlight darker when finger is touching this item
-      let bgColor = (i === touchedIdx) ? g.theme.fg : (sel ? g.theme.bgH : g.theme.bg);
-      g.setBgColor(bgColor).clearRect(r).setFont(font).setFontAlign(-1,0).drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
+      // Use a distinct color for touched item - darken bg slightly
+      let bgColor;
+      if (i === touchedIdx) {
+        // Blend: use theme's bg but inverted for visibility
+        bgColor = g.theme.bgH; // highlight color (used for selected)
+      } else {
+        bgColor = sel ? g.theme.bgH : g.theme.bg;
+      }
+      g.reset().setBgColor(bgColor).clearRect(r)
+        .setFont(font).setFontAlign(-1,0)
+        .drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
       if (app.icon) {
-        if (!app.img) app.img = s.read(app.icon); // load icon if it wasn't loaded
+        if (!app.img) app.img = s.read(app.icon);
         try {g.drawImage(app.img, pad, r.y+pad, {scale: imgscale});} catch(e){}
       }
     };
 
-    const scroller = E.showScroller({
+    scroller = E.showScroller({
       h : height, c : apps.length,
       draw : drawItem,
       select : i => {
@@ -101,14 +110,19 @@
         let idx = Math.floor(relY / height);
         if (idx >= 0 && idx < apps.length && idx !== touchedIdx) {
           touchedIdx = idx;
-          dragMoved = true; // dragging means scroll will happen
+          dragMoved = true;
+          // Force redraw to show highlight
+          if (scroller) scroller.draw();
         }
       } else {
         // Finger lifted - clear highlight state
-        touchedIdx = -1;
-        // If we scrolled, the select handler will check dragMoved and not launch
-        // The firmware will redraw on its own schedule
-        dragMoved = false;
+        if (touchedIdx >= 0) {
+          let idx = touchedIdx;
+          touchedIdx = -1;
+          dragMoved = false;
+          // Redraw to clear highlight
+          if (scroller) scroller.draw();
+        }
       }
     };
     Bangle.on("drag", dragHandler);
