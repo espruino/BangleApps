@@ -83,3 +83,4 @@
       Allow fast load to clock if WIDGETS are not defined.
       Small tidyup to help reduce time spent executing JS in old .boot0 file
 0.70: Fix .boot0, .widcache and .clkinfocache breaking if a boot/widget/clockinfo file ends in a comment with no trailing newline (fix #3939)
+0.71: Give each boot file its own scope (fix #4341)

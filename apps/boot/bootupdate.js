@@ -166,7 +166,8 @@ let outputFileComplete = (dst,fn) => {
   // boot files seem to be getting pretty big now.
   // The newline before the semicolon ensures that if the file ends in a
   // `// comment` with no trailing newline, the comment doesn't swallow it (#3939)
-  outputFile(dst,fn,"","\n;\n");
+  // wraps each boot.js file with its own scope to prevent variable leaking (#4341)
+  outputFile(dst,fn,"(function(){\n","\n})();\n");
 };
 fileOffset = boot.length + bootPost.length;
 bootFiles.forEach(fn=>outputFileComplete(undefined,fn)); // just get sizes
