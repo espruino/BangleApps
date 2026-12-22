@@ -683,6 +683,44 @@ function LCDMenu() {
   return lcdMenu
 }
 
+/*
+ * Extension hook for menus.
+ *
+ * Any app can add entries to a Settings menu section by storing a file named
+ * <id>.<section>.menu.js in Storage (max 28 chars). The file should contain
+ * a function that receives (menu, open):
+ *
+ *   (function(menu, open) {
+ *     menu["My Entry"] = function() {
+ *       open(function(back) {
+ *         // show your custom UI, call back() to return
+ *       });
+ *     };
+ *   })
+ *
+ * @param {string} section - e.g. "locale"
+ * @param {object} menu - the menu object to add entries to
+ * @param {function} rebuild - function that returns a fresh menu object
+ */
+function addExtensions(section, menu, rebuild) {
+  var files = storage.list(new RegExp("\\." + section + "\\.menu\\.js$"));
+  files.forEach(function(file) {
+    try {
+      var ext = eval(storage.read(file));
+      if (typeof ext === "function") {
+        ext(menu, function(show) {
+          pushMenu(); // clear current menu
+          show(function() {
+            popMenu(rebuild());
+          });
+        });
+      }
+    } catch(e) {
+      // Skip broken extensions silently
+    }
+  });
+}
+
 function localeMenu() {
   const localemenu = {
     '': { 'title': /*LANG*/'Locale' },
@@ -717,6 +755,7 @@ function localeMenu() {
       },
     }
   };
+  addExtensions("locale", localemenu, localeMenu);
   return localemenu;
 }
 
