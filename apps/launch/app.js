@@ -37,7 +37,6 @@
   // Touch feedback state
   let touchedIdx = -1;
   let dragHandler = null;
-  let dragMoved = false; // track if user scrolled during this touch
   let lockTimeout;
   let lockHandler;
   let scroller = null;
@@ -54,7 +53,7 @@
       } else {
         bgColor = sel ? g.theme.bgH : g.theme.bg;
       }
-      g.reset().setBgColor(bgColor).clearRect(r)
+      g.setColor(g.theme.fg).setBgColor(bgColor).clearRect(r)
         .setFont(font).setFontAlign(-1,0)
         .drawString(app.name,imgsize+pad*2,r.y+2+r.h/2);
       if (app.icon) {
@@ -69,12 +68,6 @@
       select : i => {
         var app = apps[i];
         if (!app) return;
-        // If user scrolled during touch, don't launch
-        if (dragMoved) {
-          dragMoved = false;
-          touchedIdx = -1;
-          return;
-        }
         touchedIdx = -1;
         if (Bangle.haptic) Bangle.haptic("touch");
         if (!app.src || require("Storage").read(app.src)===undefined) {
@@ -101,28 +94,31 @@
     });
     g.flip(); // force a render before widgets have finished drawing
 
-    // Add drag handler for touch feedback
-    dragHandler = (e) => {
-      if (e.b) {
-        // Calculate which item the finger is over
+// Add drag handler for touch feedback
+    let down = false, startX, startY;
+    const clearHighlight = () => {
+      let i = touchedIdx;
+      if (i < 0) return;
+      touchedIdx = -1;
+      scroller.drawItem(i);
+    };
+    dragHandler = e => {
+      if (!scroller.isActive()) return;
+      if (!e.b) { // finger lifted
+        down = false;
+        clearHighlight();
+      } else if (!down) { // first contact
+        down = true;
+        startX = e.x;
+        startY = e.y;
         let R = Bangle.appRect;
-        let relY = e.y - R.y;
-        let idx = Math.floor(relY / height);
-        if (idx >= 0 && idx < apps.length && idx !== touchedIdx) {
-          touchedIdx = idx;
-          dragMoved = true;
-          // Force redraw to show highlight
-          if (scroller) scroller.draw();
+        let i = Math.floor((e.y - R.y + (scroller.scroll&~1)) / height);
+        if (e.y >= R.y && i >= 0 && i < apps.length) {
+          touchedIdx = i;
+          scroller.drawItem(i);
         }
-      } else {
-        // Finger lifted - clear highlight state
-        if (touchedIdx >= 0) {
-          let idx = touchedIdx;
-          touchedIdx = -1;
-          dragMoved = false;
-          // Redraw to clear highlight
-          if (scroller) scroller.draw();
-        }
+      } else if (Math.abs(e.x-startX) > 6 || Math.abs(e.y-startY) > 6) {
+        clearHighlight(); // it's a scroll, not a tap
       }
     };
     Bangle.on("drag", dragHandler);
