@@ -7,6 +7,8 @@ const storage = require('Storage');
 let settings;
 const scrolls = [];
 let menuScroller;
+let touchedIdx = -1;
+let dragHandler = null;
 
 function updateSettings() {
   //storage.erase('setting.json'); // - not needed, just causes extra writes if settings were the same
@@ -21,8 +23,51 @@ function pushMenu(menu) {
   if(menu) {
     const m = E.showMenu(menu);
     menuScroller = m.scroller;
+    setupTouchFeedback();
     return m;
   }
+}
+
+function setupTouchFeedback() {
+  // Remove previous drag handler if any
+  if (dragHandler) {
+    Bangle.removeListener("drag", dragHandler);
+    dragHandler = null;
+  }
+  touchedIdx = -1;
+
+  if (!menuScroller) return;
+
+  let down = false, startX, startY;
+  const clearHighlight = () => {
+    if (touchedIdx >= 0 && menuScroller.drawItem) {
+      menuScroller.drawItem(touchedIdx);
+    }
+    touchedIdx = -1;
+  };
+  dragHandler = e => {
+    if (!e.b) { // finger lifted
+      down = false;
+      clearHighlight();
+    } else if (!down) { // first contact
+      down = true;
+      startX = e.x;
+      startY = e.y;
+      // Calculate which item is touched
+      // E.showMenu uses a default item height of 24 pixels
+      let R = Bangle.appRect;
+      let itemHeight = 24; // E.showMenu default
+      let i = Math.floor((e.y - R.y + (menuScroller.scroll || 0)) / itemHeight);
+      if (e.y >= R.y && i >= 0) {
+        touchedIdx = i;
+        if (menuScroller.drawItem) menuScroller.drawItem(i);
+      }
+    } else if (Math.abs(e.x-startX) > 6 || Math.abs(e.y-startY) > 6) {
+      // It's a scroll, not a tap - clear any highlight state
+      clearHighlight();
+    }
+  };
+  Bangle.on("drag", dragHandler);
 }
 
 function restoreMenu(menu) {
@@ -31,6 +76,7 @@ function restoreMenu(menu) {
   if(menuScroller) // may be undefined on BangleJS1
     menu[""].scroll = menuScroller.scroll;
   menuScroller = E.showMenu(menu).scroller;
+  setupTouchFeedback();
 }
 
 function popMenu(menu) {
@@ -38,6 +84,7 @@ function popMenu(menu) {
   menu[""].scroll = scrolls.pop() | 0;
   const m = E.showMenu(menu);
   menuScroller = m.scroller;
+  setupTouchFeedback();
   return m;
 }
 

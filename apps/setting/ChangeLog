@@ -96,3 +96,4 @@ of 'Select Clock'
 0.84: Add 'Haptic Strength' option for 2v29.14 or higher
       Rename Alerts -> Sound/Vibration
       Ensure themes include bgW/fgW in readiness for Bangle.js 2v30
+0.85: Add touch feedback for menu items (highlight on touch, clear on scroll)
