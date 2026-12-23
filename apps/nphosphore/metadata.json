@@ -1,0 +1,51 @@
+{
+  "id": "nphosphore",
+  "name": "Phosphore by Norulab",
+  "shortName": "Phosphore",
+  "version": "0.01",
+  "type": "clock",
+  "icon": "app.png",
+  "author": "Norulab",
+  "description": "Oscilloscope-inspired clock with a live Lissajous curve, adjustable colours, data and wake animation.",
+  "tags": "clock",
+  "allow_emulator": true,
+  "supports": [
+    "BANGLEJS",
+    "BANGLEJS2"
+  ],
+  "storage": [
+    {
+      "name": "nphosphore.app.js",
+      "url": "app.js"
+    },
+    {
+      "name": "nphosphore.settings.js",
+      "url": "settings.js"
+    },
+    {
+      "name": "nphosphore.img",
+      "url": "app-icon.js",
+      "evaluate": true
+    }
+  ],
+  "data": [
+    {
+      "name": "nphosphore.json"
+    }
+  ],
+  "readme": "README.md",
+  "screenshots": [
+    {
+      "url": "screenshot.png"
+    },
+    {
+      "url": "screenshot-banglejs1.png"
+    },
+    {
+      "url": "ambient.png"
+    },
+    {
+      "url": "ambient-banglejs1.png"
+    }
+  ]
+}
