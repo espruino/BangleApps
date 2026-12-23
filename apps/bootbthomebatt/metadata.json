@@ -2,7 +2,7 @@
   "id": "bootbthomebatt",
   "name": "BLE BTHome Battery Service",
   "shortName": "BTHome Battery Service",
-  "version": "0.01",
+  "version": "0.02",
   "author": "deirdreobyrne",
   "description": "Broadcasts battery remaining over bluetooth using the BTHome protocol - makes for easy integration with Home Assistant.\n",
   "icon": "bluetooth.png",

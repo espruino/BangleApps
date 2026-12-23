@@ -1,1 +1,2 @@
 0.01: Initial release.
+0.02: Stop boot code leaking its variable and function into the global scope
