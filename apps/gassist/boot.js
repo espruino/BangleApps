@@ -1,5 +1,6 @@
+{
 // load settings
-var settings = Object.assign({
+const settings = Object.assign({
   enableTap: true
 }, require("Storage").readJSON("gassist.json", true) || {});
 
@@ -16,6 +17,4 @@ if (settings.enableTap) {
     }
   });
 }
-
-// clear variable
-settings = undefined;
+}
