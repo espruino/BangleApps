@@ -1,4 +1,5 @@
-var Storage = Storage || require("Storage");
+{
+const Storage = require("Storage");
 Bangle.on("lock", locked => {
   if(locked){
     load("powersave.screen.js");
@@ -18,3 +19,4 @@ E.on("init", () => {
     });
   }
 });
+}
