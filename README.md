@@ -40,7 +40,7 @@ easily distinguish between file types, we use the following:
 * `appid.wid.js` is JS code for [widgets](https://www.espruino.com/Bangle.js+Widgets)
 * `appid.clkinfo.js` is JS code for a [clock info](https://www.espruino.com/Bangle.js+Clock+Info)
 * `appid.settings.js` is JS code for [the settings menu](https://www.espruino.com/Bangle.js+App+Settings)
-* `appid.boot.js` is JS code that automatically gets run at boot time
+* `appid.boot.js` is JS code that automatically gets run at boot time. This runs in the global scope so should define any variables in a block like `{ let myvar = ... }` unless they're absolutely required to be global, to avoid them 'leaking' out to other Bangle.js apps.
 * `appid.json` is used for JSON settings for an app
 
 ## Developing your own app
