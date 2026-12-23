@@ -6,6 +6,7 @@
   "icon": "app.png",
   "readme": "README.md",
   "supports" : ["BANGLEJS2"],
+  "allow_emulator": true,
   "type": "clock",
   "tags": "clock",
   "storage": [

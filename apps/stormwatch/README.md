@@ -8,4 +8,6 @@ open-meteo.com, so no further setup is neccessary. (Thanks for great service!)
 Use "mylocation" application to set up location. Be aware that your
 location will be transmitted to open-meteo.com.
 
+![](app.png)
+
 Written by: [Pavel Machek](https://github.com/pavelmachek)
