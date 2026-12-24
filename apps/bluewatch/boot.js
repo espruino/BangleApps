@@ -1,3 +1,4 @@
+{
 let blueWatch = require("bluewatch");
 let settings = require("Storage").readJSON("bluewatch.settings.json") || {
   overrideGPS: true
@@ -136,3 +137,4 @@ function saveData() {
 E.on("kill", function () {
   saveData();
 });
+}

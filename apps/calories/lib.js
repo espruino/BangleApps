@@ -1,5 +1,6 @@
 // Calories Module - RKBoss6
 // Since these calculations are quite heavy, boot.js offloads BMR to a cache to avoid calculating every 2 minutes
+{
 let calcAge = function (rawBday) {
   let birth = new Date(rawBday);
   let now = new Date();
@@ -174,3 +175,4 @@ exports.calcCalories = function (healthData, myProfile) {
     bmrCalories: Math.round(bmr * healthData.duration)
   };
 };
+}

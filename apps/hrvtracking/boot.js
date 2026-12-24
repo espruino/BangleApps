@@ -1,3 +1,4 @@
+{
 let dataSaved = require("hrvtracking").getData();
 let settings = require("Storage").readJSON("hrvtracking.settings.json", 1) || {
   startTime: 3 * 60, //minutes
@@ -57,3 +58,4 @@ Bangle.on("GB", e => {
     Bluetooth.println(JSON.stringify({t: "hrv", ts: Math.round(r.timestamp), hrv: r.hrv}));
   });
 });
+}

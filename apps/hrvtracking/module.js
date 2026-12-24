@@ -1,3 +1,4 @@
+{
 let dataSaved = require("Storage").readJSON("hrv.json") || {};
 if (!dataSaved.hrv) dataSaved.hrv = [];
 if (!dataSaved.hrvDailyAverages) dataSaved.hrvDailyAverages = [];
@@ -96,3 +97,4 @@ exports.getRecentData = function () {
     daysTracked: dataSaved.daysTracked
   };
 };
+}
