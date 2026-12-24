@@ -8,7 +8,7 @@
    require("bangturn.picker").show(mins, done)
      mins: the length to start on (minutes)
      done(mins): called once, with the chosen length, when the button or
-     the back arrow is pressed. It doesn't save anything itself; the caller
+     the back arrow is pressed, or on a swipe right. It doesn't save anything itself; the caller
      does (require("bangturn").setMins). Used by app.js (the button menu on the
      idle screen) and settings.js (Settings > Apps > BangTurn). */
 
@@ -89,7 +89,8 @@ exports.show = function (mins, done) {
     if (done) done(Math.max(1, total()));
   }
 
-  Bangle.setUI({ mode: "custom", drag: onDrag, touch: onTouch, btn: finish, back: finish });
+  // a swipe right is the back arrow too (bangturn swipeBack)
+  Bangle.setUI(require("bangturn").swipeBack({ mode: "custom", drag: onDrag, touch: onTouch, btn: finish, back: finish }));
   draw();
   return {
     draw: draw, total: total, cols: cols, finish: finish
