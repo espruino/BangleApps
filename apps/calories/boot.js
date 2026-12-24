@@ -1,4 +1,3 @@
-{
 let myProfile = require("Storage").readJSON("myprofile.json", 1) || {};
 let savedData = require("Storage").readJSON("calories.json", 1) || {};
 let settings = require("Storage").readJSON("calories.settings.json", 1) || {};
@@ -144,4 +143,3 @@ E.on("kill", function () {
 intermittentBMRUpdate();
 
 //test: require("calories").calcBMR(require("Storage").readJSON("myprofile.json",1)||{};)
-}
