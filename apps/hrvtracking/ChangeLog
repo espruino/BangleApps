@@ -1,2 +1,3 @@
 0.01: New app
 0.02: Send HRV readings to Gadgetbridge when it fetches activity data
+0.03: Fix variable leaking in boot (#4341)

@@ -1,4 +1,5 @@
-var dataSaved = require("Storage").readJSON("hrv.json") || {};
+{
+let dataSaved = require("Storage").readJSON("hrv.json") || {};
 if (!dataSaved.hrv) dataSaved.hrv = [];
 if (!dataSaved.hrvDailyAverages) dataSaved.hrvDailyAverages = [];
 if (!dataSaved.daysTracked) dataSaved.daysTracked = 0;
@@ -21,19 +22,19 @@ function isTimestampToday(unixTimestamp) {
 }
 
 function formatDate(date) {
-  var locale = require("locale");
+  let locale = require("locale");
 
-  var timeStr = locale.time(date, 1);
-  var meridianStr = locale.meridian(date);
+  let timeStr = locale.time(date, 1);
+  let meridianStr = locale.meridian(date);
 
-  var monthStr = locale.month(date, 1);
-  var dateStr = monthStr + " " + date.getDate() + ", " + date.getFullYear();
+  let monthStr = locale.month(date, 1);
+  let dateStr = monthStr + " " + date.getDate() + ", " + date.getFullYear();
 
   return dateStr + ", " + timeStr + " " + meridianStr;
 }
 
 function trimData() {
-  var currentData = require("Storage").readJSON("hrv.json") || {};
+  let currentData = require("Storage").readJSON("hrv.json") || {};
 
   currentData.started = dataSaved.started;
 
@@ -96,3 +97,4 @@ exports.getRecentData = function () {
     daysTracked: dataSaved.daysTracked
   };
 };
+}

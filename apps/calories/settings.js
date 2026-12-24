@@ -1,7 +1,7 @@
 (function(back) {
   const FILE = "calories.settings.json";
   // Load settings
-  var settings = Object.assign({
+  let settings = Object.assign({
     calGoal: 500,
     showGoalReached: true,
   }, require('Storage').readJSON(FILE, true) || {});
@@ -10,7 +10,7 @@
     require('Storage').writeJSON(FILE, settings);
   }
 
-  var menu={
+  let menu={
     "" : { "title" : "Calories" },
     "< Back" : () => back(),
     'Show Goal Reached Notification?': {

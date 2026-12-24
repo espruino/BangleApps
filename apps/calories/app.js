@@ -1,14 +1,14 @@
-var Layout = require("Layout");
+let Layout = require("Layout");
 g.clear();
-var calData = global.calories;
-var storedData = require("Storage").readJSON("calories.json", 1);
-var settings = require("Storage").readJSON("calories.settings.json", 1) || {
+let calData = global.calories;
+let storedData = require("Storage").readJSON("calories.json", 1);
+let settings = require("Storage").readJSON("calories.settings.json", 1) || {
   calGoal: 500,
 };
-var goal = settings.calGoal;
-var pageActive = 1;
+let goal = settings.calGoal;
+let pageActive = 1;
 //0=total, 1=active,2=bmr
-var dataOnDayDisp = 0;
+let dataOnDayDisp = 0;
 function renderActive(l) {
   g.setFont("Vector", 25)
     .setFontAlign(0, 0)
@@ -56,10 +56,10 @@ function getDateStr(date) {
   return `${month} ${day} ${year}`;
 }
 function drawCalIconMeter(l) {
-  var col = "#f00";
+  let col = "#f00";
   // Ensure goal is a positive, non-zero value to avoid division by zero / Infinity
-  var safeGoal = goal && goal > 0 ? goal : 1;
-  var prog = calData.activeCaloriesBurned / safeGoal;
+  let safeGoal = goal && goal > 0 ? goal : 1;
+  let prog = calData.activeCaloriesBurned / safeGoal;
   if (prog > 0.6) col = "#FC6A03";
   if (prog > 0.8) col = "#ff0";
   if (prog > 0.95) col = "#0f0";
@@ -79,7 +79,7 @@ function drawCalIconMeter(l) {
 Bangle.loadWidgets();
 Bangle.drawWidgets();
 
-var pg1Layout = new Layout(
+let pg1Layout = new Layout(
   {
     type: "v",
     c: [
@@ -161,7 +161,7 @@ var pg1Layout = new Layout(
 );
 pg1Layout.update(); // work out positions
 
-var pg2Layout = new Layout(
+let pg2Layout = new Layout(
   {
     type: "v",
     c: [
@@ -309,7 +309,7 @@ function updateDayDisp() {
   }
 }
 function updateLabels() {
-  var locale = require("locale");
+  let locale = require("locale");
   pg2Layout.day1Ago.label = locale.dow(new Date(Date.now() - 86400000 * 1), 1);
   pg2Layout.day2Ago.label = locale.dow(new Date(Date.now() - 86400000 * 2), 1);
   pg2Layout.day3Ago.label = locale.dow(new Date(Date.now() - 86400000 * 3), 1);
