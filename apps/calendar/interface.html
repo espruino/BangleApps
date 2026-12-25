@@ -31,15 +31,11 @@ function readFile(input) {
       const icalText = reader.result.substring(reader.result.indexOf("BEGIN:VCALENDAR")); // remove html before data
       const jCalData = ICAL.parse(icalText);
       const comp = new ICAL.Component(jCalData);
-      const vtz = comp.getFirstSubcomponent('vtimezone');
-      const tz = vtz != null ? new ICAL.Timezone(vtz) : null;
+      comp.getAllSubcomponents('vtimezone').forEach(vtz => ICAL.TimezoneService.register(vtz));
 
       // Fetch the VEVENT part
       comp.getAllSubcomponents('vevent').forEach(vevent => {
         const event = new ICAL.Event(vevent);
-        if (tz != null) {
-          event.startDate.zone = tz;
-        }
         holidays = holidays.filter(holiday => !sameDay(new Date(holiday.date), event.startDate.toJSDate())); // remove if already exists
 
         const holiday = eventToHoliday(event);
