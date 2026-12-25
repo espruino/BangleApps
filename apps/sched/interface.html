@@ -39,15 +39,14 @@ function readFile(input) {
       const icalText = reader.result.substring(reader.result.indexOf("BEGIN:VCALENDAR")); // remove html before data
       const jCalData = ICAL.parse(icalText);
       const comp = new ICAL.Component(jCalData);
-      const vtz = comp.getFirstSubcomponent('vtimezone');
-      const tz = vtz != null ? new ICAL.Timezone(vtz) : null;
+      comp.getAllSubcomponents('vtimezone').forEach(vtz => ICAL.TimezoneService.register(vtz));
 
       // Fetch the VEVENT part
       comp.getAllSubcomponents('vevent').forEach(vevent => {
         event = new ICAL.Event(vevent);
         const exists = alarms.some(alarm => alarm.id === event.uid);
 
-        const alarm = eventToAlarm(event, tz, offsetMinutes*60*1000);
+        const alarm = eventToAlarm(event, offsetMinutes*60*1000);
         renderAlarm(alarm, exists);
 
         if (exists) {
@@ -92,10 +91,7 @@ function getAlarmDefaults() {
   };
 }
 
-function eventToAlarm(event, tz, offsetMs) {
-  if (tz != null) {
-    event.startDate.zone = tz;
-  }
+function eventToAlarm(event, offsetMs) {
   const dateOrig = event.startDate.toJSDate();
   const date = offsetMs ? new Date(dateOrig - offsetMs) : dateOrig;
 
