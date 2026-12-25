@@ -2,7 +2,7 @@
     const storage = require('Storage');
     // Load existing settings or initialize defaults
     let settings = storage.readJSON('setting.json') || {};
-    settings.disablePowerSaving = settings.disablePowerSaving || false; // Default to false if not set
+    settings.disablePowerSaving = settings.disablePowerSaving !== false; // On if not set, as in app.js
 
     function saveSettings() {
         storage.write('setting.json', settings);
