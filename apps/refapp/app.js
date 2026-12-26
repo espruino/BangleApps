@@ -28,6 +28,8 @@
   var buttonWatch;
   var inSettings = false;
   var page = "clock";
+  var selectedPenalty = -1;
+  var penaltyFooter = 36;
   var scores = [0, 0];
   var teamNames = [settings.a || "Team A", settings.b || "Team B"];
   var sets = [0, 0];
@@ -254,19 +256,25 @@
   }
 
   function drawPenaltyPicker() {
-    if (lastScreen === "penalties") return;
-    lastScreen = "penalties";
+    var screen = "penalties/" + selectedPenalty;
+    if (lastScreen === screen) return;
+    lastScreen = screen;
     var width = g.getWidth();
-    var rowHeight = g.getHeight() / penaltyTypes.length;
+    var footerTop = g.getHeight() - penaltyFooter;
+    var rowHeight = footerTop / penaltyTypes.length;
     g.reset().setBgColor(BACKGROUND).clear().setColor(FOREGROUND);
     g.setFontAlign(0, 0);
     penaltyTypes.forEach(function (type, index) {
       var centerY = (index + 0.5) * rowHeight;
-      g.setFont("Vector", 17);
-      g.drawString(labelThatFits(type.name, width - 12), width / 2, centerY - 13);
-      g.setFont("Vector", 24).drawString(formatTime(type.seconds), width / 2, centerY + 10);
+      if (index === selectedPenalty) g.drawRect(3, index * rowHeight + 2, width - 4, (index + 1) * rowHeight - 2);
+      g.setFont("Vector", 16);
+      g.drawString(labelThatFits(type.name, width - 16), width / 2, centerY - 10);
+      g.setFont("Vector", 20).drawString(formatTime(type.seconds), width / 2, centerY + 9);
       if (index) g.drawLine(15, index * rowHeight, width - 16, index * rowHeight);
     });
+    if (selectedPenalty >= 0) g.drawRect(8, footerTop + 4, width - 9, g.getHeight() - 3);
+    g.setFont("Vector", 18).drawString(selectedPenalty >= 0 ? "Start penalty" : "Choose penalty",
+      width / 2, footerTop + 19);
     g.flip();
   }
 
@@ -378,9 +386,13 @@
       return;
     }
     if (page === "penalties") {
-      var selected = Math.floor(point.y * penaltyTypes.length / g.getHeight());
-      if (penaltyTypes[selected]) addPenalty(penaltyTypes[selected], getTime());
-      page = "clock";
+      var footerTop = g.getHeight() - penaltyFooter;
+      if (point.y < footerTop) {
+        selectedPenalty = Math.floor(point.y * penaltyTypes.length / footerTop);
+      } else if (selectedPenalty >= 0 && point.x >= 8 && point.x < g.getWidth() - 8) {
+        addPenalty(penaltyTypes[selectedPenalty], getTime());
+        page = "clock";
+      }
       draw();
       return;
     }
@@ -433,7 +445,10 @@
     lastSwipeAt = now;
     if (page === "clock") {
       if (horizontal < 0) page = "score";
-      else if (penaltyTypes.length) page = "penalties";
+      else if (penaltyTypes.length) {
+        selectedPenalty = -1;
+        page = "penalties";
+      }
     }
     else if ((page === "score" && horizontal > 0) || (page === "penalties" && horizontal < 0)) page = "clock";
     draw();

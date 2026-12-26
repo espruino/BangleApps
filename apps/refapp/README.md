@@ -14,7 +14,7 @@ Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
 | --- | --- |
 | Start or pause the clock and all active penalties | Press the side button once. |
 | Open the scoreboard | Swipe left from the clock. In basketball and rugby, tap the bottom of the scoreboard to choose the value of **+** and **−**. |
-| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right from the clock and pick one. |
+| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right, choose a penalty and tap **Start penalty**. |
 | Cancel a penalty | Hold its countdown. Four quick presses cancel all active penalties. |
 | Reset the match | Open the gear menu, then choose **Reset match → Reset**. Saved settings are kept. |
 
