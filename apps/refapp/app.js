@@ -170,8 +170,10 @@
     // Balance the empty space inside the two outside digit slots.
     var edgeBalance = (g.stringWidth(time.charAt(0)) -
       g.stringWidth(time.charAt(time.length - 1))) / 4;
-    var x = (width - totalWidth) / 2 + edgeBalance;
-    var y = Math.round(height / 2);
+    // Match the visible glyph bounds on the Bangle.js 2 vector font.
+    var opticalOffset = Math.round(font / 22);
+    var x = (width - totalWidth) / 2 + edgeBalance + opticalOffset;
+    var y = Math.round(height / 2) + opticalOffset;
     for (var index = 0; index < time.length; index++) {
       var character = time.charAt(index);
       var slot = character === ":" ? separatorWidth : digitWidth;
