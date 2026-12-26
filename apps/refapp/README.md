@@ -1,9 +1,36 @@
 # Whistle
 
-A configurable referee clock and scoreboard for Bangle.js 2. Install Whistle
-with the App Loader's upload button. Then open Whistle under **My Apps** to
-choose a sport and edit the settings. The watch also offers sport, time and penalty settings under
-**Settings → Apps → Whistle**. Reopen Whistle to use saved settings.
+Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
+
+## Quick start
+
+1. Connect your watch in the App Loader and use the upload arrow next to **Whistle**.
+2. On your phone, open **My Apps**, select the interface icon next to Whistle and save your sport and team names. On the watch, tap the gear to change the sport, durations and vibration options.
+3. Open Whistle on the watch. Press the side button to start the clock, or tap **+** and **−** to score in volleyball.
+
+## Watch controls
+
+| To… | Do this |
+| --- | --- |
+| Start or pause the clock and all active penalties | Press the side button once. |
+| Open the scoreboard | Swipe left from the clock. In basketball and rugby, tap the bottom of the scoreboard to choose the value of **+** and **−**. |
+| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right from the clock and pick one. |
+| Cancel a penalty | Hold its countdown. Four quick presses cancel all active penalties. |
+| Reset the match | Open the gear menu, then choose **Reset match → Reset**. Saved settings are kept. |
+
+## Half-time, periods and sets
+
+- **Handball, futsal, basketball and hockey.** The clock stops at zero. Tap **Next half**, **Next quarter** or **Next period** at the top. Press the side button when play resumes.
+- **Football and rugby.** The clock keeps running past regulation time. Press the side button when the half ends, then tap **Next half** and start the clock again at kick-off.
+- **Volleyball.** The scoreboard shows the set number, sets won and the point target. When a team reaches the target with a two-point lead, tap **Next set** to confirm and reset rally points. Tap **Finish match** when a team wins the final set.
+
+Basketball shows **Overtime** when the score is tied at the end of regulation or an overtime period.
+
+## Settings and sport presets
+
+In **My Apps** you can change team names, period lengths, scoring increments and up to three timed penalties. Penalty names are optional. Set a duration to **0 seconds** to disable that entry.
+
+Reopen Whistle to use saved rule changes. Closing the app ends the current match and clears its scores and timers.
 
 | Sport | Default match format | Scoring and timed penalties |
 | --- | --- | --- |
@@ -17,31 +44,7 @@ choose a sport and edit the settings. The watch also offers sport, time and pena
 | Futsal | 2 × 20 min | Goals; 2-minute team reduction |
 | Custom | Configurable periods and clock mode | Configurable points and up to three timed penalties |
 
-## On the watch
-
-- Tap the gear in the upper-left corner of the start screen to open settings.
-  Rule changes are applied immediately before a match and on reopening during a match.
-  Choose **Reset match → Reset** to start a fresh match with your saved settings.
-- Press the side button once to start or pause the game clock and all penalties.
-- For countdown sports, the clock stops at zero. Tap **Next half**, **Next quarter**
-  or **Next period** at the top, then press the side button to start the new segment.
-  Football and rugby keep running after the nominal end. Pause with the side button
-  when the referee ends the half, then tap **Next half**. Interval breaks are manual.
-  Basketball offers **Overtime** if scores are tied at the end of regulation or an overtime period.
-- Swipe left for the scoreboard. Tap the footer to cycle point values in multi-value sports.
-  In volleyball, the footer shows the current set, sets won and the point target.
-  When a team wins the set, tap **Next set** to confirm it and reset rally points.
-  Tap **Finish match** when a team wins the final set.
-- Swipe right from the clock to pick a timed penalty. A double press starts the
-  first enabled penalty. Hold an individual countdown to cancel it, or press four
-  times quickly to cancel all penalties.
-- Penalties use elapsed game time and can expire in a different order than they were added.
-
-These are senior rulebook presets. Local competitions may use different rules.
-The referee still decides when play stops or a penalty ends early. The app does
-not automate shot clocks, possession, cards without timers, shootouts, or
-goal-dependent releases. Closing the app ends the current match and clears its
-score, clocks and penalties. Saved preferences are retained.
+These presets follow senior rules. Adjust them for local competitions. Shot clocks, shootouts and goal-dependent penalty releases are handled by the referee.
 
 ## Rule sources
 
