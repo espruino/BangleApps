@@ -38,21 +38,16 @@ document.body.innerHTML = `<main class="container grid-sm">
     <label class="form-checkbox">
       <input id="buzz-game" type="checkbox"><i class="form-icon"></i> Vibrate at the end of a period or set
     </label>
-    <button id="save" class="btn btn-primary" type="submit">Install Whistle</button>
+    <button id="save" class="btn btn-primary" type="submit" disabled>Save settings</button>
   </form>
   <p id="status" role="status"></p>
 </main>`;
 
-const installed = document.body.dataset.mode === "installed";
 const field = id => document.getElementById(id);
 const form = field("setup");
 const save = field("save");
-const status = field("status");
+const statusText = field("status");
 const settingsFile = "refapp.settings.json";
-if (installed) {
-  save.textContent = "Save settings";
-  save.disabled = true;
-}
 
 Object.keys(refProfiles).filter(id => id !== "custom").concat("custom").forEach(id => {
   field("sport").add(new Option(refProfiles[id].name, id));
@@ -157,16 +152,12 @@ form.addEventListener("submit", event => {
   const content = JSON.stringify(settings).replace(/[^\x20-\x7e]/g, character =>
     "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0")
   );
-  if (!installed) {
-    sendCustomizedApp({ storage: [{ name: settingsFile, content }] });
-    return;
-  }
   save.disabled = true;
-  status.textContent = "Saving…";
+  statusText.textContent = "Saving…";
   Util.writeStorage(settingsFile, content, () => {
     Util.readStorage(settingsFile, saved => {
       save.disabled = false;
-      status.textContent = saved === content
+      statusText.textContent = saved === content
         ? "Settings saved. Reopen Whistle on the watch."
         : "Could not verify settings on the watch.";
     });

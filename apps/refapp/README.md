@@ -1,8 +1,8 @@
 # Whistle
 
-A configurable referee clock and scoreboard for Bangle.js 2. Choose a sport
-during custom installation or edit the settings later from **My Apps** in the
-App Loader. The watch also offers sport, time and penalty settings under
+A configurable referee clock and scoreboard for Bangle.js 2. Install Whistle
+with the App Loader's upload button. Then open Whistle under **My Apps** to
+choose a sport and edit the settings. The watch also offers sport, time and penalty settings under
 **Settings → Apps → Whistle**. Reopen Whistle to use saved settings.
 
 | Sport | Default match format | Scoring and timed penalties |

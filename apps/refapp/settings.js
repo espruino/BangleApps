@@ -1,6 +1,6 @@
 (function (back, resetMatch) {
   var storage = require("Storage");
-  var profiles = require("refapp.profiles").profiles;
+  var profiles = require("refappprofiles").profiles;
   var file = "refapp.settings.json";
   var settings = storage.readJSON(file, true) || {};
   var sports = Object.keys(profiles);

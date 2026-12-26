@@ -2,7 +2,7 @@
   var PRESS_GAP_MS = 550;
   var storage = require("Storage");
   var settings = storage.readJSON("refapp.settings.json", true) || {};
-  var profiles = require("refapp.profiles").profiles;
+  var profiles = require("refappprofiles").profiles;
   var profile = profiles[settings.sport] || profiles.football;
   var setTarget = settings.setTarget >= 2 && settings.setTarget <= 99 ? settings.setTarget : profile.setTarget;
   var decidingTarget = settings.decidingTarget >= 2 && settings.decidingTarget <= 99 ? settings.decidingTarget : profile.decidingTarget;
