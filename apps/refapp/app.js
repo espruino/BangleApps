@@ -8,7 +8,7 @@
   var decidingTarget = settings.decidingTarget >= 2 && settings.decidingTarget <= 99 ? settings.decidingTarget : profile.decidingTarget;
   var setsToWin = settings.setsToWin >= 1 && settings.setsToWin <= 5 ? settings.setsToWin : profile.setsToWin;
   var BACKGROUND = "#000000";
-  var FOREGROUND = "#aaaaaa";
+  var FOREGROUND = "#ffffff";
   var SETTINGS_AREA = 38;
   var gameMinutes = settings.minutes >= 1 && settings.minutes <= 90 ? Math.round(settings.minutes) : profile.minutes;
   var periods = settings.periods >= 1 && settings.periods <= 9 ? Math.round(settings.periods) : profile.periods;
@@ -108,13 +108,8 @@
     var width = g.getWidth();
     var height = g.getHeight();
     g.reset().setBgColor(BACKGROUND).clear().setColor(FOREGROUND);
-    g.setFontAlign(0, 0).setFont("Vector", 76);
-    var textWidth = g.stringWidth(gameTime);
-    if (textWidth > width - 6) {
-      g.setFont("Vector", Math.floor(76 * (width - 6) / textWidth));
-    }
-    var gameY = height / 2;
-    g.drawString(gameTime, width / 2, gameY);
+    g.setFontAlign(0, 0);
+    drawClockTime(gameTime, width, height);
     drawSettingsIcon();
     if (ready) {
       g.setFont("Vector", 19).drawString(period < periods ? profile.next || "Next period" : "Overtime",
@@ -147,6 +142,42 @@
       penaltyCells.push({ x: x - cellWidth / 2, y: top, w: cellWidth, h: rowHeight });
     });
     g.flip();
+  }
+
+  function drawClockTime(time, width, height) {
+    function measureDigits() {
+      var widest = 0;
+      for (var digit = 0; digit < 10; digit++) {
+        widest = Math.max(widest, g.stringWidth(String(digit)));
+      }
+      return widest;
+    }
+
+    var font = 72;
+    var available = width - 24;
+    g.setFont("Vector", font);
+    var digitWidth = measureDigits();
+    var separatorWidth = g.stringWidth(":");
+    var totalWidth = digitWidth * (time.length - 1) + separatorWidth;
+    if (totalWidth > available) {
+      font = Math.floor(font * available / totalWidth);
+      g.setFont("Vector", font);
+      digitWidth = measureDigits();
+      separatorWidth = g.stringWidth(":");
+      totalWidth = digitWidth * (time.length - 1) + separatorWidth;
+    }
+
+    // Balance the empty space inside the two outside digit slots.
+    var edgeBalance = (g.stringWidth(time.charAt(0)) -
+      g.stringWidth(time.charAt(time.length - 1))) / 4;
+    var x = (width - totalWidth) / 2 + edgeBalance;
+    var y = Math.round(height / 2);
+    for (var index = 0; index < time.length; index++) {
+      var character = time.charAt(index);
+      var slot = character === ":" ? separatorWidth : digitWidth;
+      g.drawString(character, Math.round(x + slot / 2), y);
+      x += slot;
+    }
   }
 
   function drawSettingsIcon() {
@@ -197,22 +228,24 @@
     }
     scores.forEach(function (score, team) {
       var top = team * rowHeight;
-      var buttonY = top + 44;
-      g.setFont("Vector", 40);
-      g.drawString("-", scoreButtonWidth / 2, buttonY);
-      g.drawString("+", width - scoreButtonWidth / 2, buttonY);
+      var buttonY = Math.round(top + rowHeight * 0.64);
+      var left = Math.round(scoreButtonWidth / 2);
+      var right = width - 1 - left;
+      g.fillRect(left - 9, buttonY - 1, left + 9, buttonY + 1);
+      g.fillRect(right - 9, buttonY - 1, right + 9, buttonY + 1);
+      g.fillRect(right - 1, buttonY - 9, right + 1, buttonY + 9);
       var name = teamNames[team];
       var nameSpace = width - (team === 0 && profile.setTarget ? 2 * SETTINGS_AREA : 12);
       g.setFont("Vector", 18);
-      g.drawString(labelThatFits(name, nameSpace), width / 2, top + 13);
-      g.setFont("Vector", 52);
+      g.drawString(labelThatFits(name, nameSpace), width / 2, top + 16);
+      g.setFont("Vector", 48);
       var scoreText = String(score);
       var availableWidth = width - 2 * scoreButtonWidth - 4;
       var textWidth = g.stringWidth(scoreText);
       if (textWidth > availableWidth) {
-        g.setFont("Vector", Math.max(1, Math.floor(52 * availableWidth / textWidth)));
+        g.setFont("Vector", Math.max(1, Math.floor(48 * availableWidth / textWidth)));
       }
-      g.drawString(scoreText, width / 2, buttonY);
+      g.drawString(scoreText, width / 2, buttonY + 3);
     });
     if (profile.setTarget) drawSettingsIcon();
     g.flip();
