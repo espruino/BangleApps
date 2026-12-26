@@ -1,7 +1,7 @@
 {
   "id": "refapp",
   "name": "Whistle",
-  "version": "0.06",
+  "version": "0.07",
   "author": "joon",
   "description": "Multisport referee timer, scoreboard and configurable parallel penalties.",
   "icon": "app.png",
