@@ -1,0 +1,21 @@
+{
+  "id": "sleepstages",
+  "name": "Sleep Stages",
+  "version": "0.01",
+  "author": "KTibow",
+  "description": "Records your night with the heart rate sensor and accelerometer, then shows when you fell asleep and woke, a chart of your light, deep and REM sleep, and how your sleep length and heart rate compare with your usual, all on the watch.",
+  "icon": "app.png",
+  "type": "app",
+  "tags": "tool,health",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "screenshots": [{"url": "screenshot_night.png"}, {"url": "screenshot_night_dark.png"}, {"url": "screenshot_recording.png"}],
+  "storage": [
+    {"name": "sleepstages.app.js", "url": "app.js"},
+    {"name": "sleepstages.img", "url": "app-icon.js", "evaluate": true}
+  ],
+  "data": [
+    {"name": "sleepstages.json"},
+    {"name": "sleepstages.rec"}
+  ]
+}
