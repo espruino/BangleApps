@@ -1,0 +1,38 @@
+{
+  "id": "bingobanko",
+  "name": "BingoBanko Caller",
+  "shortName": "BingoBanko",
+  "version": "0.01",
+  "author": "Motiinno",
+  "description": "Called bingo numbers live on your watch. Enter the 6-digit code from play.motiinno.com (the same code as the big screen for phones and TVs). Needs Android with Bangle.js Gadgetbridge and internet access turned on.",
+  "icon": "app.png",
+  "tags": "tool,game,bluetooth",
+  "supports": [
+    "BANGLEJS2"
+  ],
+  "readme": "README.md",
+  "allow_emulator": false,
+  "storage": [
+    {
+      "name": "bingobanko.app.js",
+      "url": "app.js"
+    },
+    {
+      "name": "bingobanko.img",
+      "url": "app-icon.js",
+      "evaluate": true
+    },
+    {
+      "name": "bingobanko.sprog.json",
+      "url": "sprog.json"
+    }
+  ],
+  "data": [
+    {
+      "name": "bingobanko.json"
+    }
+  ],
+  "dependencies": {
+    "android": "app"
+  }
+}
