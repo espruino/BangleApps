@@ -14,7 +14,7 @@ Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
 | --- | --- |
 | Start or pause the clock and all active penalties | Press the side button once. |
 | Open the scoreboard | Swipe left from the clock. In basketball and rugby, tap the bottom of the scoreboard to choose the value of **+** and **−**. |
-| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right, choose a penalty and tap **Start penalty**. |
+| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right and tap the middle of the penalty row to add it immediately. |
 | Cancel a penalty | Hold its countdown. Four quick presses cancel all active penalties. |
 | Reset the match | Open the gear menu, then choose **Reset match → Reset**. Saved settings are kept. |
 
@@ -28,7 +28,7 @@ Basketball shows **Overtime** when the score is tied at the end of regulation or
 
 ## Settings and sport presets
 
-In **My Apps** you can change team names, period lengths, scoring increments and up to three timed penalties. Penalty names are optional. Set a duration to **0 seconds** to disable that entry.
+In **My Apps** you can change team names, period lengths, scoring increments and up to three timed penalties. Penalty names are optional. Set a duration to **0 seconds** to disable that entry. On the watch, tap the center of the value editor to confirm the new duration.
 
 Reopen Whistle to use saved rule changes. Closing the app ends the current match and clears its scores and timers.
 

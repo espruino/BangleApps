@@ -8,3 +8,4 @@
 0.08: Use the standard app upload, include the local profile module, and make the store icon transparent.
 0.09: Center the match clock with fixed digit spacing and align the scoreboard controls.
 0.10: Confirm the selected timed penalty before adding it.
+0.11: Use the new settings icon and explain how to add a penalty with one tap.
