@@ -1,7 +1,7 @@
 {
     "id": "gallery",
     "name": "Gallery",
-    "version": "0.04",
+    "version": "0.05",
     "author": "bruceblore",
     "description": "A gallery that lets you view images uploaded with the IDE (see README)",
     "readme": "README.md",

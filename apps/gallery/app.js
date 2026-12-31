@@ -16,7 +16,7 @@ let angle = 0;              // Store the angle of rotation
 let image;                  // Cache the image here because we access it in multiple places
 
 let appsettings = storage.readJSON('setting.json') || {};
-let disablePowerSaving = appsettings.disablePowerSaving || true; // Default to false if not set
+let disablePowerSaving = appsettings.disablePowerSaving !== false; // On unless it was turned off in the settings
 
 function drawMenu() {
     Bangle.removeListener('touch', drawMenu);   // We no longer want touching to reload the menu
