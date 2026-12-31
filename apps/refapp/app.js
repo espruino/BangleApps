@@ -318,7 +318,8 @@
       var count = pressCount;
       pressCount = 0;
       if (count === 2) {
-        addPenalty(penaltyTypes[0], now);
+        if (penaltyTypes.length > 1) page = "penalties";
+        else addPenalty(penaltyTypes[0], now);
       } else if (count === 1) {
         if (gameStartedAt !== undefined) {
           gameElapsed = elapsedAt(now);
