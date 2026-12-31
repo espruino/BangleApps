@@ -2,6 +2,18 @@
 
 Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
 
+## On the watch
+
+| Match clock | Scoreboard | Active penalties |
+| :---: | :---: | :---: |
+| ![Match clock at 30:00](screenshots/match-clock.png) | ![Scoreboard with plus and minus controls](screenshots/scoreboard.png) | ![Four penalty countdowns below the clock](screenshots/active-penalties.png) |
+| Press the side button to start or pause. | Swipe left and tap **+** or **−** to adjust the score. | Each penalty has its own countdown. Hold one to cancel it. |
+
+| Settings | Sport selection |
+| :---: | :---: |
+| ![Whistle settings menu](screenshots/settings.png) | ![Sport preset menu](screenshots/sport-selection.png) |
+| Tap the gear to change settings or reset the match. | Open **Sport** to choose a preset or **Custom**. |
+
 ## Quick start
 
 1. Connect your watch in the App Loader and use the upload arrow next to **Whistle**.
