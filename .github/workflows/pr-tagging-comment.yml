@@ -34,7 +34,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: pr-tags
-          path: tags.json
+          path: ${{ runner.temp }}/pr-tags
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -44,4 +44,4 @@ jobs:
           REPO: ${{ github.repository }}
           # the commit that part 1 ran on
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: node bin/pr-tag.js post tags.json
+        run: node bin/pr-tag.js post "${RUNNER_TEMP}/pr-tags/tags.json"
