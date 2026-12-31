@@ -1,7 +1,7 @@
 { "id": "nyecountdown",
   "name": "A countdown to New Year's Eve",
   "shortName":"NYE Countdown",
-  "version":"0.01",
+  "version":"0.02",
   "author": "akodiat",
   "description": "Displays number of seconds until next year",
   "icon": "icon.png",

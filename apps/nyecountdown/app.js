@@ -1,28 +1,24 @@
-// Load fonts
-require("Font7x11Numeric7Seg").add(Graphics);
-// X/Y are the position of the bottom right of the HH:MM text - make it central!
-const X = g.getWidth()/2 + 45,
-      Y = g.getHeight()/2 + 20;
-
 function draw() {
   // work out how to display the current time
-  
+
   var d = new Date();
-  
+
   var clock = require("locale").time(d, 1 /*omit seconds*/);
-  
-  const nextYear = d.getFullYear()+1; 
-  
-  const nye = new Date(`${nextYear}-01-01`); 
+
+  const nextYear = d.getFullYear()+1;
+
+  const nye = new Date(`${nextYear}-01-01`);
 
   const diff = Math.floor((nye-d)/1000);
-  
+
   // Reset the state of the graphics library
   g.reset();
- 
-  g.setFontAlign(1,1); // align bottom right
-  g.drawString(`${diff} seconds until ${nextYear}`,  X, Y, true);
- 
+
+  g.setFontAlign(0, 0); // centre-align text
+  g.setFont("6x8", 3); // double-size font
+
+  g.drawString(`${diff}s\n until\n${nextYear}`,  g.getWidth() / 2, g.getHeight() / 2, true);
+
 }
 
 // Clear the screen once, at startup
