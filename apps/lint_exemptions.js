@@ -1066,5 +1066,12 @@ module.exports = {
     "rules": [
       "no-cond-assign"
     ]
+  },
+  "apps/refapp/setup.js": {
+    "hash": "cb8201fcdbbc01cb03bd361a90053817f1a2a93165ba5836734312cba7d6c6b3",
+    "rules": [
+      "no-undef",
+      "no-unused-vars"
+    ]
   }
 };
