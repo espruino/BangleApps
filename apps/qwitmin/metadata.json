@@ -1,0 +1,17 @@
+{
+  "id":"qwitmin",
+  "name":"Qwit Minute",
+  "shortName":"Qwit Minute",
+  "version":"0.01",
+  "author":"Norulab",
+  "description":"Take a one-minute break with a single button. Pause, resume or swipe right to reset. A short vibration marks the end.",
+  "icon":"app.png",
+  "tags":"timer,tool,break",
+  "supports":["BANGLEJS2"],
+  "allow_emulator":true,
+  "readme":"README.md",
+  "storage":[
+    {"name":"qwitmin.app.js","url":"app.js"},
+    {"name":"qwitmin.img","url":"app-icon.js","evaluate":true}
+  ]
+}
