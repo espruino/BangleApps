@@ -2,6 +2,18 @@
 
 Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
 
+## On the watch
+
+| Match clock | Scoreboard | Active penalties |
+| :---: | :---: | :---: |
+| ![Match clock at 30:00](screenshots/match-clock.png) | ![Scoreboard with plus and minus controls](screenshots/scoreboard.png) | ![Four penalty countdowns below the clock](screenshots/active-penalties.png) |
+| Press the side button to start or pause. | Swipe left and tap **+** or **−** to adjust the score. | Each penalty has its own countdown. Hold one to cancel it. |
+
+| Settings | Sport selection |
+| :---: | :---: |
+| ![Whistle settings menu](screenshots/settings.png) | ![Sport preset menu](screenshots/sport-selection.png) |
+| Tap the gear to change settings or reset the match. | Open **Sport** to choose a preset or **Custom**. |
+
 ## Quick start
 
 1. Connect your watch in the App Loader and use the upload arrow next to **Whistle**.
@@ -14,7 +26,7 @@ Referee clock, scorekeeper and penalty timers for **Bangle.js 2**.
 | --- | --- |
 | Start or pause the clock and all active penalties | Press the side button once. |
 | Open the scoreboard | Swipe left from the clock. In basketball and rugby, tap the bottom of the scoreboard to choose the value of **+** and **−**. |
-| Add a timed penalty | Press the side button twice for the first enabled penalty, or swipe right and tap the middle of the penalty row to add it immediately. |
+| Add a timed penalty | Press the side button twice. If several penalties are enabled, tap one in the picker. You can also open the picker by swiping right. |
 | Cancel a penalty | Hold its countdown. Four quick presses cancel all active penalties. |
 | Reset the match | Open the gear menu, then choose **Reset match → Reset**. Saved settings are kept. |
 

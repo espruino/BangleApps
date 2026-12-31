@@ -10,7 +10,7 @@
   }
 
   function showSports() {
-    var menu = { "": { title: "Sport" }, "< Back": show };
+    var menu = { "": { title: "Sport", back: show } };
     var current = settings.sport || "football";
     sports.forEach(function (sport) {
       var label = (sport === current ? "> " : "") + profiles[sport].name;
@@ -31,8 +31,7 @@
   function show() {
     var profile = profiles[settings.sport] || profiles.football;
     var menu = {
-      "": { title: "Whistle" },
-      "< Back": back,
+      "": { title: "Whistle", back: back },
       "Sport": showSports,
       "End buzz": {
         value: settings.buzzGame !== false,
