@@ -5,7 +5,9 @@ Fifteen designs for Bangle.js 1 and 2, installed together as a single clock. Eac
 ![Banquise on Bangle.js 2](screenshot.png)
 ![Banquise on Bangle.js 1](screenshot-banglejs1.png)
 
-Select Atelier as the system clock. With the watch unlocked, swipe left for the next design or right for the previous one. The selection survives a restart. In **Settings → Apps → Atelier**, choose a face directly, turn off swipes or disable the five-frame wake animation. The clock redraws every minute and pauses when the display switches off. It uses the system 12/24 hour setting and leaves room for widgets.
+Select Atelier as the system clock. With the watch unlocked, swipe left for the next design or right for the previous one. The selection survives a restart. The clock redraws every minute and pauses when the display switches off. It uses the system 12/24 hour setting and leaves room for widgets.
+
+To keep one design on screen, open **Settings → Apps → Atelier**, choose it under **Face**, then turn **Swipe** off. You can still change designs under **Face**. Turn **Motion** off to skip the five-frame wake animation.
 
 | Design | Reading the time |
 | --- | --- |
@@ -26,5 +28,9 @@ Select Atelier as the system clock. With the watch unlocked, swipe left for the 
 | Ligne de fuite | A road stretching towards a striped sunset |
 
 The illustrations are compact adaptations drawn for these displays. No phone, account or additional module is required after installation.
+
+<a href="https://norulab.com/"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="56" height="56" alt="Norulab"></a>
+
+[Compare all 15 designs in the Atelier gallery](https://norulab.com/en/watch-faces/#atelier-15). The gallery shows the AsteroidOS versions. See the screenshots above for the eight-colour Bangle.js layouts.
 
 Copyright 2026 Norulab. MIT license, as in the repository root.
