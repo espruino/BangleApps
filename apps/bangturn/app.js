@@ -12,9 +12,14 @@
               difference between them
    Swipe right goes back to the clock. The minutes-left widget is hidden.
    - menu:    (idle: Length, Info, Units, GPS log, Use watch GPS; the button goes back)
-              during a walk: Resume, -1 min (offset shown), Cancel walk,
-              Info (GPS via phone/watch, Watch GPS chip on/off, Phone GPS
-              setup check, the apps holding GPS, last fix, battery, GPS log size); back to the countdown
+              in every menu and the length picker a swipe right goes back,
+              like the back arrow (the only swipe besides the one to the clock)
+              during a walk: Resume, -1 min (offset shown), Info, Units,
+              Use watch GPS, Cancel (asks "Cancel walk?" No / Yes first, then
+              goes back to the clock); after a cancel the idle screen says "Button: restore" and the
+              idle menu starts with Restore walk, until the cancelled walk's
+              time would have run out. Info (GPS via phone/watch, Watch GPS chip on/off, Phone GPS
+              setup check, the apps holding GPS, last fix, battery, GPS log and walks kept); back to the countdown
               after 10 s with no input
    Keep the startup alert hook at the bottom (see docs/ARCHITECTURE.md). */
 var bt = require("bangturn");
@@ -32,7 +37,7 @@ var closeTimer;  // pending return to the clock after a walk's countdown ended
    watch's clock this long later (Chris, 2026-11-23), locked or not. Only
    from the idle screen it showed at the end: pressing the button there
    (the idle menu) or tapping to start another walk keeps the app open. */
-var CLOSE_AFTER = 8 * 60000;
+var CLOSE_AFTER = 4 * 60000;
 
 Bangle.loadWidgets();
 // the countdown is on screen, so the minutes-left widget is redundant here
@@ -95,8 +100,18 @@ function tto(km, v) {
 function unitsItem(menu, again, i) {
   menu["Units: " + units] = function () {
     units = bt.setUnits(units == "kph" ? "mph" : "kph");
-    again(i);
+    again(i, menuScroll());
   };
+}
+
+/* The menu on screen (what E.showMenu returned), and how far it's scrolled:
+   a menu drawn again after a toggle opens where it was, not at the top. */
+var menuShown;
+function menuScroll() { return menuShown && menuShown.scroller ? menuShown.scroller.scroll : undefined; }
+function showMenuAt(menu, scroll) {
+  if (scroll !== undefined) menu[""].scroll = scroll;
+  bt.swipeBack(menu[""]); // a swipe right goes back, like the back arrow
+  menuShown = E.showMenu(menu);
 }
 
 function pad(n) { return ("0" + n).substr(-2); }
@@ -140,7 +155,11 @@ function lines(st, now) {
   L.dim = locked ? hms(now, true).substr(5) : "";
   L.nowFull = hms(now, true); // for layout, so HH:MM doesn't move when locked
   if (st.active) L.start = "Start " + hms(bt.startTime(), true);
-  if (!st.active) L.rows.push("Tap to start");
+  if (!st.active) {
+    L.rows.push("Tap to start");
+    // a cancelled walk can still be brought back from the button menu
+    if (bt.undo(now)) L.rows.push("Button: restore");
+  }
   else {
     var sp = speed.get() || {};
     var row = function (a, v) {
@@ -270,19 +289,28 @@ function drawGoal(r, y) {
   g.setFontAlign(1, 0).drawString(r.d, x2 - kw, y).setColor(g.theme.fg);
 }
 
+/* The symbol for a row's leg, centred on (cx, cy): an arrow pointing right
+   for Out, left for Back (the way out, then turned round and coming back).
+   Thick and filled, so it reads at a glance and the same locked. */
+function drawLeg(a, cx, cy) {
+  var d = a == "Back" ? -1 : 1;
+  g.fillRect(cx - d * 9, cy - 1, cx + d * 2, cy + 1)
+    .fillPoly([cx, cy - 7, cx + d * 9, cy, cx, cy + 7]);
+}
+
 /* The walk's rows, in columns so the numbers line up and don't move:
-     Out   5.2 kph   28:45     label, average speed, time to the origin
-     Back  4.9 kph   31:02     (only on the way back, always in this place)
+     ->  5.2 kph   28:45     arrow for the leg, average speed, time to the origin
+     <-  4.9 kph   31:02     (Back: only on the way back, always in this place)
      (o) 5.2  (/) 4.9  -0.3 kph   always the bottom row (see drawGoal)
-   Labels and units are small, the numbers big. The units are the Units
+   The leg is an arrow, not a word (see drawLeg). Units are small, the numbers big. The units are the Units
    setting's: "mph" in place of "kph". */
 function drawRows(rows) {
   var R = Bangle.appRect, y0 = R.y + 77 + TOP, x1 = R.x + 3, x2 = R.x2 - 3;
-  var NUM = 22, LBL = 15, SX = R.x + 76; // speeds end at SX
+  var NUM = 22, SX = R.x + 76; // speeds end at SX
   rows.forEach(function (r) {
     var y = y0 + (r.d ? 2 : r.a == "Back" ? 1 : 0) * 22;
     if (r.d) return drawGoal(r, y);
-    g.setFont("Vector", LBL).setFontAlign(-1, 0).drawString(r.a, x1, y + 1);
+    drawLeg(r.a, x1 + 9, y);
     g.setFont("Vector", NUM).setFontAlign(1, 0).drawString(r.v, SX, y);
     g.setFont("Vector", 12).setFontAlign(-1, 0).drawString(units, SX + 2, y + 2);
     var kx = SX + 5 + g.stringWidth(units); // where the units end
@@ -336,7 +364,12 @@ function tick() {
   draw(st);
   var period = Bangle.isLocked() ? 60000 : 1000;
   clockTimer = setTimeout(clockTick, period - (Date.now() % period) + 20);
-  if (!st.active) return;
+  if (!st.active) {
+    // redraw when the cancelled walk's time runs out (the restore hint goes)
+    var u = bt.undo();
+    if (u) drawTimer = setTimeout(tick, bt.status(undefined, u).remaining + 20);
+    return;
+  }
   drawTimer = setTimeout(tick, (period == 1000 ? st.remaining % 1000 || 1000 : bt.untilMins(st.remaining)) + 20);
 }
 function clockTick() {
@@ -412,29 +445,35 @@ function start() {
 function watchGpsItem(menu, again, i) {
   menu["Use watch GPS: " + (bt.getWatchGps() ? "yes" : "no")] = function () {
     bt.setWatchGps(!bt.getWatchGps());
-    again(i);
+    again(i, menuScroll());
   };
 }
 
 /* Before a walk: set the length (a tap on the idle screen starts it). Back (or the button) returns
    to the idle screen without starting anything. */
-function showIdleMenu(selected) {
+function showIdleMenu(selected, scroll) {
   stopTimers();
   screen = "menu";
   var menu = { "": { title: "BangTurn", back: showMain, selected: selected || 0 } };
+  // a walk cancelled by mistake: first, until its time would have run out
+  var u = bt.undo() ? 1 : 0;
+  if (u) menu["Restore walk"] = function () {
+    if (bt.restore()) alerts.started();
+    showMain();
+  };
   menu["Length: " + bt.getMins() + " min"] = function () { stopMenuTimer(); showPicker(); };
   menu["Info"] = function () { showInfo(); };
-  unitsItem(menu, showIdleMenu, 2);
+  unitsItem(menu, showIdleMenu, 2 + u);
   menu["GPS log: " + (bt.getLog() ? "on" : "off")] = function () {
     bt.setLog(!bt.getLog());
-    showIdleMenu(3);
+    showIdleMenu(3 + u, menuScroll());
   };
-  watchGpsItem(menu, showIdleMenu, 4);
-  E.showMenu(menu);
+  watchGpsItem(menu, showIdleMenu, 4 + u);
+  showMenuAt(menu, scroll);
   startMenuTimer();
 }
 
-function showWalkMenu(selected) {
+function showWalkMenu(selected, scroll) {
   stopTimers();
   screen = "menu";
   var off = bt.read().offset || 0;
@@ -442,13 +481,29 @@ function showWalkMenu(selected) {
   menu["Resume"] = showMain;
   menu["-1 min" + (off ? " (-" + off + ")" : "")] = function () {
     bt.minusOne();
-    if (bt.isActive()) showWalkMenu(1); else showMain();
+    if (bt.isActive()) showWalkMenu(1, menuScroll()); else showMain();
   };
-  menu["Cancel walk"] = function () { bt.cancel(); showMain(); };
   menu["Info"] = function () { showInfo(); };
-  unitsItem(menu, showWalkMenu, 4);
-  watchGpsItem(menu, showWalkMenu, 5);
-  E.showMenu(menu);
+  unitsItem(menu, showWalkMenu, 3);
+  watchGpsItem(menu, showWalkMenu, 4);
+  // last, below the settings (off the first screen), and it asks first
+  menu["Cancel"] = function () { showCancel(); };
+  showMenuAt(menu, scroll);
+  startMenuTimer();
+}
+
+/* "Cancel walk?": No (first, and what back, the button, a swipe right or
+   10 s with no input do) goes back to the walk menu; only "Yes, cancel"
+   cancels, and goes back to the watch's clock (Chris, 2026-12-17). Even
+   then the idle menu can restore the walk (bt.restore). */
+function showCancel() {
+  stopTimers();
+  screen = "menu"; // the 10 s timeout, and closes if the walk ends
+  var back = function () { showWalkMenu(5); };
+  var menu = { "": { title: "Cancel walk?", back: back } };
+  menu["No"] = back;
+  menu["Yes, cancel"] = function () { bt.cancel(); load(); };
+  showMenuAt(menu);
   startMenuTimer();
 }
 
@@ -495,7 +550,7 @@ function showInfo(selected) {
   screen = "menu"; // same 10 s timeout, and closes if the walk ends
   var src = speed.source();
   var menu = { "": { title: "Info", selected: selected || 0, back: function () {
-    if (bt.isActive()) showWalkMenu(3); else showIdleMenu(1);
+    if (bt.isActive()) showWalkMenu(2); else showIdleMenu(bt.undo() ? 2 : 1);
   } } };
   var n = 0;
   function row(name, value) {
@@ -508,8 +563,9 @@ function showInfo(selected) {
   row("GPS apps", gpsApps());
   row("Last fix", src.fixAge === null ? "none" : ago(src.fixAge));
   row("Battery", E.getBattery() + "%");
-  row("GPS log", bt.getLog() ? Math.round(speed.logSize() / 1024) + " KB" : "off");
-  E.showMenu(menu);
+  var n = speed.routes().length;
+  row("GPS log", (bt.getLog() ? "on" : "off") + (n ? ", " + n + (n == 1 ? " walk" : " walks") : ""));
+  showMenuAt(menu);
   startMenuTimer();
 }
 
@@ -527,7 +583,7 @@ function armClose() {
 
 function onEvent(type) {
   if (type == "end") armClose();
-  else if (type == "start" || type == "cancel") stopClose();
+  else if (type == "start" || type == "cancel" || type == "restore") stopClose();
   if (screen == "main") tick();
   else if (screen == "menu" && (type == "end" || type == "cancel")) showMain();
 }

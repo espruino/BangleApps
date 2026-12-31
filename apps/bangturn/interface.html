@@ -4,25 +4,20 @@
   </head>
   <body>
     <!-- BangTurn's page in the App Loader (the download button in My Apps):
-         download or delete the GPS log, bangturn.log (docs/spec.md, "GPS log"). -->
+         download the walks' routes as GPX (docs/spec.md, "GPS log"). -->
     <div class="container" style="padding:8px">
-      <h4>BangTurn GPS log</h4>
-      <p id="status">Reading the log from the watch...</p>
-      <button class="btn btn-primary" id="download" disabled>Download GPS log</button>
-      <button class="btn" id="delete" disabled>Delete log</button>
-      <p class="text-gray" style="margin-top:12px">Switch <b>GPS log</b> on in BangTurn's button menu (or
-        Settings &gt; Apps &gt; BangTurn) before a walk. Each walk starts a new log, and the last one
-        stays on the watch until then.</p>
+      <h4>Walks</h4>
+      <p id="routes-status">Reading the walks from the watch...</p>
+      <table class="table" id="routes" style="display:none">
+        <tbody></tbody>
+      </table>
+      <p class="text-gray">With <b>GPS log</b> on in BangTurn's button menu (or Settings &gt; Apps &gt;
+        BangTurn), each walk keeps its route, a point every 15 m, for the last 10 walks. Apps such as
+        blink take them off the watch by themselves.</p>
     </div>
 
     <script src="../../core/lib/interface.js"></script>
     <script>
-var LOG = "bangturn.log";
-var data = "";
-var info = document.getElementById("status");
-var btnDownload = document.getElementById("download");
-var btnDelete = document.getElementById("delete");
-
 function pad(n) { return ("0" + n).slice(-2); }
 /* "2026-11-24 12:05" in this computer's time zone */
 function when(ms) {
@@ -30,52 +25,66 @@ function when(ms) {
   return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
     pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
-/* What the log holds, in a sentence */
-function summary(text) {
-  var lines = text.split("\n"), p = 0, w = 0, first, last, start;
-  lines.forEach(function (l) {
-    var m = /^# bangturn GPS log \d+ start=(\d+)/.exec(l);
-    if (m) start = +m[1];
-    if (!/^\d/.test(l)) return;
-    var c = l.split(","), now = +c[0];
-    if (c[7] == "p") p++; else w++;
-    if (first === undefined) first = now;
-    last = now;
-  });
-  if (!p && !w) return "The log has no GPS fixes yet.";
-  return "Walk started " + (start ? when(start) : "?") + ": " + (p + w) + " fixes (" + p + " from the phone, " +
-    w + " from the watch) over " + Math.round((last - first) / 60000) + " min, " +
-    Math.round(text.length / 1024) + " KB.";
-}
 
-function read() {
-  info.textContent = "Reading the log from the watch...";
-  btnDownload.disabled = btnDelete.disabled = true;
-  Util.readStorageFile(LOG, function (text) {
-    data = text || "";
-    if (!data) {
-      info.textContent = "There's no GPS log on the watch.";
+/* ---- the walks' routes (bangturn.r<start>: "now,lat,lon" lines) ---- */
+var routesInfo = document.getElementById("routes-status");
+var routesTable = document.getElementById("routes");
+
+function iso(ms) { return new Date(ms).toISOString().replace(/\.\d+Z$/, "Z"); }
+/* The route's points: [[ms, lat, lon]] */
+function points(text) {
+  return text.split("\n").filter(function (l) { return /^\d/.test(l); }).map(function (l) {
+    var c = l.split(",");
+    return [+c[0], +c[1], +c[2]];
+  });
+}
+function gpx(start, text) {
+  var name = "Walk " + when(start);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<gpx version="1.1" creator="BangTurn" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+    "<trk><name>" + name + "</name><trkseg>\n" +
+    points(text).map(function (p) {
+      return '<trkpt lat="' + p[1] + '" lon="' + p[2] + '"><time>' + iso(p[0]) + "</time></trkpt>";
+    }).join("\n") + "\n</trkseg></trk>\n</gpx>\n";
+}
+function routeRow(name) {
+  var start = +name.substr("bangturn.r".length);
+  var tr = document.createElement("tr");
+  var td = document.createElement("td");
+  td.textContent = "Walk " + when(start);
+  var tdb = document.createElement("td");
+  var b = document.createElement("button");
+  b.className = "btn btn-sm";
+  b.textContent = "Download GPX";
+  b.addEventListener("click", function () {
+    Util.showModal("Reading the walk...");
+    Util.readStorageFile(name, function (text) {
+      Util.hideModal();
+      Util.saveFile("bangturn-walk-" + when(start).replace(/[ :]/g, "-") + ".gpx",
+        "application/gpx+xml", gpx(start, text || ""));
+    });
+  });
+  tdb.appendChild(b);
+  tr.appendChild(td);
+  tr.appendChild(tdb);
+  return tr;
+}
+function readRoutes() {
+  Puck.eval('require("Storage").list(/^bangturn\\.r\\d+$/,{sf:true}).sort()', function (names) {
+    var body = routesTable.querySelector("tbody");
+    body.innerHTML = "";
+    names = names || [];
+    if (!names.length) {
+      routesInfo.textContent = "There are no walks on the watch.";
       return;
     }
-    info.textContent = summary(data);
-    btnDownload.disabled = btnDelete.disabled = false;
+    routesInfo.textContent = names.length + (names.length == 1 ? " walk" : " walks") + " on the watch:";
+    names.reverse().forEach(function (n) { body.appendChild(routeRow(n)); });
+    routesTable.style.display = "";
   });
 }
 
-btnDownload.addEventListener("click", function () {
-  var m = /start=(\d+)/.exec(data);
-  var name = "bangturn-gps-" + (m ? when(+m[1]).replace(/[ :]/g, "-") : "log");
-  Util.saveFile(name + ".csv", "text/csv", data);
-});
-btnDelete.addEventListener("click", function () {
-  Util.showModal("Deleting the GPS log...");
-  Util.eraseStorageFile(LOG, function () {
-    Util.hideModal();
-    read();
-  });
-});
-
-function onInit() { read(); }
+function onInit() { readRoutes(); }
     </script>
   </body>
 </html>

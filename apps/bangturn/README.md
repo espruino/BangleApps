@@ -13,7 +13,9 @@ your speed now (speedometer) and the difference between them.
 The way back is measured along the path you walked, with loops and detours
 cut out. A widget shows the
 minutes left in other apps. Press the button during a walk for **Resume**,
-**-1 min** (if you started late) and **Cancel walk**.
+**-1 min** (if you started late) and **Cancel** (at the bottom; it asks
+first, then goes back to the clock). A walk cancelled by mistake can be brought back with **Restore walk**
+in the start screen's button menu, until its time would have run out.
 
 ## Settings
 
@@ -24,9 +26,8 @@ Press the button on the start screen for a menu:
   length applies to the next walk.
 - **Info**: where the GPS comes from and the battery (see below).
 - **Units**: tap to switch the speeds between kph and mph.
-- **GPS log**: off by default. When on, each walk records every GPS fix the
-  watch gets, so the speeds can be checked against what GPS really sent (see
-  below).
+- **GPS log**: off by default. When on, each walk keeps its route, for a
+  GPX file or for blink (see below).
 - **Use watch GPS**: yes by default. Set it to **no** to keep the watch's own
   GPS chip (the big battery drain) off: walks then use only the phone's GPS
   (see Battery below), and if the phone's fixes stop, the speeds and the way
@@ -39,23 +40,32 @@ Units and Use watch GPS in the menu during a walk.
 
 ## GPS log
 
-Switch **GPS log** on before a walk. The walk then saves each GPS fix as it
-arrives (from the phone or the watch) to `bangturn.log` on the watch, about
-250 KB an hour, up to 1 MB. Info shows its size. The log of the last walk
-stays on the watch until the next walk starts a new one.
+With **GPS log** on, each walk keeps its route on the watch, a point every
+15 m (about 1 KB per 500 m), for the last 10 walks. Switch it on before a
+walk: it applies from the next one. Info shows whether it's on and how many
+walks are kept.
 
-To download it after the walk: open the App Loader you installed BangTurn
-from (on a computer, disconnect the watch from Gadgetbridge first), connect,
-go to **My Apps**, and press the download button next to BangTurn.
-Gadgetbridge's own App Loader on the phone works too, without disconnecting.
-**Download GPS log** saves it as a CSV file. The same page can delete it.
+To download them: open the App Loader you installed BangTurn from (on a
+computer, disconnect the watch from Gadgetbridge first), connect, go to
+**My Apps**, and press the download button next to BangTurn. Gadgetbridge's
+own App Loader on the phone works too, without disconnecting. It lists the
+walks and saves each as a GPX file, for a map or another app. blink, if you
+use it, takes them off the watch by itself and shows them on its share
+pages.
+
+## Menus
+
+In BangTurn's menus (the button menus, Info, Settings > Apps > BangTurn)
+and the length picker, a swipe right goes back one level, the same as the
+back arrow. If you use the Back Swipe app, it leaves BangTurn's menus to
+BangTurn, so one swipe still goes back only once.
 
 ## Leaving the app
 
 The walk keeps running when you leave the app: swipe right or long-press the
 button to go back to the clock. The widget by the battery shows the minutes
 left, and tapping it (with the watch unlocked) opens BangTurn again. If
-BangTurn is open when a walk ends, it goes back to the clock 8 minutes later.
+BangTurn is open when a walk ends, it goes back to the clock 4 minutes later.
 
 If you use the Alarms app: BangTurn's entries are hidden there, but its
 Advanced menu's Disable All and Delete All also switch off or remove the

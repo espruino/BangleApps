@@ -62,7 +62,10 @@ var SNAP = 25;        // m: this near an earlier point of the trail is back on i
 var SAVED = 12;       // m a cut must save, so a right-angle corner isn't one
 var SCAN = 5;         // m to move before the trail is looked through again
 var MAXC = 512;       // points kept: a longer trail is thinned to every other one
-var LOG = "bangturn.log"; // the GPS log (a StorageFile), when the setting is on
+var ROUTE = "bangturn.r"; // + the walk's start: each walk's route (a StorageFile)
+var ROUTE_M = 15;     // m between the route's points
+var ROUTES_MAX = 10;  // routes kept on the watch: a new walk erases the oldest
+var ROUTE_FREE = 65536; // bytes of storage a new route needs free
 
 /* Saved as bangturn.gps.json:
    { start,          the walk this belongs to (bangturn.json's start)
@@ -76,7 +79,8 @@ var LOG = "bangturn.log"; // the GPS log (a StorageFile), when the setting is on
      rej,            jumps in a row so far
      ph,             when the phone last sent a fix (ms, the watch's clock)
      oa, oo,         the origin: where the trail home starts (lat, lon)
-     cd }            m between the trail's points now (CRUMB, doubled per thinning) */
+     cd,             m between the trail's points now (CRUMB, doubled per thinning)
+     ra, ro }        the route's last point (lat, lon) */
 var S;
 var T0;             // effective start of the walk (ms, the watch's clock)
 var DUR;            // the walk's length (ms)
@@ -99,8 +103,7 @@ var px, py;         // where you are (the last good fix), in the trail's metres
 var sx, sy;         // where the trail was last looked through from
 var origMove;       // Android Integration's Bangle.moveGPSPower, while phoneFirst is in
 var holdTimer;      // pending: the watch's own GPS comes on unless the phone sends a fix
-var lf, lb;         // the GPS log being written (StorageFile) and its size so far
-var lsrc;           // sources ("p"/"w") whose first fix the log has in full
+var rf;             // the walk's route being written (StorageFile)
 var allow = true;   // the Watch GPS setting, read when tracking starts (and on "settings")
 
 /* Save the state. quick: leave the trail's file as it is. */
@@ -196,55 +199,56 @@ function armEnd() {
   }, Math.max(0, T0 + DUR - Date.now()) + END_MARGIN);
 }
 
-/* ---- GPS log (the "GPS log" setting, off by default) ----
-   For checking the speeds against what GPS really sent: every GPS event
-   with a position, as it came and before any filtering, one CSV line each:
-     now,time,lat,lon,hdop,speed,sats,src
-   now: the watch's clock (ms); time: the fix's own time (ms, empty if it
-   has none); speed as the event gives it; src: p (the phone, through
-   Gadgetbridge) or w (the watch's own GPS). Lines starting with # are notes:
-   the walk at the top ("# start=<ms> t0=<ms> dur=<ms>", t0 being the start
-   moved by any -1 min), "# t0=<ms>" when -1 min moves it, and the first fix
-   from each source in full ("# p {...}"), to show every field it carries.
-   Each walk starts a new log. It stays after the walk until the next one, to
-   download with BangTurn's button in the App Loader (interface.html). */
-exports.LOG_MAX = 1000000; // bytes: the log stops here (about 4 hours of a fix a second)
-function logOpen(fresh) {
-  lf = undefined;
-  lsrc = "";
-  if (!require("bangturn").getLog()) return;
-  var st = require("Storage");
-  if (fresh && st.getFree() < exports.LOG_MAX) return; // no room: no log, rather than a full watch
-  lf = st.open(LOG, fresh ? "w" : "a");
-  lb = fresh ? 0 : lf.getLength();
-  if (!lb) logLine("# bangturn GPS log 1 start=" + S.start + " t0=" + T0 + " dur=" + DUR +
-    "\nnow,time,lat,lon,hdop,speed,sats,src");
+/* ---- The walk's route (the "GPS log" setting, off by default) ----
+   With the setting on, where each walk went, kept for apps that show it (blink puts it on its
+   share pages) and for the App Loader's GPX download: a point every ROUTE_M
+   metres along the good fixes (the ones the speeds count, so no jumps), one
+   CSV line each, `now,lat,lon` (the watch's clock in ms, 5 decimals, about
+   a metre). The first line is "# bangturn route 1 start=<ms> dur=<ms>", and
+   "# end=<ms>" follows the last point when the walk ends or is cancelled.
+   Each walk has its own file, ROUTE + its start ("bangturn.r1763580000000"),
+   which stays until whoever reads it erases it; a new walk erases the
+   oldest beyond ROUTES_MAX. routes() lists the files, oldest first (the
+   starts all have 13 digits). */
+exports.routes = function () {
+  return require("Storage").list(/^bangturn\.r\d+$/, { sf: true }).sort();
+};
+function routeOpen(fresh) {
+  rf = undefined;
+  var st = require("Storage"), name = ROUTE + S.start;
+  if (fresh) {
+    if (!require("bangturn").getLog()) return;
+    st.open("bangturn.log", "r").erase(); // the raw GPS log of BangTurn 1.06 and before
+    var old = exports.routes();
+    while (old.length >= ROUTES_MAX) st.open(old.shift(), "r").erase();
+    if (st.getFree() < ROUTE_FREE) return; // no room: no route, rather than a full watch
+    S.ra = S.ro = undefined;
+  } else if (!st.open(name, "r").getLength()) return; // carrying on: only a walk that was logging
+  rf = st.open(name, fresh ? "w" : "a");
+  if (!rf.getLength()) rf.write("# bangturn route 1 start=" + S.start + " dur=" + DUR + "\n");
 }
-function logLine(l) {
-  if (lb > exports.LOG_MAX) {
-    lf.write("# full\n");
-    lf = undefined;
-    return;
-  }
-  lf.write(l + "\n");
-  lb += l.length + 1;
+function routeAdd(lat, lon, now) {
+  if (!rf || S.ra !== undefined && dist(S.ra, S.ro, lat, lon) * 1000 < ROUTE_M) return;
+  rf.write(now + "," + lat.toFixed(5) + "," + lon.toFixed(5) + "\n");
+  S.ra = lat;
+  S.ro = lon;
 }
-function num(v) { return typeof v == "number" && !isNaN(v) ? v : ""; }
-function logFix(f, now) {
-  var c = f.externalSource ? "p" : "w";
-  if (lsrc.indexOf(c) < 0) {
-    lsrc += c;
-    logLine("# " + c + " " + JSON.stringify(f));
+/* The walk has ended: its last good fix (if it isn't the last point) and the end */
+function routeEnd() {
+  if (!rf) routeOpen();
+  if (!rf) return;
+  if (S.la !== undefined && S.ra !== undefined && dist(S.ra, S.ro, S.la, S.lo) * 1000 >= 2) {
+    rf.write(Date.now() + "," + S.la.toFixed(5) + "," + S.lo.toFixed(5) + "\n");
   }
-  if (lf) logLine(now + "," + (f.time ? f.time.getTime() : "") + "," + f.lat + "," + f.lon + "," +
-    num(f.hdop) + "," + num(f.speed) + "," + num(f.satellites) + "," + c);
+  rf.write("# end=" + Date.now() + "\n");
+  rf = undefined;
 }
 
 /* Stop tracking and turn GPS off, keeping the numbers. */
 function stop() {
   if (endTimer) clearTimeout(endTimer);
   endTimer = undefined;
-  lf = undefined;
+  rf = undefined;
   if (tracking) {
     tracking = false;
     Bangle.removeListener("GPS", onGPS);
@@ -282,6 +286,7 @@ function restart(f, t, gt) {
   H = [];
   mark(t);
   trail(f.lat, f.lon);
+  routeAdd(f.lat, f.lon, Date.now());
 }
 
 /* Note the distance counted so far at fix time t, for the speed now: a
@@ -407,10 +412,7 @@ function onGPS(f) {
   src = f.externalSource ? "phone" : "watch";
   srcAt = Date.now();
   if (f.externalSource && S) { S.ph = srcAt; dirty = true; }
-  if (f.fix && !isNaN(f.lat) && !isNaN(f.lon)) {
-    fixAt = srcAt;
-    if (lf) logFix(f, srcAt);
-  }
+  if (f.fix && !isNaN(f.lat) && !isNaN(f.lon)) fixAt = srcAt;
   // The walk is over. The core's "end" follows, but never leave GPS on.
   if (el >= DUR) return stop();
   if (!f.fix || isNaN(f.lat) || isNaN(f.lon) || f.hdop > HDOP_MAX) return;
@@ -443,19 +445,26 @@ function onGPS(f) {
   dirty = true;
   mark(t);
   trail(f.lat, f.lon);
+  routeAdd(f.lat, f.lon, Date.now());
   if (t - saved >= SAVE_MS || t < saved) {
     saved = t;
     save(t - trailAt < TRAIL_MS);
   }
 }
 
+/* Does a saved start `a` belong to the walk that started at `b`? Within a ms: the state of a walk
+   started by BangTurn 1.10 or before has a start with a fraction of a ms,
+   which each save moved a little (see lib.js read()). */
+function same(a, b) { return Math.abs(a - b) < 1; }
+
 /* Start (fresh) or pick up (after an app change or reboot) tracking for the
    walk with state `s` (bangturn.json). */
 function begin(s, fresh) {
   var bt = require("bangturn");
   var f = fresh ? undefined : require("Storage").readJSON(FILE, 1);
-  S = f && f.start === s.start ? f :
+  S = f && same(f.start, s.start) ? f :
     { start: s.start, outKm: 0, outMs: 0, backKm: 0, backMs: 0, bk: false, pk: 0, rej: 0 };
+  S.start = s.start;
   T0 = bt.startTime(s);
   DUR = bt.duration(s);
   dirty = false;
@@ -476,7 +485,7 @@ function begin(s, fresh) {
     trailAt = S.lt;
   } else if (S !== f) require("Storage").erase(TRAIL); // a new walk: a new trail
   if (Date.now() - T0 < DUR) {
-    logOpen(S !== f); // a new walk: a new log
+    routeOpen(S !== f); // a new walk: a new route
     listen();
   } else stop();
 }
@@ -502,14 +511,23 @@ exports.event = function (type) {
     return;
   }
   if (type == "end" || type == "cancel") {
-    dirty = false; // nothing to keep
+    // loaded just now (the walk ended at boot): the saved state has the last fix
+    if (!S) S = require("Storage").readJSON(FILE, 1);
+    if (S) routeEnd();
+    // a cancelled walk can be brought back ("restore"): its numbers and
+    // trail are saved and kept, and begin() picks them up again. A new
+    // walk starts afresh over them.
+    var keep = type == "cancel";
+    if (!keep) dirty = false; // nothing to keep
     stop();
     S = undefined;
     H = [];
     N = 0;
     XY = C = undefined;
-    require("Storage").erase(FILE);
-    require("Storage").erase(TRAIL);
+    if (!keep) {
+      require("Storage").erase(FILE);
+      require("Storage").erase(TRAIL);
+    }
     return;
   }
   var s = require("bangturn").read();
@@ -517,11 +535,9 @@ exports.event = function (type) {
   if (type == "start") {
     stop();
     begin(s, true);
-  } else if (!S || S.start !== s.start) begin(s);
+  } else if (!S || !same(S.start, s.start)) begin(s);
   else {
-    var t0 = require("bangturn").startTime(s); // "-1 min" moves the turnaround
-    if (lf && t0 != T0) logLine("# t0=" + t0);
-    T0 = t0;
+    T0 = require("bangturn").startTime(s); // "-1 min" moves the turnaround
     if (tracking) armEnd(); // and the end
   }
 };
@@ -592,11 +608,6 @@ exports.get = function () {
    metres (without the bit to where you are), cd: m between points }. */
 exports.trail = function () {
   return { n: N, m: N ? C[N - 1] : 0, cd: S ? S.cd : CRUMB };
-};
-
-/* Size of the GPS log in bytes (the last walk's, or this one's so far), 0 if none */
-exports.logSize = function () {
-  return require("Storage").open(LOG, "r").getLength();
 };
 
 /* A speed from get() as text: "5.2 kph", or "-- kph" when it is null.

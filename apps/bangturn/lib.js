@@ -81,10 +81,11 @@ exports.setUnits = function (u) {
   emit("settings");
   return u;
 };
-/* The GPS log setting: when on, each walk records every GPS fix it gets
-   to bangturn.log (see bangturn.speed), for checking the speeds against
-   what GPS really sent. Saved in bangturn.settings.json as { log }. Off by
-   default. Applies from the next walk. Emits "settings". */
+/* The GPS log setting: when on, each walk keeps its route (a point every
+   15 m) in a file of its own, bangturn.r<start> (see bangturn.speed), for
+   the App Loader's GPX download and for apps such as blink. Saved in
+   bangturn.settings.json as { log }. Off by default. Applies from the next
+   walk. Emits "settings". */
 exports.getLog = function () {
   return !!(require("Storage").readJSON(SETTINGS, 1) || {}).log;
 };
@@ -112,6 +113,30 @@ exports.setWatchGps = function (on) {
   emit("settings");
   return !!on;
 };
+/* Swipe right = back, in BangTurn's menus and the length picker only (never
+   on the start or walk screen). `o` is the menu's "" options or the
+   picker's setUI options, with its `back`: this adds a swipe listener that
+   calls it, and a `remove` (kept by E.showMenu / Bangle.setUI) that takes
+   the listener off when the screen changes. Returns `o`.
+   - The swipe stops there (E.stopEventPropagation), so other apps' swipe
+     listeners, and the swipe handler of the screen that back opens (the
+     start or walk screen's swipe right goes to the clock), don't act on
+     the same swipe.
+   - The Back Swipe app (backswipe) stands aside when an app has its own
+     swipe listener, so it doesn't go back a second time. */
+exports.swipeBack = function (o) {
+  function sw(lr) {
+    if (lr > 0) { E.stopEventPropagation(); o.back(); }
+  }
+  var rm = o.remove;
+  o.remove = function () {
+    Bangle.removeListener("swipe", sw);
+    if (rm) rm();
+  };
+  Bangle.on("swipe", sw);
+  return o;
+};
+
 /* A speed in kph, in units `u` (a non-number is passed through) */
 exports.toUnits = function (v, u) {
   return u == "mph" && typeof v == "number" ? v / MPH : v;
@@ -143,10 +168,20 @@ function emit(type) {
      dur: the walk's length in minutes (the setting when it started),
      offset: number of "-1 min" taps (minutes the start was moved earlier),
      turned: true once the turnaround has passed (alarm fired or skipped),
-     alert: "turn" while a turnaround alert is waiting to be shown (transient) } */
+     alert: "turn" while a turnaround alert is waiting to be shown (transient) }
+   After "Cancel walk": { undo: the cancelled walk's state } (see cancel()) */
 
+/* The walk's start is a whole number of ms. A real watch's Date.now() has
+   a fraction of a ms, and Espruino's JSON doesn't give such a number back
+   exactly: each save and read moved it a little, so the speed tracker's
+   saved state (and anything else matched to the walk by its start) no
+   longer matched it, and the Out speed started again from nothing after
+   an app change (BangTurn 1.10 and before). A walk started by one of those
+   is rounded here as it's read. */
 exports.read = function () {
-  return require("Storage").readJSON(FILE, 1) || {};
+  var s = require("Storage").readJSON(FILE, 1) || {};
+  if (s.start !== undefined) s.start = Math.round(s.start);
+  return s;
 };
 
 exports.write = function (s) {
@@ -292,19 +327,49 @@ exports.catchUp = function (now) {
 exports.start = function (at) {
   var now = Date.now();
   if (at === undefined) at = now;
-  var s = { start: at, dur: exports.getMins(), offset: 0, turned: false };
+  var s = { start: Math.round(at), dur: exports.getMins(), offset: 0, turned: false };
   exports.write(s);
   exports.schedule(now, s);
   emit("start");
   return s;
 };
 
-/* Cancel the walk: clears all BangTurn sched entries and the state.
-   Emits "cancel". */
+/* Cancel the walk: clears all BangTurn sched entries, and keeps the walk
+   as the state's `undo` ({ undo: { start, dur, offset, turned } }), so
+   restore() can bring it back (Chris, 2026-12-14: a walk got cancelled by
+   accident). Starting a new walk drops it. Emits "cancel". */
 exports.cancel = function () {
-  exports.write({});
+  var s = exports.read();
+  delete s.alert;
+  exports.write(exports.isActive(s) ? { undo: s } : {});
   exports.clearSched();
   emit("cancel");
+};
+
+/* The cancelled walk that restore() can bring back, or undefined: there
+   is one until its own end time would have passed (or a new walk starts). */
+exports.undo = function (now, s) {
+  if (now === undefined) now = Date.now();
+  var u = (s || exports.read()).undo;
+  if (!u || !exports.isActive(u) || exports.status(now, u).remaining <= 0) return;
+  return u;
+};
+
+/* Bring back the cancelled walk, as if it had never stopped: same start,
+   length and -1 min taps, its wake-ups that are still to come set again.
+   A turnaround that passed while it was cancelled gives no late alarm.
+   The GPS speeds and the trail home carry on from where they were (the
+   speed tracker kept them, see bangturn.speed). Returns true if there was a
+   walk to bring back. Emits "restore". */
+exports.restore = function (now) {
+  if (now === undefined) now = Date.now();
+  var s = exports.undo(now);
+  if (!s) return false;
+  if (exports.status(now, s).phase == "back") s.turned = true;
+  exports.write(s);
+  exports.schedule(now, s);
+  emit("restore");
+  return true;
 };
 
 /* The walk reached its end (or -1 min pushed the end into the past).
