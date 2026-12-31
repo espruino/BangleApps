@@ -2,13 +2,19 @@
   "id": "refapp",
   "name": "Whistle",
   "author": "tortugarx",
-  "version": "0.12",
+  "version": "0.30",
   "description": "Multisport referee timer, scoreboard and configurable parallel penalties.",
   "icon": "app.png",
   "tags": "sport,timer",
   "supports": ["BANGLEJS2"],
   "allow_emulator": true,
   "readme": "README.md",
+  "screenshots": [
+    { "url": "screenshots/match-clock.png" },
+    { "url": "screenshots/scoreboard.png" },
+    { "url": "screenshots/active-penalties.png" },
+    { "url": "screenshots/next-period.png" }
+  ],
   "interface": "interface.html",
   "storage": [
     { "name": "refapp.app.js", "url": "app.js" },
