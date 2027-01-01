@@ -2,3 +2,4 @@
 0.02: Use fractional numbers and scale the points to keep working consistently on whole screen
 0.03: Use default Bangle formatter for booleans
 0.04: Minor code improvements
+0.05: Stop boot code leaking variable 'cal_settings' into the global scope

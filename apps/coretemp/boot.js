@@ -1,5 +1,3 @@
-var s = require("coretemp.migrate").run();
-
-if (s.enabled === true) {
+if (require("coretemp.migrate").run().enabled === true) {
   require("CORESensor").enable();
 }

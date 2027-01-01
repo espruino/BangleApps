@@ -1,0 +1,17 @@
+{
+  "app" : "gassist",
+  "tests" : [{
+    "description": "Boot code doesn't touch globals belonging to other boot code",
+    "steps" : [
+      {"t":"cmd", "js": "Bangle.removeAllListeners('tap')", "text": "Boot code already ran once on reset"},
+      {"t":"cmd", "js": "global.settings={owner:'other'}", "text": "Other boot code defined a global 'settings'"},
+      {"t":"cmd", "js": "eval(require('Storage').read('gassist.boot.js'))"},
+      {"t":"assert", "js": "global.settings", "is": "truthy", "text": "Global 'settings' was not cleared"},
+      {"t":"eval", "js": "global.settings", "eq": {"owner":"other"}},
+      {"t":"cmd", "js": "global.sent=[];Bluetooth.println=s=>sent.push(s)"},
+      {"t":"emit", "event": "tap", "paramsArray": [{"dir":"front","double":true}]},
+      {"t":"eval", "js": "sent.length", "eq": 2, "text": "Double tap still sends the intent"},
+      {"t":"assert", "js": "JSON.parse(sent[1]).t", "is": "equal", "to": "'intent'"}
+    ]
+  }]
+}
