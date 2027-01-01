@@ -1,0 +1,235 @@
+{
+  "app": "hrmcorr",
+  "setup": [
+    {
+      "id": "default",
+      "steps": [
+        {
+          "t": "cmd",
+          "js": "global.G=(p,c,w)=>{p-=c;p-=Math.round(p);return Math.exp(-p*w*p*w);};global.beat=(bpm,b)=>t=>25*G(t*bpm/60,0.2,12)+b*G(t*bpm/60,0.7,8);global.run=(f,noise,skip)=>{let h=require('hrmcorr').create(),r=[],s=1;for(let i=0;i<900;i++){s=(s*1103+12345)%65536;if(skip&&i%skip==0)continue;h.add(1000+i/50,Math.round(E.clip(f(i/50)+(s/65536-0.5)*noise,-128,127)));let x=h.step();if(x)r.push(x);}return r.filter(x=>x.confidence>=65).map(x=>x.bpm);}",
+          "text": "run() analyses 18 seconds of a signal sampled at 50Hz, and returns the heart rates that are good enough to show"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "description": "50 bpm",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(50,8),4)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length>5",
+          "is": "true"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-50)<2)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "80 bpm",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(80,8),4)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length>5",
+          "is": "true"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-80)<2)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "150 bpm",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(150,8),4)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length>5",
+          "is": "true"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-150)<5)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "Missed samples",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(60,8),4,7)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length>5",
+          "is": "true"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-60)<2)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "A second bump in each beat does not double the rate",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(60,18),2)"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-60)<3)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "A fast rate is not halved",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(beat(158,8),0)"
+        },
+        {
+          "t": "assert",
+          "js": "r.every(x=>Math.abs(x-158)<6)",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "Noise",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(t=>0,60)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length==0",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "No signal",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(t=>0,1)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length==0",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "Slow drift",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(t=>5*t-60,6)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length==0",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "Single step",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(t=>t>9?60:0,6)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length==0",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "description": "Single knock",
+      "steps": [
+        {
+          "t": "setup",
+          "id": "default"
+        },
+        {
+          "t": "cmd",
+          "js": "global.r=run(t=>100*Math.exp(-(t-9)*(t-9)),5)"
+        },
+        {
+          "t": "assert",
+          "js": "r.length==0",
+          "is": "true"
+        }
+      ]
+    }
+  ]
+}

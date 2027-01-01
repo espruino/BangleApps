@@ -1,0 +1,18 @@
+{
+  "id": "hrmcorr",
+  "name": "Heart Rate (Autocorrelation)",
+  "shortName": "Heart Rate AC",
+  "version": "0.01",
+  "author": "robertoperuzzo",
+  "description": "Measures heart rate at rest from the raw sensor data, for when the normal heart rate reading is wrong or has 0% confidence",
+  "icon": "app.png",
+  "screenshots": [{"url":"screenshot.png"}],
+  "tags": "health",
+  "supports": ["BANGLEJS"],
+  "readme": "README.md",
+  "storage": [
+    {"name":"hrmcorr.app.js","url":"app.js"},
+    {"name":"hrmcorr","url":"lib.js"},
+    {"name":"hrmcorr.img","url":"app-icon.js","evaluate":true}
+  ]
+}
