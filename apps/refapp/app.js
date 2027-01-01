@@ -2,13 +2,14 @@
   var PRESS_GAP_MS = 550;
   var storage = require("Storage");
   var settings = storage.readJSON("refapp.settings.json", true) || {};
-  var profiles = require("refappprofiles").profiles;
+  var rules = require("refappprofiles");
+  var profiles = rules.profiles;
   var profile = profiles[settings.sport] || profiles.football;
   var setTarget = settings.setTarget >= 2 && settings.setTarget <= 99 ? settings.setTarget : profile.setTarget;
   var decidingTarget = settings.decidingTarget >= 2 && settings.decidingTarget <= 99 ? settings.decidingTarget : profile.decidingTarget;
   var setsToWin = settings.setsToWin >= 1 && settings.setsToWin <= 5 ? settings.setsToWin : profile.setsToWin;
-  var BACKGROUND = "#000000";
-  var FOREGROUND = "#ffffff";
+  var BACKGROUND = g.theme.bg;
+  var FOREGROUND = g.theme.fg;
   var SETTINGS_AREA = 38;
   var gameMinutes = settings.minutes >= 1 && settings.minutes <= 90 ? Math.round(settings.minutes) : profile.minutes;
   var periods = settings.periods >= 1 && settings.periods <= 9 ? Math.round(settings.periods) : profile.periods;
@@ -28,27 +29,40 @@
   var buttonWatch;
   var inSettings = false;
   var page = "clock";
-  var penaltyHeader = 28;
   var settingsIcon = atob("HByBAAA/wAAD/AAAcOAABgYAHuB3gf4H+DuAHcMAAAxwAADuAfgH4D/AdwcODjhgYcGGBhgYYGGDhgYccHDg7gP8B+AfgHcAAA4wAADDuAHcH+B/ge4HeABgYAAHDgAAP8AAA/wA");
   var scores = [0, 0];
-  var teamNames = [settings.a || "Team A", settings.b || "Team B"];
+  var teamNames = [settings.a || "HOME", settings.b || "AWAY"];
   var sets = [0, 0];
-  var pointValues = Array.isArray(settings.points) ? settings.points.filter(function (value) {
-    return value >= 1 && value <= 10 && value === Math.floor(value);
-  }) : profile.points;
-  if (!pointValues.length) pointValues = profile.points;
-  var pointIndex = 0;
-  var penaltyTypes = [];
-  (Array.isArray(settings.penalties) ? settings.penalties : profile.penalties).slice(0, 3).forEach(function (type) {
-    if (type && type.seconds >= 15 && type.seconds <= 600) {
-      penaltyTypes.push({ name: type.name || "Penalty", seconds: Math.round(type.seconds) });
-    }
-  });
-  var scoreButtonWidth = Math.floor(g.getWidth() * 0.28);
+  function teamColors(config) {
+    return [rules.colors[config.colorA] || rules.colors.Blue, rules.colors[config.colorB] || rules.colors.Red];
+  }
+  var colors = teamColors(settings);
+
+  function teamInk(color) {
+    return color === rules.colors.Blue || color === rules.colors.Red ? "#ffffff" : "#000000";
+  }
+
+  function enabledPenalties(config) {
+    var types = Array.isArray(config.penalties) ? config.penalties : profile.penalties;
+    return types.slice(0, 3).filter(function (type) {
+      return type && type.seconds >= 15 && type.seconds <= 600;
+    }).map(function (type) {
+      return { name: type.name || "Penalty", seconds: Math.round(type.seconds) };
+    });
+  }
+  var penaltyTypes = enabledPenalties(settings);
+  var width = g.getWidth();
+  var height = g.getHeight();
+  var scoreMiddle = Math.floor(width / 2);
+  var scoreBottom = height - (profile.setTarget ? 42 : 0);
+  var scoreTop = profile.setTarget ? SETTINGS_AREA : 30;
+  var minusTop = scoreBottom - (profile.setTarget ? 34 : 44);
   var dragStart;
   var dragSwiped = false;
   var lastSwipeAt = -1;
   var lastScreen;
+  var clockLayout;
+  var wakeup;
 
   function formatTime(seconds) {
     var minutes = Math.floor(seconds / 60);
@@ -66,15 +80,40 @@
       (period < periods || (profile.overtime && scores[0] === scores[1]));
   }
 
+  function scheduleClock(elapsed, limit) {
+    if (wakeup !== undefined) {
+      clearTimeout(wakeup);
+      wakeup = undefined;
+    }
+    if (gameStartedAt === undefined || pauseRequestedAt !== undefined) return;
+
+    // Hidden clocks only need to wake for a period or penalty alarm.
+    var next = periodAlerted ? Infinity : limit - elapsed;
+    if (penaltyDeadlines.length) next = Math.min(next, penaltyDeadlines[0] - elapsed);
+    if (!inSettings && page === "clock") {
+      next = Math.min(next, 1 - (elapsed - periodStart) % 1);
+      // A penalty may start partway through a match-clock second.
+      for (var i = 0; i < penaltyDeadlines.length; i++) {
+        var fraction = (penaltyDeadlines[i] - elapsed) % 1;
+        if (fraction > 0) next = Math.min(next, fraction);
+      }
+    }
+    if (next !== Infinity) wakeup = setTimeout(tick, Math.max(1, Math.ceil(next * 1000)));
+  }
+
+  function tick() {
+    wakeup = undefined;
+    draw();
+  }
+
   function draw() {
-    var running = gameStartedAt !== undefined;
     var elapsed = elapsedAt(pauseRequestedAt === undefined ? getTime() : pauseRequestedAt);
     var limit = periodStart + activeMinutes * 60;
     var alert = false;
     if (!profile.setTarget && elapsed >= limit) {
       if (!periodAlerted) alert = settings.buzzGame !== false;
       periodAlerted = true;
-      if (running && !stoppage) {
+      if (gameStartedAt !== undefined && !stoppage) {
         gameElapsed = limit;
         gameStartedAt = undefined;
         elapsed = limit;
@@ -84,11 +123,12 @@
       penaltyDeadlines.shift();
       alert = alert || settings.buzzPenalty !== false;
     }
+    scheduleClock(elapsed, limit);
     if (alert) Bangle.buzz(700);
     if (inSettings) return;
 
     if (page === "score") {
-      drawScore();
+      if (lastScreen !== "score") drawScore();
       return;
     }
     if (page === "penalties") {
@@ -96,22 +136,25 @@
       return;
     }
 
-    var gameTime = formatTime(countUp
+    var gameTime = countUp
       ? (period - 1) * gameMinutes * 60 + Math.floor(elapsed - periodStart)
-      : Math.max(0, Math.ceil(limit - elapsed)));
+      : Math.max(0, Math.ceil(limit - elapsed));
     var penaltyTimes = penaltyDeadlines.map(function (deadline) {
-      return formatTime(Math.ceil(deadline - elapsed));
+      return Math.ceil(deadline - elapsed);
     });
     var ready = canAdvancePeriod();
     var screen = period + "/" + gameTime + "/" + penaltyTimes.join("/") + "/" + ready;
     if (screen === lastScreen) return;
     lastScreen = screen;
 
-    var width = g.getWidth();
-    var height = g.getHeight();
     g.reset().setBgColor(BACKGROUND).clear().setColor(FOREGROUND);
     g.setFontAlign(0, 0);
-    drawClockTime(gameTime, width, height);
+    var count = penaltyTimes.length;
+    var columns = count <= 2 ? Math.max(1, count) : Math.max(2, Math.ceil(Math.sqrt(count / 2)));
+    var rows = Math.ceil(count / columns);
+    // Keep the header clear and give each extra timer row more room.
+    var lift = Math.min(24, Math.max(0, rows - 1) * 9);
+    drawClockTime(formatTime(gameTime), height / 2 - lift);
     drawSettingsIcon();
     if (ready) {
       g.setFont("Vector", 19).drawString(period < periods ? profile.next || "Next period" : "Overtime",
@@ -123,30 +166,36 @@
       g.flip();
       return;
     }
-    var columns = penaltyTimes.length === 1 ? 1 :
-      Math.max(2, Math.ceil(Math.sqrt(penaltyTimes.length / 2)));
-    var rows = Math.ceil(penaltyTimes.length / columns);
     var cellWidth = width / columns;
-    var penaltyTop = Math.round(height * 0.72);
+    var penaltyTop = Math.round(height * 0.72 - lift * 1.5);
     var rowHeight = (height - penaltyTop - 4) / rows;
     var timerFont = Math.max(1, Math.min(36, Math.floor(rowHeight - 2)));
     g.setFont("Vector", timerFont);
+    var availableWidth = cellWidth - Math.min(16, cellWidth * 0.2);
     var timerWidth = g.stringWidth("00:00");
-    if (timerWidth > cellWidth - 4) {
-      g.setFont("Vector", Math.max(1, Math.floor(timerFont * (cellWidth - 4) / timerWidth)));
+    if (timerWidth > availableWidth) {
+      timerFont = Math.max(1, Math.floor(timerFont * availableWidth / timerWidth));
+      g.setFont("Vector", timerFont);
     }
+    var offset = Math.round(timerFont / 22);
     penaltyTimes.forEach(function (time, index) {
       var row = Math.floor(index / columns);
       var rowCount = Math.min(columns, penaltyTimes.length - row * columns);
       var x = (width - rowCount * cellWidth) / 2 + (index % columns + 0.5) * cellWidth;
       var top = penaltyTop + row * rowHeight;
-      g.drawString(time, x, top + rowHeight / 2);
+      var y = Math.round(top + rowHeight / 2);
+      if (index % columns && timerFont >= 8) {
+        var divider = Math.round(x - cellWidth / 2);
+        var halfHeight = Math.floor(timerFont / 3);
+        g.drawLine(divider, y - halfHeight, divider, y + halfHeight);
+      }
+      g.drawString(formatTime(time), Math.round(x) + offset, y + offset);
       penaltyCells.push({ x: x - cellWidth / 2, y: top, w: cellWidth, h: rowHeight });
     });
     g.flip();
   }
 
-  function drawClockTime(time, width, height) {
+  function measureClock(length) {
     function measureDigits() {
       var widest = 0;
       for (var digit = 0; digit < 10; digit++) {
@@ -160,36 +209,40 @@
     g.setFont("Vector", font);
     var digitWidth = measureDigits();
     var separatorWidth = g.stringWidth(":");
-    var totalWidth = digitWidth * (time.length - 1) + separatorWidth;
+    var totalWidth = digitWidth * (length - 1) + separatorWidth;
     if (totalWidth > available) {
       font = Math.floor(font * available / totalWidth);
       g.setFont("Vector", font);
       digitWidth = measureDigits();
       separatorWidth = g.stringWidth(":");
-      totalWidth = digitWidth * (time.length - 1) + separatorWidth;
+      totalWidth = digitWidth * (length - 1) + separatorWidth;
     }
 
+    return { length: length, font: font, digit: digitWidth, separator: separatorWidth,
+      width: totalWidth, offset: Math.round(font / 22) };
+  }
+
+  function drawClockTime(time, centerY) {
+    if (!clockLayout || clockLayout.length !== time.length) {
+      clockLayout = measureClock(time.length);
+    }
+    var layout = clockLayout;
+    g.setFont("Vector", layout.font);
     // Balance the empty space inside the two outside digit slots.
     var edgeBalance = (g.stringWidth(time.charAt(0)) -
       g.stringWidth(time.charAt(time.length - 1))) / 4;
-    // Match the visible glyph bounds on the Bangle.js 2 vector font.
-    var opticalOffset = Math.round(font / 22);
-    var x = (width - totalWidth) / 2 + edgeBalance + opticalOffset;
-    var y = Math.round(height / 2) + opticalOffset;
+    var x = (width - layout.width) / 2 + edgeBalance + layout.offset;
+    var y = Math.round(centerY) + layout.offset;
     for (var index = 0; index < time.length; index++) {
       var character = time.charAt(index);
-      var slot = character === ":" ? separatorWidth : digitWidth;
+      var slot = character === ":" ? layout.separator : layout.digit;
       g.drawString(character, Math.round(x + slot / 2), y);
       x += slot;
     }
   }
 
   function drawSettingsIcon() {
-    g.setColor(FOREGROUND).drawImage(settingsIcon, 4, 4);
-  }
-
-  function scoreRowHeight() {
-    return (g.getHeight() - (profile.setTarget ? 36 : 24)) / 2;
+    g.setColor(profile.setTarget ? teamInk(colors[0]) : FOREGROUND).drawImage(settingsIcon, 4, 4);
   }
 
   function labelThatFits(label, width) {
@@ -200,47 +253,50 @@
   }
 
   function drawScore() {
-    var screen = "score/" + scores.join("/") + "/" + sets.join("/") + "/" + pointIndex + "/" + period;
-    if (screen === lastScreen) return;
-    lastScreen = screen;
+    lastScreen = "score";
 
-    var width = g.getWidth();
-    var height = g.getHeight();
-    var rowHeight = scoreRowHeight();
     g.reset().setBgColor(BACKGROUND).clear();
     g.setFontAlign(0, 0);
-    g.setColor(FOREGROUND).setFont("Vector", 17);
+    g.setColor(FOREGROUND);
     if (profile.setTarget) {
       var won = matchWon();
       var winner = setWinner();
-      g.drawString((won ? "" : "Set " + period + "  |  ") + "Sets " + sets.join(":"), width / 2, height - 27);
+      g.drawLine(0, scoreBottom, width - 1, scoreBottom);
+      g.setFont("Vector", 15).drawString((won ? "" : "Set " + period + "  |  ") + "Sets " + sets.join(":"), width / 2, height - 31);
       var action = won ? "Match ended" : winner < 0 ? "Play to " + currentSetTarget() :
         sets[winner] + 1 >= setsToWin ? "Finish match >" : "Next set >";
-      g.setFont("Vector", 18).drawString(action, width / 2, height - 10);
-    } else {
-      var footer = pointValues.length > 1 ? "Points: " + pointValues[pointIndex] : "Period " + period + "/" + periods;
-      g.drawString(footer, width / 2, height - 12);
+      if (!won && winner >= 0) {
+        g.fillRect(0, height - 22, width - 1, height - 1);
+        g.setColor(BACKGROUND);
+      }
+      g.setFont("Vector", 17).drawString(action, width / 2, height - 10);
     }
     scores.forEach(function (score, team) {
-      var top = team * rowHeight;
-      var buttonY = Math.round(top + rowHeight * 0.64);
-      var left = Math.round(scoreButtonWidth / 2);
-      var right = width - 1 - left;
-      g.fillRect(left - 9, buttonY - 1, left + 9, buttonY + 1);
-      g.fillRect(right - 9, buttonY - 1, right + 9, buttonY + 1);
-      g.fillRect(right - 1, buttonY - 9, right + 1, buttonY + 9);
-      var name = teamNames[team];
-      var nameSpace = width - (team === 0 && profile.setTarget ? 2 * SETTINGS_AREA : 12);
-      g.setFont("Vector", 18);
-      g.drawString(labelThatFits(name, nameSpace), width / 2, top + 16);
-      g.setFont("Vector", 48);
+      var left = team ? scoreMiddle + 1 : 0;
+      var right = team ? width - 1 : scoreMiddle - 2;
+      var center = Math.round((left + right) / 2);
+      var teamColor = colors[team];
+      g.setColor(teamColor).fillRect(left, 0, right, minusTop - 1);
+      var inset = profile.setTarget && !team ? SETTINGS_AREA : 0;
+      g.setColor(teamInk(teamColor)).setFont("Vector", inset ? 12 : 15);
+      g.drawString(labelThatFits(teamNames[team], right - left - inset - 4),
+        center + inset / 2, 15);
+
       var scoreText = String(score);
-      var availableWidth = width - 2 * scoreButtonWidth - 4;
+      var size = minusTop - scoreTop - 4;
+      var availableWidth = right - left - 5;
+      g.setFont("Vector", size);
       var textWidth = g.stringWidth(scoreText);
       if (textWidth > availableWidth) {
-        g.setFont("Vector", Math.max(1, Math.floor(48 * availableWidth / textWidth)));
+        size = Math.max(1, Math.floor(size * availableWidth / textWidth));
+        g.setFont("Vector", size);
       }
-      g.drawString(scoreText, width / 2, buttonY + 3);
+      // Compensate for the vector font's side bearing and baseline.
+      var offset = Math.round(size / 22);
+      var scoreY = Math.round((scoreTop + minusTop) / 2);
+      g.drawString(scoreText, center + offset, scoreY + offset);
+      var minusY = Math.floor((minusTop + scoreBottom) / 2);
+      g.setColor(FOREGROUND).fillRect(center - 15, minusY - 2, center + 15, minusY + 2);
     });
     if (profile.setTarget) drawSettingsIcon();
     g.flip();
@@ -249,18 +305,43 @@
   function drawPenaltyPicker() {
     if (lastScreen === "penalties") return;
     lastScreen = "penalties";
-    var width = g.getWidth();
-    var rowHeight = (g.getHeight() - penaltyHeader) / penaltyTypes.length;
     g.reset().setBgColor(BACKGROUND).clear().setColor(FOREGROUND);
     g.setFontAlign(0, 0);
-    g.setFont("Vector", 16).drawString("Tap a penalty", width / 2, 13);
+    if (!penaltyTypes.length) {
+      g.setFont("Vector", 17).drawString("No penalties", width / 2, 52);
+      g.drawRect(8, 84, width - 9, 144);
+      g.drawString("Set durations", width / 2, 114);
+      g.flip();
+      return;
+    }
+    var count = penaltyTypes.length;
+    var rowHeight = height / count;
+    var labels = penaltyTypes.map(function (type) {
+      var duplicate = penaltyTypes.some(function (other) {
+        return other !== type && other.seconds === type.seconds;
+      });
+      return duplicate || !/^Penalty( [1-3])?$/.test(type.name) ? type.name : "";
+    });
+    var nameHeight = labels.some(Boolean) ? 20 : 0;
+    var timeSize = Math.min(60, Math.floor(rowHeight - nameHeight - 10));
+    g.setFont("Vector", timeSize);
+    var timeWidth = g.stringWidth("00:00");
+    if (timeWidth > width - 16) timeSize = Math.floor(timeSize * (width - 16) / timeWidth);
+
     penaltyTypes.forEach(function (type, index) {
-      var top = penaltyHeader + index * rowHeight;
-      var centerY = top + rowHeight / 2;
-      g.setFont("Vector", 16);
-      g.drawString(labelThatFits(type.name, width - 16), width / 2, centerY - 10);
-      g.setFont("Vector", 20).drawString(formatTime(type.seconds), width / 2, centerY + 9);
-      g.drawLine(15, top, width - 16, top);
+      var centerY = (index + 0.5) * rowHeight;
+      if (index) {
+        var top = Math.ceil(index * rowHeight);
+        g.drawLine(12, top, width - 13, top);
+      }
+      if (labels[index]) {
+        g.setFont("Vector", 16);
+        g.drawString(labelThatFits(labels[index], width - 16), scoreMiddle, Math.round(centerY - timeSize / 2));
+        centerY += nameHeight / 2;
+      }
+      var offset = Math.round(timeSize / 22);
+      g.setFont("Vector", timeSize).drawString(formatTime(type.seconds),
+        scoreMiddle + offset, Math.round(centerY) + offset);
     });
     g.flip();
   }
@@ -300,13 +381,22 @@
     if (settings.buzzGame !== false) Bangle.buzz(700);
   }
 
+  function requestPenalty(now) {
+    if (penaltyTypes.length === 1) {
+      addPenalty(penaltyTypes[0], now);
+      page = "clock";
+    } else page = "penalties";
+  }
+
   function onPress() {
     var now = getTime();
     if (pendingPress !== undefined) clearTimeout(pendingPress);
     pressCount++;
     // Keep the display at the first press until we know if it was a pause.
     pauseRequestedAt = pressCount === 1 && gameStartedAt !== undefined ? now : undefined;
+    if (pressCount === 2) requestPenalty(now);
     if (pressCount === 4) {
+      page = "clock";
       pendingPress = undefined;
       pressCount = 0;
       penaltyDeadlines = [];
@@ -317,10 +407,7 @@
       pendingPress = undefined;
       var count = pressCount;
       pressCount = 0;
-      if (count === 2) {
-        if (penaltyTypes.length > 1) page = "penalties";
-        else addPenalty(penaltyTypes[0], now);
-      } else if (count === 1) {
+      if (count === 1) {
         if (gameStartedAt !== undefined) {
           gameElapsed = elapsedAt(now);
           gameStartedAt = undefined;
@@ -340,7 +427,7 @@
     }
   }
 
-  function openSettings() {
+  function openSettings(editPenalties) {
     var source = storage.read("refapp.settings.js");
     if (!source) return;
     var original = storage.read("refapp.settings.json");
@@ -350,13 +437,23 @@
     if (pendingPress !== undefined) clearTimeout(pendingPress);
     pendingPress = pauseRequestedAt = undefined;
     pressCount = 0;
+    draw();
+    var hasProgress = gameStartedAt !== undefined || gameElapsed > 0 || period > 1 ||
+      scores[0] > 0 || scores[1] > 0 || sets[0] > 0 || sets[1] > 0 || penaltyDeadlines.length > 0;
     eval(source)(function () {
       E.showMenu();
-      var pristine = gameStartedAt === undefined && !gameElapsed && period === 1 &&
-        !scores[0] && !scores[1] && !sets[0] && !sets[1] && !penaltyDeadlines.length;
-      if (pristine && original !== storage.read("refapp.settings.json")) {
+      var changed = original !== storage.read("refapp.settings.json");
+      if (!editPenalties && !hasProgress && changed) {
         load("refapp.app.js");
         return;
+      }
+      if (changed) {
+        var updated = storage.readJSON("refapp.settings.json", true) || {};
+        penaltyTypes = enabledPenalties(updated);
+        if (editPenalties && penaltyTypes.length === 1) page = "clock";
+        colors = teamColors(updated);
+        settings.buzzGame = updated.buzzGame;
+        settings.buzzPenalty = updated.buzzPenalty;
       }
       inSettings = false;
       lastScreen = undefined;
@@ -364,7 +461,7 @@
       draw();
     }, function () {
       load("refapp.app.js");
-    });
+    }, hasProgress, editPenalties);
   }
 
   Bangle.on("touch", function (_, point) {
@@ -374,45 +471,44 @@
       return;
     }
     if (page === "penalties") {
-      if (point.y < penaltyHeader) return;
-      var index = Math.floor((point.y - penaltyHeader) * penaltyTypes.length /
-        (g.getHeight() - penaltyHeader));
+      if (!penaltyTypes.length) {
+        if (point.y >= 84 && point.y <= 144) openSettings(true);
+        return;
+      }
+      var index = Math.floor(point.y * penaltyTypes.length / height);
       if (!penaltyTypes[index]) return;
+      if (pressCount >= 2) {
+        clearTimeout(pendingPress);
+        pendingPress = undefined;
+        pressCount = 0;
+      }
       addPenalty(penaltyTypes[index], getTime());
       page = "clock";
       draw();
       return;
     }
     if (page === "score") {
-      var rowHeight = scoreRowHeight();
-      if (point.y >= 2 * rowHeight) {
-        if (profile.setTarget) finishSet();
-        else pointIndex = (pointIndex + 1) % pointValues.length;
+      if (profile.setTarget && point.y >= scoreBottom) {
+        finishSet();
         drawScore();
         return;
       }
-      var team = Math.floor(point.y / rowHeight);
-      if (team < 0 || team >= scores.length || point.y % rowHeight < 25) return;
-      var width = g.getWidth();
-      if (profile.setTarget && matchWon()) return;
-      if (point.x < scoreButtonWidth) {
-        scores[team] = Math.max(0, scores[team] - pointValues[pointIndex]);
-      } else if (point.x >= width - scoreButtonWidth) {
-        scores[team] += pointValues[pointIndex];
-      }
+      if (point.y < scoreTop || (profile.setTarget && matchWon())) return;
+      if (point.x === scoreMiddle - 1 || point.x === scoreMiddle) return;
+      var team = point.x < scoreMiddle ? 0 : 1;
+      if (point.y < minusTop) scores[team]++;
+      else scores[team] = Math.max(0, scores[team] - 1);
       drawScore();
       return;
     }
-    if (point.y >= g.getHeight() * 0.72) {
-      if (point.type === 2) {
-        var index = penaltyCells.findIndex(function (cell) {
-          return point.x >= cell.x && point.x < cell.x + cell.w &&
-            point.y >= cell.y && point.y < cell.y + cell.h;
-        });
-        if (index >= 0) {
-          penaltyDeadlines.splice(index, 1);
-          draw();
-        }
+    if (point.type === 2 && penaltyCells.length) {
+      var index = penaltyCells.findIndex(function (cell) {
+        return point.x >= cell.x && point.x < cell.x + cell.w &&
+          point.y >= cell.y && point.y < cell.y + cell.h;
+      });
+      if (index >= 0) {
+        penaltyDeadlines.splice(index, 1);
+        draw();
       }
       return;
     }
@@ -432,20 +528,22 @@
     lastSwipeAt = now;
     if (page === "clock") {
       if (horizontal < 0) page = "score";
-      else if (penaltyTypes.length) page = "penalties";
-    }
-    else if ((page === "score" && horizontal > 0) || (page === "penalties" && horizontal < 0)) page = "clock";
+      else requestPenalty(now);
+    } else if ((page === "score" && horizontal > 0) || (page === "penalties" && horizontal < 0)) page = "clock";
     draw();
   }
 
-  Bangle.on("swipe", onSwipe);
+  Bangle.on("swipe", function (horizontal) {
+    if (!dragSwiped) onSwipe(horizontal);
+  });
   Bangle.on("drag", function (event) {
-    if (inSettings) return;
     if (!event.b) {
+      if (dragSwiped) lastSwipeAt = getTime();
       dragStart = undefined;
       dragSwiped = false;
       return;
     }
+    if (inSettings) return;
     if (!dragStart) dragStart = { x: event.x, y: event.y };
     var dx = event.x - dragStart.x;
     var dy = event.y - dragStart.y;
@@ -455,8 +553,6 @@
   });
 
   if (profile.setTarget) page = "score";
-  g.clear(true);
   draw();
   watchButton();
-  setInterval(draw, 100);
 })();

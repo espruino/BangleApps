@@ -10,3 +10,4 @@
 0.10: Confirm the selected timed penalty before adding it.
 0.11: Use the new settings icon and explain how to add a penalty with one tap.
 0.12: Pick a penalty on double press when several are enabled, and put Back in the settings header.
+0.30: Tap a score to add one or minus to subtract one. Choose team colors, use time presets, confirm sport changes and manage penalties from the watch or App Loader. A single enabled penalty starts immediately. The clock makes room for active penalties and sleeps between updates. Improve settings navigation and support light and dark themes.

@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: #20283c; background: white; font: 15px/1.4 system-ui, sans-serif; }
+form { max-width: 640px; margin: auto; padding: 6px 12px 0; }
+fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button, select, input:not([type=checkbox],[type=radio]) {
+  min-height: 42px; border: 1px solid #cbd1de; border-radius: 9px; background: white; padding: 7px 10px;
+}
+input, select { width: 100%; min-width: 0; font-weight: 400; }
+button, select, input[type=checkbox], input[type=radio] { cursor: pointer; }
+button, label, header { font-size: 14px; font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #5755d9; outline-offset: 2px; }
+header, footer, .row, .direction, nav, .choices { display: flex; align-items: center; gap: 10px; }
+header select { flex: 1; font-weight: 600; font-size: 16px; }
+nav { margin: 14px 0 16px; background: #eff0f7; border-radius: 11px; padding: 4px; gap: 3px; }
+nav[hidden] + section { margin-top: 16px; }
+nav button { flex: 1; background: transparent; border: none; padding: 5px; color: #566079; min-height: 38px; }
+nav button[aria-pressed=true] { color: #4543be; background: white; box-shadow: 0 1px 4px #20283c26; }
+.pair, .entry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+label { display: block; min-width: 0; }
+label > input:not([type=radio],[type=checkbox]), label > select { margin-top: 5px; }
+.team { display: flex; gap: 5px; margin-top: 5px; }
+.team select {
+  flex: 0 0 52px; color: transparent; appearance: none;
+  background: radial-gradient(circle at 17px center, var(--team) 9px, #80849a 10px, transparent 11px),
+    linear-gradient(45deg, transparent 50%, #87899a 50%) 33px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, #87899a 50%) 38px center / 5px 5px no-repeat;
+}
+.team option { color: CanvasText; background: Canvas; }
+.row { justify-content: space-between; min-height: 46px; border-top: 1px solid #e6e8f0; }
+.direction label { display: flex; gap: 5px; align-items: center; min-height: 42px; font-weight: 500; }
+input[type=radio], input[type=checkbox] { width: 19px; height: 19px; margin: 0; accent-color: #514dcd; flex-shrink: 0; }
+input[type=checkbox] { appearance: none; width: 40px; height: 24px; padding: 3px; background: #adb5c6; border-radius: 16px; }
+input[type=checkbox]::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; }
+input[type=checkbox]:checked { background: #514dcd; }
+input[type=checkbox]:checked::before { transform: translateX(16px); }
+.choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+.choices button { padding: 5px 0; font-variant-numeric: tabular-nums; }
+.choices button[aria-pressed=true] { background: #eeedff; color: #413db8; border-color: #5755d9; }
+h2 { font-size: 17px; margin: 0 0 4px; }
+p, #status { font-size: 13px; color: #555f76; }
+p { margin: 0 0 14px; }
+.entry { grid-template-columns: minmax(0, 1fr) minmax(105px, 34%); gap: 8px; }
+.entry .pair { grid-column: 1 / -1; margin: 0; }
+footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #dfe3ed; padding: 12px 0; justify-content: space-between; }
+#save { background: #514dcd; border-color: #514dcd; color: white; flex-shrink: 0; padding: 10px 18px; }
+#save:disabled { opacity: .6; cursor: default; }
+@media (max-width: 370px) {
+  form { padding-inline: 5px; }
+  .pair, .direction { gap: 6px; }
+  .direction label, label { font-size: 13px; }
+  #save { padding-inline: 10px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  body, footer { background: #171923; color: #f1f2fb; }
+  button, select, input:not([type=checkbox],[type=radio]) {
+    background-color: #222636; border-color: #50566c;
+  }
+  nav { background: #242838; }
+  nav button { color: #ccd1e4; background: transparent; }
+  nav button[aria-pressed=true], .choices button[aria-pressed=true] {
+    background: #393562; color: #f0edff; border-color: #a9a2ff;
+  }
+  p, #status { color: #c1c6d9; }
+  footer, .row { border-color: #393e50; }
+  #save, input[type=checkbox]:checked { background: #6259d8; }
+  input::placeholder { color: #a2abc5; }
+}

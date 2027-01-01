@@ -4,9 +4,72 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Whistle setup</title>
-  <link rel="stylesheet" href="../../css/spectre.min.css">
+  <link rel="stylesheet" href="setup.css">
 </head>
 <body>
+  <form id="setup">
+    <fieldset id="controls">
+      <header>
+        <label for="sport">Sport</label>
+        <select id="sport"></select>
+      </header>
+      <nav id="sections" aria-label="Settings">
+        <button type="button" aria-controls="match" aria-pressed="true">Match</button>
+        <button type="button" aria-controls="penalties" aria-pressed="false">Penalties</button>
+      </nav>
+      <section id="match">
+        <div class="pair">
+          <div>
+            <label for="team-a">Home</label>
+            <div class="team">
+              <input id="team-a" maxlength="24" placeholder="HOME">
+              <select id="color-a" aria-label="Home color"></select>
+            </div>
+          </div>
+          <div>
+            <label for="team-b">Away</label>
+            <div class="team">
+              <input id="team-b" maxlength="24" placeholder="AWAY">
+              <select id="color-b" aria-label="Away color"></select>
+            </div>
+          </div>
+        </div>
+        <fieldset id="timed">
+          <div class="pair">
+            <label>Minutes per period<input id="minutes" type="number" min="1" max="90" required></label>
+            <label>Periods<input id="periods" type="number" min="1" max="9" required></label>
+          </div>
+          <div id="presets" class="choices" role="group" aria-label="Minutes per period"></div>
+          <div class="row">Clock
+            <div class="direction">
+              <label><input type="radio" name="direction" id="count-down">Count down</label>
+              <label><input type="radio" name="direction" id="count-up">Count up</label>
+            </div>
+          </div>
+          <label class="row" id="extra">Allow stoppage time<input id="stoppage" type="checkbox"></label>
+        </fieldset>
+        <fieldset id="sets" hidden disabled>
+          <div class="pair">
+            <label>Points per set<input id="set-target" type="number" min="2" max="99" required></label>
+            <label>Deciding set<input id="deciding-target" type="number" min="2" max="99" required></label>
+          </div>
+          <label>Sets to win<input id="sets-to-win" type="number" min="1" max="5" required></label>
+          <p>Win each set by two points.</p>
+        </fieldset>
+        <label class="row"><span id="alert-label">Vibrate at period end</span><input id="buzz-game" type="checkbox" checked></label>
+      </section>
+      <section id="penalties" hidden>
+        <h2>Timed penalties</h2>
+        <p>Double-press or swipe right to start a penalty. With multiple durations, tap one to choose.</p>
+        <div id="entries"></div>
+        <label class="row">Vibrate when a penalty expires<input id="buzz-penalty" type="checkbox" checked></label>
+      </section>
+    </fieldset>
+    <footer>
+      <span id="status" role="status">Connect your watch to save.</span>
+      <button id="save" type="submit" disabled>Save to watch</button>
+    </footer>
+  </form>
   <script src="../../core/lib/interface.js"></script>
   <script src="profiles.js"></script>
   <script src="setup.js"></script>
