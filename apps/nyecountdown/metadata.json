@@ -1,0 +1,16 @@
+{ "id": "nyecountdown",
+  "name": "A countdown to New Year's Eve",
+  "shortName":"NYE Countdown",
+  "version":"0.02",
+  "author": "akodiat",
+  "description": "Displays number of seconds until next year",
+  "icon": "icon.png",
+  "type": "clock",
+  "tags": "clock",
+  "supports" : ["BANGLEJS2"],
+  "readme": "README.md",
+  "storage": [
+    {"name":"nyecountdown.app.js","url":"app.js"},
+    {"name":"nyecountdown.img","url":"app-icon.js","evaluate":true}
+  ]
+}
