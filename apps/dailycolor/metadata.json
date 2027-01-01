@@ -1,7 +1,7 @@
 { "id": "dailycolor",
   "name": "Daily Color Module",
   "shortName":"Daily Color",
-  "version":"0.01",
+  "version":"0.02",
   "author": "RKBoss6",
   "description": "A simple module that clocks can use to get a 'color of the day' that uses a queue to change every day at midnight",
   "icon": "app.png",
