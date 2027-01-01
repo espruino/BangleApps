@@ -1,3 +1,4 @@
+{
 let interval;
 let rxBuffer = ""; // accumulates incoming chunks
 let queue = [];
@@ -255,3 +256,4 @@ exports.sendJSON = sendData;
 exports.sendHealthData = sendHealthData;
 exports.sendRawHealthData = sendRawHealthData;
 exports.receive = messageReceived;
+}

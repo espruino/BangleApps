@@ -18,7 +18,7 @@ let buildMenu = function () {
     text = /*LANG*/ "No device connected";
   }
 
-  var mainmenu = { "": { title: "BlueWatch" } };
+  let mainmenu = { "": { title: "BlueWatch" } };
 
   mainmenu[text] = true;
   mainmenu[/*LANG*/ "Messages"] = function () {

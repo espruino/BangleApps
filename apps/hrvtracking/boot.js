@@ -1,11 +1,12 @@
-var dataSaved = require("hrvtracking").getData();
+{
+let dataSaved = require("hrvtracking").getData();
 let settings = require("Storage").readJSON("hrvtracking.settings.json", 1) || {
   startTime: 3 * 60, //minutes
   endTime: 5 * 60,
   enabled: true
 };
-var d_startMins = settings.startTime;
-var d_endMins = settings.endTime; // inclusive
+let d_startMins = settings.startTime;
+let d_endMins = settings.endTime; // inclusive
 
 function isTimestampToday(unixTimestamp) {
   const date = new Date(unixTimestamp);
@@ -57,3 +58,4 @@ Bangle.on("GB", e => {
     Bluetooth.println(JSON.stringify({t: "hrv", ts: Math.round(r.timestamp), hrv: r.hrv}));
   });
 });
+}

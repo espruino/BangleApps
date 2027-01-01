@@ -1,5 +1,5 @@
 (function (back) {
-  var settings = require("Storage").readJSON(
+  let settings = require("Storage").readJSON(
     "hrvtracking.settings.json",
     1
   ) || {
@@ -22,7 +22,7 @@
     return `${hours}:${paddedMinutes}`;
   }
   function showMainMenu() {
-    var mainmenu = {
+    let mainmenu = {
       "": {title: "HRV Tracking"},
       "< Back": back,
       /*LANG*/ "Start Time": {
