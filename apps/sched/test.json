@@ -1,0 +1,21 @@
+{
+  "app": "sched",
+  "tests": [
+    {
+      "description": "getTimeToAlarm works for a timer that runs past midnight (#4484)",
+      "steps": [
+        {"t": "cmd", "js": "global.d = new Date(2026, 11, 31, 23, 56, 0)"},
+        {"t": "cmd", "js": "global.a = {id: 'test', on: true, dow: 127, timer: 300000, t: 60000, date: new Date(2027, 0, 1, 12).toLocalISOString().substr(0, 10), last: 0}"},
+        {"t": "assert", "js": "require('sched').getTimeToAlarm(global.a, global.d)", "is": "equal", "to": "300000"}
+      ]
+    },
+    {
+      "description": "getTimeToAlarm still ignores an alarm dated for another day",
+      "steps": [
+        {"t": "cmd", "js": "global.d = new Date(2026, 11, 31, 10, 0, 0)"},
+        {"t": "cmd", "js": "global.a = {id: 'test', on: true, dow: 127, t: 43200000, date: new Date(2027, 0, 1, 12).toLocalISOString().substr(0, 10), last: 0}"},
+        {"t": "assert", "js": "require('sched').getTimeToAlarm(global.a, global.d)", "is": "equal", "to": "undefined"}
+      ]
+    }
+  ]
+}
