@@ -1,0 +1,20 @@
+{
+  "id": "appbuzz",
+  "name": "App Buzz",
+  "shortName": "App Buzz",
+  "version": "0.01",
+  "author": "joelp22-maker",
+  "description": "Buzz a pattern of your choice when an app starts, so you can tell which app you've opened without looking at the screen. Patterns are chosen per app in Settings->Apps.",
+  "icon": "app.png",
+  "screenshots": [{"url": "screenshot.png"}],
+  "type": "bootloader",
+  "tags": "tool,system",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "storage": [
+    {"name": "appbuzz.boot.js", "url": "boot.js"},
+    {"name": "appbuzz", "url": "lib.js"},
+    {"name": "appbuzz.settings.js", "url": "settings.js"}
+  ],
+  "data": [{"name": "appbuzz.json"}]
+}

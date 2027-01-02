@@ -1,0 +1,46 @@
+{
+  "app" : "appbuzz",
+  "setup" : [{
+    "id": "default",
+    "steps" : [
+      {"t":"cmd", "js": "clearTimeout()", "text": "Remove the timeout from the emulator's own boot"},
+      {"t":"cmd", "js": "Bangle.load = name => { global.__FILE__ = name; }", "text": "Fake fast loading"},
+      {"t":"cmd", "js": "Bangle.buzz = () => Promise.resolve()", "text": "Fake the buzz"},
+      {"t":"wrap", "fn": "Bangle.buzz", "id": "buzz"},
+      {"t":"jsonfile", "name": "appbuzz.json", "json": {"one.app.js":":", "two.app.js":"-"}},
+      {"t":"cmd", "js": "global.__FILE__ = 'one.app.js'", "text": "Pretend an app is starting"},
+      {"t":"cmd", "js": "eval(require('Storage').read('appbuzz.boot.js'))", "text": "Load the boot code"}
+    ]
+  }],
+  "tests" : [{
+    "description": "Buzzes the app's pattern after boot",
+    "steps" : [
+      {"t":"setup", "id": "default"},
+      {"t":"advanceTimers", "ms": 100},
+      {"t":"assertCall", "id": "buzz", "count": 1, "argAsserts": [
+        {"t": "assert", "arg": "0", "is": "equal", "to": 100},
+        {"t": "assert", "arg": "1", "is": "equal", "to": 1}
+      ]}
+    ]
+  },{
+    "description": "Buzzes the new app's pattern after fast loading",
+    "steps" : [
+      {"t":"setup", "id": "default"},
+      {"t":"advanceTimers", "ms": 100},
+      {"t":"resetCall", "id": "buzz"},
+      {"t":"cmd", "js": "Bangle.load('two.app.js')"},
+      {"t":"advanceTimers", "ms": 100},
+      {"t":"assertCall", "id": "buzz", "count": 1, "argAsserts": [
+        {"t": "assert", "arg": "0", "is": "equal", "to": 500}
+      ]}
+    ]
+  },{
+    "description": "Doesn't buzz for an app with no pattern",
+    "steps" : [
+      {"t":"setup", "id": "default"},
+      {"t":"cmd", "js": "Bangle.load('three.app.js')"},
+      {"t":"advanceTimers", "ms": 100},
+      {"t":"assertCall", "id": "buzz", "count": 0}
+    ]
+  }]
+}
